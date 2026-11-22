@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ARBITRAGE — Terminal</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600;700&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#0a0c0f; --bg2:#0f1218; --bg3:#151a22;
+    --border:#1e2530; --border2:#2a3340;
+    --gold:#f0b429; --gold2:#e09800; --gold-dim:rgba(240,180,41,0.12);
+    --green:#00d97e; --green-dim:rgba(0,217,126,0.10);
+    --red:#ff4757; --red-dim:rgba(255,71,87,0.10);
+    --blue:#3d9df3; --purple:#a78bfa;
+    --text:#c8d4e0; --text2:#7a8fa6; --text3:#4a5568; --white:#e8f0f8;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--bg);color:var(--text);font-family:'IBM Plex Mono',monospace;min-height:100vh;overflow-x:hidden;}
+  body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.07) 2px,rgba(0,0,0,0.07) 4px);pointer-events:none;z-index:9999;}
+
+  /* HEADER */
+  .header{display:flex;align-items:center;justify-content:space-between;padding:14px 32px;border-bottom:1px solid var(--border);background:var(--bg2);position:sticky;top:0;z-index:100;}
+  .logo{display:flex;align-items:center;gap:12px;cursor:pointer;}
+  .logo-mark{width:32px;height:32px;background:var(--gold);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#000;}
+  .logo-text{font-size:18px;font-weight:700;color:var(--white);letter-spacing:4px;}
+  .logo-sub{font-size:10px;color:var(--text3);letter-spacing:3px;text-transform:uppercase;margin-top:1px;}
+  .header-right{display:flex;align-items:center;gap:20px;font-size:11px;color:var(--text3);}
+  .ticker-item{display:flex;align-items:center;gap:6px;}
+  .ticker-up{color:var(--green);}
+  .ticker-down{color:var(--red);}
+  .user-badge{display:flex;align-items:center;gap:8px;padding:6px 14px;border:1px solid var(--border);background:var(--bg3);font-size:11px;color:var(--text2);cursor:pointer;transition:all .2s;}
+  .user-badge:hover{border-color:var(--border2);color:var(--white);}
+  .user-dot{width:7px;height:7px;border-radius:50%;background:var(--green);}
+
+  /* STATUSBAR */
+  .statusbar{background:var(--bg3);border-bottom:1px solid var(--border);padding:6px 32px;display:flex;align-items:center;gap:24px;font-size:10px;color:var(--text3);letter-spacing:1px;}
+  .status-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 2s infinite;display:inline-block;margin-right:4px;}
+  .nav-tabs{display:flex;gap:0;margin-left:auto;}
+  .nav-tab{padding:0 16px;height:28px;display:flex;align-items:center;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);cursor:pointer;border-left:1px solid var(--border);transition:all .2s;border-bottom:2px solid transparent;}
+  .nav-tab:hover{color:var(--text2);}
+  .nav-tab.active{color:var(--gold);border-bottom-color:var(--gold);}
+
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes slideUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes slideIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes timerPulse{0%,100%{opacity:1}50%{opacity:.5}}
+
+  /* SCREENS */
+  .main{max-width:1100px;margin:0 auto;padding:40px 32px;}
+  .screen{display:none;animation:fadeIn .3s ease;}
+  .screen.active{display:block;}
+  .section-label{font-size:10px;color:var(--text3);letter-spacing:3px;text-transform:uppercase;margin-bottom:16px;display:flex;align-items:center;gap:12px;}
+  .section-label::after{content:'';flex:1;height:1px;background:var(--border);}
+
+  /* ── WELCOME ── */
+  .welcome-header{margin-bottom:48px;}
+  .welcome-tag{font-size:10px;color:var(--gold);letter-spacing:4px;text-transform:uppercase;margin-bottom:16px;}
+  .welcome-title{font-size:42px;font-weight:700;color:var(--white);line-height:1.1;letter-spacing:-1px;}
+  .welcome-title span{color:var(--gold);}
+  .welcome-desc{font-family:'IBM Plex Sans',sans-serif;font-size:15px;color:var(--text2);margin-top:16px;max-width:520px;line-height:1.6;}
+  .category-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-bottom:40px;}
+  .cat-card{border:1px solid var(--border);background:var(--bg2);padding:24px;cursor:pointer;position:relative;overflow:hidden;transition:all .2s;}
+  .cat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--cat-color,var(--gold));transform:scaleX(0);transform-origin:left;transition:transform .3s;}
+  .cat-card:hover{border-color:var(--border2);background:var(--bg3);transform:translateY(-1px);}
+  .cat-card:hover::before,.cat-card.selected::before{transform:scaleX(1);}
+  .cat-card.selected{border-color:var(--cat-color,var(--gold));background:var(--bg3);}
+  .cat-card.selected::after{content:'✓';position:absolute;top:12px;right:16px;color:var(--cat-color,var(--gold));font-size:14px;}
+  .cat-icon{font-size:28px;margin-bottom:12px;}
+  .cat-name{font-size:13px;font-weight:600;color:var(--white);letter-spacing:1px;margin-bottom:6px;}
+  .cat-desc{font-family:'IBM Plex Sans',sans-serif;font-size:12px;color:var(--text2);line-height:1.5;}
+  .cat-count{font-size:10px;color:var(--text3);margin-top:10px;letter-spacing:1px;}
+  .diff-row{display:flex;gap:12px;margin-bottom:40px;}
+  .diff-btn{flex:1;padding:12px;border:1px solid var(--border);background:var(--bg2);color:var(--text2);font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:all .2s;}
+  .diff-btn:hover{border-color:var(--border2);color:var(--white);}
+  .diff-btn.selected{background:var(--gold-dim);border-color:var(--gold);color:var(--gold);}
+  .btn-start{width:100%;padding:18px;background:var(--gold);color:#000;font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:700;letter-spacing:4px;text-transform:uppercase;border:none;cursor:pointer;transition:all .2s;}
+  .btn-start:hover{background:var(--gold2);transform:translateY(-1px);}
+  .btn-start:disabled{background:var(--border2);color:var(--text3);cursor:not-allowed;transform:none;}
+  .cat-macro{--cat-color:#3d9df3;} .cat-market{--cat-color:#f0b429;} .cat-python{--cat-color:#00d97e;} .cat-brain{--cat-color:#a78bfa;}
+
+  /* ── THEME EXPLORER ── */
+  .explorer-header{margin-bottom:36px;}
+  .explorer-title{font-size:28px;font-weight:700;color:var(--white);margin-bottom:8px;}
+  .explorer-sub{font-family:'IBM Plex Sans',sans-serif;font-size:14px;color:var(--text2);}
+  .explorer-filters{display:flex;gap:10px;margin-bottom:28px;flex-wrap:wrap;}
+  .filter-btn{padding:6px 14px;border:1px solid var(--border);background:var(--bg2);color:var(--text3);font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:all .2s;}
+  .filter-btn:hover{border-color:var(--border2);color:var(--text2);}
+  .filter-btn.active{border-color:var(--gold);color:var(--gold);background:var(--gold-dim);}
+  .theme-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:40px;}
+  .theme-card{border:1px solid var(--border);background:var(--bg2);padding:20px;cursor:pointer;position:relative;transition:all .2s;}
+  .theme-card:hover{border-color:var(--border2);background:var(--bg3);transform:translateY(-1px);}
+  .theme-card-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px;}
+  .theme-tag{font-size:9px;letter-spacing:2px;text-transform:uppercase;padding:3px 8px;border:1px solid;}
+  .theme-name{font-size:13px;font-weight:600;color:var(--white);margin-bottom:6px;line-height:1.3;}
+  .theme-meta{display:flex;align-items:center;gap:10px;margin-top:14px;}
+  .theme-count{font-size:10px;color:var(--text3);letter-spacing:1px;white-space:nowrap;}
+  .theme-progress-bar{flex:1;height:3px;background:var(--border);}
+  .theme-progress-fill{height:100%;background:var(--gold);transition:width .5s;}
+  .theme-pct{font-size:10px;color:var(--text2);min-width:32px;text-align:right;}
+  .theme-status{font-size:9px;letter-spacing:1px;padding:2px 7px;}
+  .status-new{color:var(--blue);border:1px solid var(--blue);background:rgba(61,157,243,0.08);}
+  .status-progress{color:var(--gold);border:1px solid var(--gold);background:var(--gold-dim);}
+  .status-done{color:var(--green);border:1px solid var(--green);background:var(--green-dim);}
+  .tag-macro{color:var(--blue);border-color:var(--blue);background:rgba(61,157,243,0.08);}
+  .tag-market{color:var(--gold);border-color:var(--gold);background:var(--gold-dim);}
+  .tag-python{color:var(--green);border-color:var(--green);background:var(--green-dim);}
+  .tag-brain{color:var(--purple);border-color:var(--purple);background:rgba(167,139,250,0.08);}
+  .unseen-badge{font-size:10px;color:var(--blue);margin-top:6px;letter-spacing:1px;}
+
+  /* ── QUIZ ── */
+  .quiz-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:32px;padding-bottom:20px;border-bottom:1px solid var(--border);}
+  .quiz-progress-info{font-size:11px;color:var(--text3);letter-spacing:2px;}
+  .quiz-badges{display:flex;gap:8px;margin-top:6px;align-items:center;}
+  .quiz-cat-badge{padding:3px 10px;font-size:9px;letter-spacing:2px;border:1px solid;text-transform:uppercase;}
+  .quiz-topic-badge{padding:3px 10px;font-size:9px;letter-spacing:1px;border:1px solid var(--border2);color:var(--text3);text-transform:uppercase;background:var(--bg3);}
+  .quiz-timer{display:flex;align-items:center;gap:8px;font-size:22px;font-weight:600;color:var(--white);}
+  .quiz-timer.warning{color:var(--red);animation:timerPulse .5s infinite;}
+  .progress-bar{height:2px;background:var(--border);margin-bottom:32px;}
+  .progress-fill{height:100%;background:var(--gold);transition:width .5s ease;}
+  .question-num{font-size:10px;color:var(--text3);letter-spacing:3px;margin-bottom:12px;}
+  .question-text{font-family:'IBM Plex Sans',sans-serif;font-size:19px;color:var(--white);line-height:1.6;margin-bottom:32px;font-weight:500;}
+  .answers{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:32px;}
+  .answer-btn{padding:18px 20px;border:1px solid var(--border);background:var(--bg2);color:var(--text);font-family:'IBM Plex Mono',monospace;font-size:12px;line-height:1.5;cursor:pointer;text-align:left;transition:all .15s;display:flex;align-items:flex-start;gap:12px;}
+  .answer-btn:hover:not(:disabled){border-color:var(--border2);background:var(--bg3);color:var(--white);}
+  .answer-letter{font-size:10px;font-weight:700;color:var(--text3);background:var(--bg3);padding:2px 7px;flex-shrink:0;margin-top:1px;letter-spacing:1px;}
+  .answer-btn.correct{border-color:var(--green);background:var(--green-dim);color:var(--green);}
+  .answer-btn.correct .answer-letter{background:var(--green);color:#000;}
+  .answer-btn.wrong{border-color:var(--red);background:var(--red-dim);color:var(--red);}
+  .answer-btn.wrong .answer-letter{background:var(--red);color:#fff;}
+  .answer-btn:disabled{cursor:default;}
+  .explanation{display:none;border:1px solid var(--border);background:var(--bg2);padding:20px 24px;margin-bottom:24px;border-left:3px solid var(--gold);animation:slideIn .3s ease;}
+  .explanation.show{display:block;}
+  .explanation-tag{font-size:9px;letter-spacing:3px;color:var(--gold);margin-bottom:8px;text-transform:uppercase;}
+  .explanation-text{font-family:'IBM Plex Sans',sans-serif;font-size:13px;color:var(--text2);line-height:1.7;}
+  .btn-next{width:100%;padding:15px;background:transparent;border:1px solid var(--gold);color:var(--gold);font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600;letter-spacing:3px;text-transform:uppercase;cursor:pointer;transition:all .2s;display:none;}
+  .btn-next.show{display:block;}
+  .btn-next:hover{background:var(--gold-dim);}
+
+  /* ── RESULTS ── */
+  .results-header{text-align:center;margin-bottom:48px;padding-top:16px;}
+  .results-score-ring{width:160px;height:160px;margin:0 auto 24px;position:relative;display:flex;align-items:center;justify-content:center;}
+  .results-score-ring svg{position:absolute;inset:0;transform:rotate(-90deg);}
+  .ring-bg{fill:none;stroke:var(--border);stroke-width:4;}
+  .ring-fill{fill:none;stroke:var(--gold);stroke-width:4;stroke-linecap:round;stroke-dasharray:440;stroke-dashoffset:440;transition:stroke-dashoffset 1.5s cubic-bezier(.4,0,.2,1);}
+  .results-score-num{font-size:38px;font-weight:700;color:var(--white);text-align:center;}
+  .results-score-num span{font-size:16px;color:var(--text3);}
+  .results-grade{font-size:13px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);margin-bottom:8px;}
+  .results-title{font-size:28px;font-weight:700;color:var(--white);margin-bottom:8px;}
+  .results-sub{font-family:'IBM Plex Sans',sans-serif;font-size:14px;color:var(--text2);}
+  .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:40px;}
+  .stat-card{border:1px solid var(--border);background:var(--bg2);padding:20px;text-align:center;}
+  .stat-val{font-size:26px;font-weight:700;color:var(--white);margin-bottom:4px;}
+  .stat-val.green{color:var(--green);} .stat-val.red{color:var(--red);}
+  .stat-label{font-size:9px;letter-spacing:2px;color:var(--text3);text-transform:uppercase;}
+  .review-list{margin-bottom:40px;}
+  .review-item{border:1px solid var(--border);background:var(--bg2);padding:14px 20px;margin-bottom:8px;display:flex;align-items:flex-start;gap:16px;}
+  .review-icon{font-size:14px;flex-shrink:0;margin-top:2px;}
+  .review-q{font-family:'IBM Plex Sans',sans-serif;font-size:13px;color:var(--text);line-height:1.5;flex:1;}
+  .review-q small{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--text3);display:block;margin-top:4px;}
+  .rtag{font-size:9px;letter-spacing:1px;padding:1px 7px;border:1px solid var(--border2);color:var(--text3);margin-left:8px;display:inline-block;vertical-align:middle;}
+  .btn-restart{width:100%;padding:18px;background:var(--gold);color:#000;font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:700;letter-spacing:4px;text-transform:uppercase;border:none;cursor:pointer;transition:all .2s;}
+  .btn-restart:hover{background:var(--gold2);}
+  .badge-macro{border-color:var(--blue);color:var(--blue);}
+  .badge-market{border-color:var(--gold);color:var(--gold);}
+  .badge-python{border-color:var(--green);color:var(--green);}
+  .badge-brain{border-color:var(--purple);color:var(--purple);}
+
+  /* ── RÉVISION ── */
+  .revision-header{margin-bottom:36px;}
+  .revision-title{font-size:28px;font-weight:700;color:var(--white);margin-bottom:8px;}
+  .revision-sub{font-family:'IBM Plex Sans',sans-serif;font-size:14px;color:var(--text2);margin-bottom:28px;}
+
+  .revision-cat-filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;}
+  .revision-topic-filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:28px;min-height:34px;transition:all .2s;}
+  .rev-filter{padding:6px 14px;border:1px solid var(--border);background:var(--bg2);color:var(--text3);font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:all .2s;}
+  .rev-filter:hover{border-color:var(--border2);color:var(--text2);}
+  .rev-filter.active{border-color:var(--gold);color:var(--gold);background:var(--gold-dim);}
+  .rev-filter.cat-active-macro{border-color:var(--blue);color:var(--blue);background:rgba(61,157,243,0.08);}
+  .rev-filter.cat-active-market{border-color:var(--gold);color:var(--gold);background:var(--gold-dim);}
+  .rev-filter.cat-active-python{border-color:var(--green);color:var(--green);background:var(--green-dim);}
+  .rev-filter.cat-active-brain{border-color:var(--purple);color:var(--purple);background:rgba(167,139,250,0.08);}
+  .rev-filter.topic-active{border-color:var(--gold);color:var(--gold);background:var(--gold-dim);}
+
+  .revision-stats-bar{display:flex;align-items:center;gap:20px;margin-bottom:24px;padding:12px 16px;border:1px solid var(--border);background:var(--bg2);font-size:10px;color:var(--text3);letter-spacing:1px;}
+  .rev-stat{display:flex;align-items:center;gap:6px;}
+  .rev-stat-val{color:var(--white);font-weight:600;}
+
+  .revision-cards{display:flex;flex-direction:column;gap:12px;}
+  .rev-card{border:1px solid var(--border);background:var(--bg2);overflow:hidden;transition:border-color .2s;}
+  .rev-card:hover{border-color:var(--border2);}
+  .rev-card-header{padding:20px 24px;cursor:pointer;display:flex;align-items:flex-start;gap:16px;}
+  .rev-card-badges{display:flex;gap:8px;align-items:center;flex-shrink:0;padding-top:2px;}
+  .rev-cat-badge{font-size:9px;letter-spacing:2px;text-transform:uppercase;padding:3px 8px;border:1px solid;white-space:nowrap;}
+  .rev-topic-badge{font-size:9px;letter-spacing:1px;padding:3px 8px;border:1px solid var(--border2);color:var(--text3);text-transform:uppercase;background:var(--bg3);white-space:nowrap;}
+  .rev-card-q{font-family:'IBM Plex Sans',sans-serif;font-size:15px;color:var(--white);line-height:1.5;flex:1;font-weight:500;}
+  .rev-card-toggle{flex-shrink:0;font-size:11px;color:var(--text3);letter-spacing:1px;padding-top:4px;white-space:nowrap;transition:color .2s;}
+  .rev-card:hover .rev-card-toggle{color:var(--gold);}
+  .rev-card-body{display:none;border-top:1px solid var(--border);padding:20px 24px;animation:slideIn .25s ease;}
+  .rev-card-body.open{display:block;}
+  .rev-answers-list{display:flex;flex-direction:column;gap:8px;margin-bottom:16px;}
+  .rev-answer{padding:12px 16px;border:1px solid var(--border);font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--text2);display:flex;align-items:flex-start;gap:12px;line-height:1.5;}
+  .rev-answer.correct-ans{border-color:var(--green);background:var(--green-dim);color:var(--green);}
+  .rev-answer.correct-ans .answer-letter{background:var(--green);color:#000;}
+  .rev-explanation{border-left:3px solid var(--gold);padding:14px 18px;background:var(--bg3);}
+  .rev-explanation-tag{font-size:9px;letter-spacing:3px;color:var(--gold);margin-bottom:6px;text-transform:uppercase;}
+  .rev-explanation-text{font-family:'IBM Plex Sans',sans-serif;font-size:13px;color:var(--text2);line-height:1.7;}
+  .rev-seen-dot{width:6px;height:6px;border-radius:50%;background:var(--green);flex-shrink:0;margin-top:6px;}
+  .rev-unseen-dot{width:6px;height:6px;border-radius:50%;background:var(--border2);flex-shrink:0;margin-top:6px;}
+
+  .revision-empty{color:var(--text3);font-size:12px;padding:40px 0;text-align:center;letter-spacing:2px;}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="logo" onclick="goHome()">
+    <div class="logo-mark">FQ</div>
+    <div>
+      <div class="logo-text">ARBITRAGE</div>
+      <div class="logo-sub">Finance Terminal</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="ticker-item"><span class="ticker-up">SPX</span> 5,234.18 <span class="ticker-up">▲0.42%</span></div>
+    <div class="ticker-item"><span style="color:var(--text2)">10Y</span> 4.312% <span class="ticker-down">▼0.02</span></div>
+    <div class="ticker-item"><span style="color:var(--text2)">VIX</span> 14.8 <span class="ticker-up">▲0.3</span></div>
+    <div class="user-badge" id="user-badge" onclick="logoutUser()">
+      <div class="user-dot"></div>
+      <span id="user-name-badge">USER</span>
+      <span style="color:var(--text3);margin-left:4px">— LOGOUT</span>
+    </div>
+  </div>
+</header>
+
+<div class="statusbar">
+  <span><span class="status-dot"></span>SYSTEM ONLINE</span>
+  <span id="datetime">—</span>
+  <span>v2.0.0</span>
+  <div class="nav-tabs">
+    <div class="nav-tab active" id="nav-quiz" onclick="showNav('welcome')">QUIZ</div>
+    <div class="nav-tab" id="nav-revision" onclick="showNav('revision')">RÉVISION</div>
+    <div class="nav-tab" id="nav-explorer" onclick="showNav('explorer')">THÈMES</div>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- WELCOME -->
+  <div class="screen active" id="screen-welcome">
+    <div class="welcome-header">
+      <div class="welcome-tag">// Finance Interview Prep</div>
+      <h1 class="welcome-title">Test your<br><span>market knowledge</span></h1>
+      <p class="welcome-desc">Questions typiques d'entretiens en finance : macro, marchés, Python quantitatif et brain teasers façon Jane Street.</p>
+    </div>
+    <div class="section-label">01 — Sélectionner une catégorie</div>
+    <div class="category-grid">
+      <div class="cat-card cat-macro" data-cat="macro" onclick="selectCat(this)">
+        <div class="cat-icon">📊</div>
+        <div class="cat-name">MACROÉCONOMIE</div>
+        <div class="cat-desc">Politique monétaire, cycles, banques centrales, indicateurs.</div>
+        <div class="cat-count" id="count-macro">5 QUESTIONS</div>
+      </div>
+      <div class="cat-card cat-market" data-cat="market" onclick="selectCat(this)">
+        <div class="cat-icon">📈</div>
+        <div class="cat-name">FINANCE DE MARCHÉ</div>
+        <div class="cat-desc">Options, fixed income, equity valuation, dérivés, risk.</div>
+        <div class="cat-count" id="count-market">5 QUESTIONS</div>
+      </div>
+      <div class="cat-card cat-python" data-cat="python" onclick="selectCat(this)">
+        <div class="cat-icon">🐍</div>
+        <div class="cat-name">PYTHON FINANCE</div>
+        <div class="cat-desc">Pandas, NumPy, backtesting, métriques quantitatives.</div>
+        <div class="cat-count" id="count-python">5 QUESTIONS</div>
+      </div>
+      <div class="cat-card cat-brain" data-cat="brain" onclick="selectCat(this)">
+        <div class="cat-icon">🧠</div>
+        <div class="cat-name">BRAIN TEASERS</div>
+        <div class="cat-desc">Puzzles logiques et probabilités style hedge fund.</div>
+        <div class="cat-count" id="count-brain">5 QUESTIONS</div>
+      </div>
+    </div>
+    <div class="section-label">02 — Niveau de difficulté</div>
+    <div class="diff-row">
+      <button class="diff-btn selected" data-diff="junior" onclick="selectDiff(this)">JUNIOR</button>
+      <button class="diff-btn" data-diff="confirmed" onclick="selectDiff(this)">CONFIRMÉ</button>
+      <button class="diff-btn" data-diff="expert" onclick="selectDiff(this)">EXPERT</button>
+    </div>
+    <button class="btn-start" id="btn-start" onclick="startQuiz()" disabled>▶ LANCER LE QUIZ</button>
+  </div>
+
+  <!-- RÉVISION -->
+  <div class="screen" id="screen-revision">
+    <div class="revision-header">
+      <div class="welcome-tag">// Mode Révision</div>
+      <div class="revision-title">Toutes les questions</div>
+      <div class="revision-sub">Parcourez les questions librement, sans timer. Dépliez chaque carte pour voir la bonne réponse et l'explication.</div>
+    </div>
+
+    <div class="section-label">FILTRER PAR CATÉGORIE</div>
+    <div class="revision-cat-filters" id="rev-cat-filters">
+      <button class="rev-filter active" data-cat="all" onclick="revSetCat(this)">TOUTES</button>
+      <button class="rev-filter" data-cat="macro" onclick="revSetCat(this)">📊 MACRO</button>
+      <button class="rev-filter" data-cat="market" onclick="revSetCat(this)">📈 FINANCE DE MARCHÉ</button>
+      <button class="rev-filter" data-cat="python" onclick="revSetCat(this)">🐍 PYTHON</button>
+      <button class="rev-filter" data-cat="brain" onclick="revSetCat(this)">🧠 BRAIN TEASERS</button>
+    </div>
+
+    <div class="revision-topic-filters" id="rev-topic-filters" style="display:none"></div>
+
+    <div class="revision-stats-bar" id="rev-stats-bar">
+      <div class="rev-stat">TOTAL <span class="rev-stat-val" id="rev-stat-total">0</span></div>
+      <div class="rev-stat">VUES <span class="rev-stat-val" id="rev-stat-seen" style="color:var(--green)">0</span></div>
+      <div class="rev-stat">NON VUES <span class="rev-stat-val" id="rev-stat-unseen" style="color:var(--text3)">0</span></div>
+    </div>
+
+    <div class="revision-cards" id="revision-cards"></div>
+  </div>
+
+  <!-- THEME EXPLORER -->
+  <div class="screen" id="screen-explorer">
+    <div class="explorer-header">
+      <div class="welcome-tag">// Bibliothèque de thèmes</div>
+      <div class="explorer-title">Choisir un thème</div>
+      <div class="explorer-sub">Naviguez par thème, voyez votre progression et ciblez les sujets non travaillés.</div>
+    </div>
+    <div class="explorer-filters">
+      <button class="filter-btn active" data-filter="all" onclick="filterThemes(this)">TOUS</button>
+      <button class="filter-btn" data-filter="macro" onclick="filterThemes(this)">MACRO</button>
+      <button class="filter-btn" data-filter="market" onclick="filterThemes(this)">MARCHÉ</button>
+      <button class="filter-btn" data-filter="python" onclick="filterThemes(this)">PYTHON</button>
+      <button class="filter-btn" data-filter="brain" onclick="filterThemes(this)">BRAIN</button>
+      <button class="filter-btn" data-filter="new" onclick="filterThemes(this)">NON COMMENCÉS</button>
+      <button class="filter-btn" data-filter="progress" onclick="filterThemes(this)">EN COURS</button>
+    </div>
+    <div class="theme-grid" id="theme-grid"></div>
+  </div>
+
+  <!-- QUIZ -->
+  <div class="screen" id="screen-quiz">
+    <div class="quiz-meta">
+      <div>
+        <div class="quiz-progress-info" id="quiz-progress-info">QUESTION 1 / 5</div>
+        <div class="quiz-badges">
+          <div id="quiz-cat-badge" class="quiz-cat-badge badge-market">MARCHÉ</div>
+          <div id="quiz-topic-badge" class="quiz-topic-badge">TOPIC</div>
+        </div>
+      </div>
+      <div class="quiz-timer" id="quiz-timer">⏱ 30</div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+    <div class="question-num" id="question-num">Q.001</div>
+    <div class="question-text" id="question-text">—</div>
+    <div class="answers" id="answers"></div>
+    <div class="explanation" id="explanation">
+      <div class="explanation-tag">// EXPLICATION</div>
+      <div class="explanation-text" id="explanation-text"></div>
+    </div>
+    <button class="btn-next" id="btn-next" onclick="nextQuestion()">QUESTION SUIVANTE →</button>
+  </div>
+
+  <!-- RESULTS -->
+  <div class="screen" id="screen-results">
+    <div class="results-header">
+      <div class="results-score-ring">
+        <svg viewBox="0 0 160 160">
+          <circle class="ring-bg" cx="80" cy="80" r="70"/>
+          <circle class="ring-fill" id="ring-fill" cx="80" cy="80" r="70"/>
+        </svg>
+        <div class="results-score-num" id="results-score-num">0<span>/5</span></div>
+      </div>
+      <div class="results-grade" id="results-grade">ANALYST</div>
+      <div class="results-title" id="results-title">—</div>
+      <div class="results-sub" id="results-sub">—</div>
+    </div>
+    <div class="section-label">STATISTIQUES</div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-val green" id="stat-correct">0</div><div class="stat-label">Correctes</div></div>
+      <div class="stat-card"><div class="stat-val red" id="stat-wrong">0</div><div class="stat-label">Incorrectes</div></div>
+      <div class="stat-card"><div class="stat-val" id="stat-pct">0%</div><div class="stat-label">Réussite</div></div>
+      <div class="stat-card"><div class="stat-val" id="stat-time">0s</div><div class="stat-label">Temps moyen</div></div>
+    </div>
+    <div class="section-label">REVUE DES RÉPONSES</div>
+    <div class="review-list" id="review-list"></div>
+    <button class="btn-restart" onclick="restartQuiz()">↺ NOUVEAU QUIZ</button>
+  </div>
+
+</div>
+
+<script>
+// ════════════ DATA ════════════
+const QUESTIONS = {
+  macro:[
+    {id:'mac1',topic:'Politique Monétaire',q:"Quelle est la principale différence entre l'assouplissement quantitatif (QE) et la baisse des taux directeurs ?",answers:["Le QE agit sur les taux courts, les baisses de taux sur les taux longs","Le QE consiste à acheter des actifs financiers, les baisses de taux réduisent le coût du crédit à court terme","Le QE est exclusivement utilisé par la BCE, les baisses de taux par la Fed","Il n'y a aucune différence dans leurs effets sur l'économie réelle"],correct:1,explanation:"Le QE implique l'achat d'actifs (obligations, MBS) par la banque centrale pour injecter des liquidités et comprimer les taux longs. Les baisses de taux directeurs agissent directement sur le coût de financement à court terme des banques. Les deux sont des outils accommodants mais avec des mécanismes de transmission différents."},
+    {id:'mac2',topic:'Courbe des Taux',q:"La courbe des taux s'est inversée (taux 2Y > taux 10Y). Quelle interprétation macroéconomique principale en tirez-vous ?",answers:["Les marchés anticipent une forte inflation à long terme","Les investisseurs fuient les actifs risqués vers les obligations courtes","Les marchés anticipent un ralentissement économique ou une récession","La banque centrale va immédiatement relever ses taux directeurs"],correct:2,explanation:"Une courbe inversée signale que les investisseurs anticipent des taux directeurs plus bas à l'avenir — signe de récession attendue. Historiquement, une inversion 2Y/10Y a précédé chacune des 7 dernières récessions américaines, avec un délai moyen de 12-18 mois."},
+    {id:'mac3',topic:'Taux Naturel r*',q:"Qu'est-ce que le 'taux naturel d'intérêt' (r*) dans la théorie économique ?",answers:["Le taux fixé par la banque centrale lors de sa dernière réunion","Le taux qui équilibre épargne et investissement en plein emploi sans inflation","Le taux interbancaire au jour le jour (EONIA/SOFR)","Le rendement réel des obligations d'État à 10 ans"],correct:1,explanation:"Le taux naturel r* (Wicksell) est le taux réel compatible avec une économie en plein emploi et une inflation stable. Quand le taux réel est sous r*, la politique est accommodante ; au-dessus, elle est restrictive."},
+    {id:'mac4',topic:'Modèle IS-LM',q:"Dans le modèle IS-LM, qu'arrive-t-il si la banque centrale augmente la masse monétaire ?",answers:["La courbe IS se déplace vers la droite, augmentant le revenu","La courbe LM se déplace vers la droite, abaissant le taux d'intérêt et augmentant le revenu","La courbe LM se déplace vers la gauche, augmentant le taux d'intérêt","Le modèle IS-LM ne permet pas d'analyser la politique monétaire"],correct:1,explanation:"Une hausse de la masse monétaire déplace la courbe LM vers la droite (bas) : les taux d'intérêt baissent et le revenu augmente. C'est la transmission classique de la politique monétaire expansionniste."},
+    {id:'mac5',topic:'Indices de Prix',q:"Que mesure précisément le déflateur du PIB et en quoi diffère-t-il de l'IPC ?",answers:["Ils mesurent exactement la même chose","Le déflateur du PIB couvre tous les biens produits domestiquement, l'IPC se concentre sur un panier fixe de consommation des ménages","L'IPC inclut les biens importés et est donc plus large que le déflateur","Le déflateur mesure l'inflation anticipée, l'IPC l'inflation réalisée"],correct:1,explanation:"Le déflateur du PIB mesure les prix de l'ensemble de la production nationale. L'IPC suit un panier fixe incluant les importations. Le déflateur s'ajuste automatiquement (pondérations variables de type Paasche), l'IPC est à pondérations fixes (Laspeyres)."}
+  ],
+  market:[
+    {id:'mkt1',topic:'Fixed Income',q:"Une obligation à coupon zéro de maturité 5 ans vaut 78,35€ pour un nominal de 100€. Quel est son rendement actuariel ?",answers:["4,97%","5,00%","5,22%","4,75%"],correct:1,explanation:"78,35 = 100 / (1+r)^5 → (1+r)^5 = 1,2763 → r = 1,2763^(1/5) - 1 = 5,00%. Pour les zéro-coupons, le calcul est direct car il n'y a pas de flux intermédiaires à réinvestir."},
+    {id:'mkt2',topic:'Parité Put-Call',q:"Selon la parité put-call, si C = 8€, S = 100€, K = 100€, r = 5%, T = 1 an, combien vaut le put européen ?",answers:["3,22€","8€","3,13€","4,76€"],correct:2,explanation:"P = C + K·e^(-rT) - S = 8 + 100·e^(-0,05) - 100 = 8 + 95,12 - 100 ≈ 3,13€. Cette relation d'arbitrage est vérifiée sans hypothèse sur la distribution des rendements."},
+    {id:'mkt3',topic:'Convexité',q:"Qu'est-ce que la 'convexité' d'une obligation et pourquoi est-elle favorable à l'investisseur ?",answers:["C'est un risque supplémentaire : plus la convexité est haute, plus l'obligation est sensible aux taux","C'est la courbure de la relation prix/taux : la hausse de taux réduit le prix moins que ne l'indique la duration, et inversement","La convexité mesure le risque de crédit de l'émetteur","Une forte convexité signifie un coupon plus élevé"],correct:1,explanation:"La duration donne une approximation linéaire. La convexité capture la non-linéarité : si les taux montent, l'obligation perd moins que prédit ; si les taux baissent, elle gagne plus. Cette courbure est toujours bénéfique toutes choses égales par ailleurs."},
+    {id:'mkt4',topic:'Grecs Options',q:"Quel est l'impact sur le Delta d'une option call lorsque la volatilité implicite augmente fortement ?",answers:["Le Delta se rapproche de 0,5 pour les options ATM — l'effet est fort sur les OTM, faible sur les ATM","Le Delta augmente systématiquement pour toutes les options call","Le Delta diminue car la prime augmente","La volatilité implicite n'a aucun impact sur le Delta"],correct:0,explanation:"Une hausse de vol 'aplatit' la distribution. Les OTM voient leur Delta augmenter (plus de chance d'être ITM), les très ITM voient leur Delta légèrement diminuer, les ATM restent à ~0,5. La vol impacte surtout le Vega."},
+    {id:'mkt5',topic:'Mesures de Performance',q:"Qu'est-ce que le 'ratio de Sharpe' et quelle est sa principale limite pratique ?",answers:["Rendement/risque total ; limite : suppose une distribution normale des rendements","Rendement excédentaire par unité de risque systématique (beta)","Drawdown maximum divisé par la volatilité","Ratio rendement sur actifs (ROA)"],correct:0,explanation:"Sharpe = (Rp - Rf) / σp. Limite principale : suppose la normalité et pénalise pareillement la volatilité à la hausse et à la baisse. Pour les stratégies asymétriques (options, HF), il peut être trompeur. Alternatives : Sortino (risque baissier seulement), Calmar (vs drawdown)."},
+    {id:'mkt6',topic:'Produits Structurés',q:"Qu'est-ce qu'un produit à capital garanti et comment est-il construit ?",answers:["Un ETF qui ne peut pas descendre sous sa valeur liquidative initiale","Obligation zéro-coupon + option d'achat : le zéro-coupon garantit le capital, l'option capte la hausse","Un dépôt bancaire avec taux variable indexé sur actions","Un contrat forward sur indice avec marge initiale"],correct:1,explanation:"La construction classique : (1) acheter un zéro-coupon qui vaut K à maturité pour un coût de K·e^(-rT) ; (2) utiliser le restant (budget option) pour acheter une option call sur l'actif sous-jacent. L'investisseur récupère K au minimum + participation à la hausse."},
+    {id:'mkt7',topic:'Produits Structurés',q:"Qu'est-ce qu'un 'autocall' (ou auto-callable) et quelle est la condition de remboursement anticipé ?",answers:["Un produit qui se rembourse automatiquement si le sous-jacent franchit une barrière haute à une date d'observation","Un produit à capital protégé remboursé à la demande de l'investisseur","Un swap de taux à remboursement automatique si les taux baissent","Un CDO avec tranche senior auto-liquidante"],correct:0,explanation:"L'autocall se rembourse anticipativement (+ coupon) si le sous-jacent est au-dessus d'un niveau trigger à une date d'observation. En échange, l'investisseur vend une option baissière (barrière désactivante) : si le sous-jacent chute fortement, il subit la perte. Ratio risque/rendement asymétrique."},
+    {id:'mkt8',topic:'Fixed Income',q:"Quelle est la différence entre duration de Macaulay et duration modifiée ?",answers:["Elles sont identiques pour les obligations à coupon zéro uniquement","La duration de Macaulay est la moyenne pondérée des flux actualisés ; la modifiée est la sensibilité prix/taux = Macaulay / (1+r)","La duration modifiée mesure les flux en années, la Macaulay en unités de taux","La duration modifiée s'applique aux actions, la Macaulay aux obligations"],correct:1,explanation:"Duration Macaulay = Σ(t × PV(CFt)) / Prix, en années. Duration modifiée = Macaulay / (1+y) ≈ -dP/P / dy. La modifiée quantifie directement la variation de prix pour une variation de 1% du taux. Pour un zéro-coupon, Macaulay = maturité."},
+    {id:'mkt9',topic:'Grecs Options',q:"Qu'est-ce que le 'smile de volatilité' et pourquoi contredit-il Black-Scholes ?",answers:["C'est la corrélation entre vol implicite et rendements — BS suppose une corrélation nulle","La vol implicite varie selon le strike, alors que BS suppose une vol constante pour tous les strikes","Le smile montre que la vol historique dépasse toujours la vol implicite","BS prédit un smile parfaitement parabolique, les marchés affichent une asymétrie"],correct:1,explanation:"Black-Scholes suppose une volatilité constante → la vol implicite devrait être plate quel que soit le strike. En pratique, les options OTM (surtout puts) ont une vol implicite plus élevée (skew baissier sur actions). Cela reflète la demande de protection et la non-normalité des rendements (fat tails)."},
+    {id:'mkt10',topic:'Mesures de Performance',q:"Qu'est-ce que l'alpha de Jensen et comment diffère-t-il du ratio de Sharpe ?",answers:["L'alpha mesure la surperformance vs le marché ajustée du beta ; Sharpe mesure le rendement par unité de vol totale","Ils sont équivalents si le portefeuille est bien diversifié","L'alpha de Jensen utilise la volatilité, Sharpe utilise le beta","Sharpe est absolu, alpha est relatif à un indice de référence obligataire"],correct:0,explanation:"Alpha Jensen = Rp - [Rf + β(Rm - Rf)] : surperformance nette du risque systématique (CAPM). Sharpe = (Rp-Rf)/σp : rendement par unité de risque total. Alpha est nul dans un marché efficient (CAPM). Sharpe compare portefeuilles sur base du risque total, utile sans indice de référence."}
+  ],
+  python:[
+    {id:'py1',topic:'Rolling Windows',q:"Que retourne `df.rolling(20).mean()` sur une Series de prix et quel est son usage en finance ?",answers:["La moyenne de toutes les valeurs sur les 20 dernières observations (valeur unique)","Une Series avec une moyenne mobile sur 20 périodes — les 19 premières valeurs sont NaN par défaut","La moyenne mobile exponentielle sur 20 jours","Une erreur : rolling() s'applique sur des DataFrames, pas des Series"],correct:1,explanation:"rolling(20).mean() calcule une SMA-20 : chaque point est la moyenne des 20 dernières observations. Les 19 premiers sont NaN. Usage : lissage des prix, signaux de trading, volatilité réalisée (.std()). min_periods=1 évite les NaN initiaux."},
+    {id:'py2',topic:'Log-Rendements',q:"Comment calculer correctement les rendements logarithmiques journaliers d'une série de prix avec Pandas ?",answers:["df['r'] = df['p'] / df['p'].shift(1) - 1","df['r'] = np.log(df['p'] / df['p'].shift(1))","df['r'] = df['p'].diff() / df['p']","df['r'] = df['p'].pct_change().apply(np.log)"],correct:1,explanation:"np.log(P_t / P_{t-1}) donne les log-rendements (continus). Avantages : additivité temporelle, symétrie hausse/baisse, hypothèse de normalité plus robuste. La réponse A donne les rendements arithmétiques simples (non additifs), utilisés pour les P&L."},
+    {id:'py3',topic:'Volatilité',q:"Quelle est la méthode correcte pour calculer la volatilité annualisée (252 jours) depuis des prix journaliers ?",answers:["prices.std() * np.sqrt(252)","np.log(prices / prices.shift(1)).std() * np.sqrt(252)","prices.pct_change().mean() * 252","prices.rolling(252).std()"],correct:1,explanation:"σ_annualisée = σ_daily × √252. Il faut d'abord calculer les log-rendements, puis leur std, puis multiplier par √252 (252 jours de trading/an). La réponse A calcule l'écart-type des prix bruts — pas une volatilité financière valide."},
+    {id:'py4',topic:'Merge & Join',q:"Quelle est la différence entre `merge()` et `join()` dans Pandas pour les séries temporelles financières ?",answers:["Ils sont strictement identiques","merge() offre plus de flexibilité (on, how, suffixes) ; join() est une syntaxe simplifiée sur l'index par défaut","join() est plus rapide pour les grandes series car vectorisé différemment","merge() sur colonnes, join() uniquement sur index — non interchangeables"],correct:1,explanation:"join() est un raccourci pour merger sur l'index (utile pour les DatetimeIndex). merge() est plus flexible : colonnes de jointure, type de jointure, gestion des doublons. En pratique : join() pour aligner par date, merge() pour des jointures plus complexes."},
+    {id:'py5',topic:'Vectorisation NumPy',q:"Comment vectoriser efficacement le calcul du ratio de Sharpe sur 1000 actifs avec NumPy ?",answers:["Boucle for sur chaque actif","returns.mean(axis=0) / returns.std(axis=0) * np.sqrt(252) où returns est (T × N)","np.vectorize(sharpe_fn)(returns) sur chaque colonne","pd.DataFrame.apply(lambda x: x.mean()/x.std())"],correct:1,explanation:"Si returns est un array (T × N), mean(axis=0) et std(axis=0) opèrent simultanément sur les N actifs en parallèle, sans boucle Python. ~100x plus rapide qu'une boucle for. np.vectorize() ne donne pas de gain réel (c'est une boucle Python déguisée)."}
+  ],
+  brain:[
+    {id:'br1',topic:'Espérance & Stratégie',q:"Un dé à 6 faces. Vous gagnez le montant affiché en €. Vous pouvez relancer autant de fois que souhaité mais devez accepter le dernier résultat. Quelle est la stratégie optimale et l'espérance de gain ?",answers:["Toujours accepter : E = 3,5€","Accepter si ≥ 4 : E = 4,25€","Accepter si ≥ 4 et re-relancer jusqu'à optimum : E ≈ 4,67€","Toujours relancer jusqu'à 6 : E = 6€"],correct:2,explanation:"On cherche le seuil k maximisant E. Si E est l'espérance, on accepte si résultat ≥ E. Itération : E₀=3,5 → accepter si ≥4 → E₁=(3/6)×5+(3/6)×E₁... → E₁=4,25. Accepter si ≥4,25, soit ≥5 : E₂=(2/6)×5,5+(4/6)×4,25 ≈ 4,67€. C'est l'optimum par point fixe."},
+    {id:'br2',topic:'Optimisation Combinatoire',q:"2 œufs, 100 étages. Trouvez l'étage critique en minimisant le pire cas. Combien d'essais minimum ?",answers:["10 essais — intervalles réguliers de 10","14 essais — intervalles décroissants (14, 13, 12...)","50 essais — dichotomie","7 essais — log₂(100)"],correct:1,explanation:"On cherche n tel que n(n+1)/2 ≥ 100 → n=14 (14×15/2=105). Stratégie : tester aux étages 14, 27, 39, 50... Les intervalles décroissants compensent exactement les essais supplémentaires du 2ème œuf si le 1er casse. Maximum 14 essais dans le pire cas."},
+    {id:'br3',topic:'Loi Binomiale',q:"Quelle est la probabilité d'obtenir exactement 3 piles sur 5 lancers d'une pièce équilibrée ?",answers:["25%","31,25%","37,5%","15,625%"],correct:1,explanation:"Loi binomiale : P(X=3) = C(5,3) × (0,5)^5 = 10 × 1/32 = 10/32 = 31,25%. C(5,3)=10 car il y a 10 façons de choisir 3 piles parmi 5 lancers."},
+    {id:'br4',topic:'Théorème de Bayes',q:"Il pleut 1 jour sur 3. Un capteur météo a 80% de fiabilité. Il dit 'pluie'. Quelle est la probabilité qu'il pleuve ?",answers:["80%","50%","44,4%","57,1%"],correct:3,explanation:"P(Pluie|Capteur=Oui) = P(C=O|Pluie)×P(Pluie) / P(C=O). Numérateur : 0,8×(1/3) ≈ 0,267. Dénominateur : 0,8×(1/3) + 0,2×(2/3) = 0,267 + 0,133 = 0,4. Résultat : 0,267/0,4 ≈ 66,7%? Non, recalcul exact : (0,8/3) / (0,8/3 + 0,4/3) = 0,8/(0,8+0,4) = 0,8/1,2 ≈ 57,1%."},
+    {id:'br5',topic:'Paradoxe de Bertrand',q:"3 boîtes : [or,or], [argent,argent], [or,argent]. Vous tirez une pièce au hasard dans une boîte au hasard : c'est de l'or. Probabilité que l'autre soit aussi de l'or ?",answers:["50%","1/3","2/3","3/4"],correct:2,explanation:"Il y a 3 pièces d'or, chacune équiprobable. Si c'est la pièce de [or,argent] → l'autre est argent (1 cas). Si c'est la 1ère ou 2ème de [or,or] → l'autre est or (2 cas). P = 2/3. L'erreur classique : raisonner 'je suis dans l'une des 2 boîtes avec de l'or, donc 50/50' — mais les 2 pièces de [or,or] comptent chacune séparément."}
+  ]
+};
+
+// ════════════ AUTH ════════════
+const userRaw = sessionStorage.getItem('fq_user');
+if (!userRaw) { window.location.href = 'front.html'; }
+const currentUser = JSON.parse(userRaw);
+document.getElementById('user-name-badge').textContent = currentUser.name.split(' ')[0].toUpperCase();
+let userProgress = (() => {
+  const s = localStorage.getItem('fq_progress_' + currentUser.email);
+  return s ? JSON.parse(s) : {};
+})();
+
+function saveProgress() {
+  localStorage.setItem('fq_progress_' + currentUser.email, JSON.stringify(userProgress));
+}
+
+function logoutUser() {
+  sessionStorage.removeItem('fq_user');
+  clearInterval(state.timerInterval);
+  window.location.href = 'front.html';
+}
+
+// ════════════ STATE ════════════
+let state = {category:null,difficulty:'junior',questions:[],current:0,score:0,answers:[],timings:[],timerInterval:null,timeLeft:30,startTime:null};
+const CAT_META = {macro:{label:'MACRO',badgeClass:'badge-macro'},market:{label:'MARCHÉ',badgeClass:'badge-market'},python:{label:'PYTHON',badgeClass:'badge-python'},brain:{label:'BRAIN TEASER',badgeClass:'badge-brain'}};
+
+// ════════════ DATETIME ════════════
+function updateDateTime(){const n=new Date();document.getElementById('datetime').textContent=n.toLocaleDateString('fr-FR')+' — '+n.toLocaleTimeString('fr-FR');}
+updateDateTime();setInterval(updateDateTime,1000);
+
+function goHome(){showNav('welcome');}
+
+// ════════════ NAV ════════════
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+id).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function showNav(target){
+  if(target==='welcome'){updateCatCounts();showScreen('welcome');setNavActive('quiz');}
+  else if(target==='explorer'){renderThemeExplorer('all');showScreen('explorer');setNavActive('explorer');}
+  else if(target==='revision'){renderRevision();showScreen('revision');setNavActive('revision');}
+}
+function setNavActive(tab){document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));document.getElementById('nav-'+tab).classList.add('active');}
+
+// ════════════ WELCOME ════════════
+function updateCatCounts(){
+  ['macro','market','python','brain'].forEach(cat=>{
+    const total=QUESTIONS[cat].length;
+    const done=QUESTIONS[cat].filter(q=>userProgress[q.id]?.seen).length;
+    document.getElementById('count-'+cat).textContent=`${total} QUESTIONS — ${done} COMPLÉTÉES`;
+  });
+}
+function selectCat(el){document.querySelectorAll('.cat-card').forEach(c=>c.classList.remove('selected'));el.classList.add('selected');state.category=el.dataset.cat;document.getElementById('btn-start').disabled=false;}
+function selectDiff(el){document.querySelectorAll('.diff-btn').forEach(b=>b.classList.remove('selected'));el.classList.add('selected');state.difficulty=el.dataset.diff;}
+
+// ════════════ RÉVISION ════════════
+let revState = { cat: 'all', topic: 'all' };
+
+function getAllTopicsForCat(cat) {
+  const qs = cat === 'all' ? Object.values(QUESTIONS).flat() : QUESTIONS[cat];
+  const topics = [...new Set(qs.map(q => q.topic))];
+  return topics;
+}
+
+function revSetCat(el) {
+  document.querySelectorAll('#rev-cat-filters .rev-filter').forEach(b => b.classList.remove('active','cat-active-macro','cat-active-market','cat-active-python','cat-active-brain'));
+  const cat = el.dataset.cat;
+  const colorClass = cat !== 'all' ? 'cat-active-' + cat : 'active';
+  el.classList.add(colorClass);
+  revState.cat = cat;
+  revState.topic = 'all';
+  renderTopicFilters();
+  renderRevisionCards();
+}
+
+function revSetTopic(el) {
+  document.querySelectorAll('#rev-topic-filters .rev-filter').forEach(b => b.classList.remove('topic-active'));
+  el.classList.add('topic-active');
+  revState.topic = el.dataset.topic;
+  renderRevisionCards();
+}
+
+function renderTopicFilters() {
+  const container = document.getElementById('rev-topic-filters');
+  if (revState.cat === 'all') {
+    container.style.display = 'none';
+    return;
+  }
+  const topics = getAllTopicsForCat(revState.cat);
+  container.style.display = 'flex';
+  container.innerHTML = '';
+  const allBtn = document.createElement('button');
+  allBtn.className = 'rev-filter topic-active';
+  allBtn.dataset.topic = 'all';
+  allBtn.textContent = 'TOUS LES THÈMES';
+  allBtn.onclick = () => revSetTopic(allBtn);
+  container.appendChild(allBtn);
+  topics.forEach(topic => {
+    const btn = document.createElement('button');
+    btn.className = 'rev-filter';
+    btn.dataset.topic = topic;
+    btn.textContent = topic.toUpperCase();
+    btn.onclick = () => revSetTopic(btn);
+    container.appendChild(btn);
+  });
+}
+
+function renderRevisionCards() {
+  const container = document.getElementById('revision-cards');
+  container.innerHTML = '';
+  let qs = revState.cat === 'all' ? Object.entries(QUESTIONS).flatMap(([cat,arr]) => arr.map(q => ({...q, cat}))) : QUESTIONS[revState.cat].map(q => ({...q, cat: revState.cat}));
+  if (revState.topic !== 'all') qs = qs.filter(q => q.topic === revState.topic);
+
+  const total = qs.length;
+  const seen = qs.filter(q => userProgress[q.id]?.seen).length;
+  document.getElementById('rev-stat-total').textContent = total;
+  document.getElementById('rev-stat-seen').textContent = seen;
+  document.getElementById('rev-stat-unseen').textContent = total - seen;
+
+  if (!qs.length) {
+    container.innerHTML = '<div class="revision-empty">AUCUNE QUESTION TROUVÉE</div>';
+    return;
+  }
+
+  const catColors = {macro:'tag-macro',market:'tag-market',python:'tag-python',brain:'tag-brain'};
+  const catLabels = {macro:'MACRO',market:'MARCHÉ',python:'PYTHON',brain:'BRAIN'};
+  const letters = ['A','B','C','D'];
+
+  qs.forEach((q, idx) => {
+    const wasSeen = userProgress[q.id]?.seen;
+    const card = document.createElement('div');
+    card.className = 'rev-card';
+    const bodyId = 'rev-body-' + idx;
+
+    card.innerHTML = `
+      <div class="rev-card-header" onclick="toggleRevCard('${bodyId}', this)">
+        <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;padding-top:3px">
+          <div class="${wasSeen ? 'rev-seen-dot' : 'rev-unseen-dot'}" title="${wasSeen ? 'Déjà vue' : 'Non vue'}"></div>
+        </div>
+        <div class="rev-card-badges">
+          <span class="rev-cat-badge ${catColors[q.cat]}">${catLabels[q.cat]}</span>
+          <span class="rev-topic-badge">${q.topic.toUpperCase()}</span>
+        </div>
+        <div class="rev-card-q">${q.q}</div>
+        <div class="rev-card-toggle" id="toggle-${bodyId}">▶ RÉPONSE</div>
+      </div>
+      <div class="rev-card-body" id="${bodyId}">
+        <div class="rev-answers-list">
+          ${q.answers.map((a, i) => `
+            <div class="rev-answer${i === q.correct ? ' correct-ans' : ''}">
+              <span class="answer-letter">${letters[i]}</span>
+              <span>${a}</span>
+            </div>`).join('')}
+        </div>
+        <div class="rev-explanation">
+          <div class="rev-explanation-tag">// EXPLICATION</div>
+          <div class="rev-explanation-text">${q.explanation}</div>
+        </div>
+      </div>`;
+
+    container.appendChild(card);
+  });
+}
+
+function toggleRevCard(bodyId, headerEl) {
+  const body = document.getElementById(bodyId);
+  const toggle = document.getElementById('toggle-' + bodyId);
+  const isOpen = body.classList.contains('open');
+  body.classList.toggle('open', !isOpen);
+  toggle.textContent = isOpen ? '▶ RÉPONSE' : '▼ MASQUER';
+
+  // mark as seen
+  const card = headerEl.closest('.rev-card');
+  const dot = card.querySelector('.rev-unseen-dot');
+  if (!isOpen && dot) {
+    // find question id by matching question text
+    const qText = card.querySelector('.rev-card-q').textContent;
+    const allQs = Object.values(QUESTIONS).flat();
+    const match = allQs.find(q => q.q === qText);
+    if (match && !userProgress[match.id]?.seen) {
+      userProgress[match.id] = { seen: true, correct: userProgress[match.id]?.correct || false, attempts: (userProgress[match.id]?.attempts || 0) };
+      saveProgress();
+      dot.className = 'rev-seen-dot';
+      updateCatCounts();
+    }
+  }
+}
+
+function renderRevision() {
+  revState = { cat: 'all', topic: 'all' };
+  document.querySelectorAll('#rev-cat-filters .rev-filter').forEach(b => b.classList.remove('active','cat-active-macro','cat-active-market','cat-active-python','cat-active-brain'));
+  document.querySelector('#rev-cat-filters [data-cat="all"]').classList.add('active');
+  document.getElementById('rev-topic-filters').style.display = 'none';
+  renderRevisionCards();
+}
+
+// ════════════ THEME EXPLORER ════════════
+function getAllThemes(){
+  const themes=[];
+  Object.entries(QUESTIONS).forEach(([cat,qs])=>{
+    const topicMap={};
+    qs.forEach(q=>{if(!topicMap[q.topic])topicMap[q.topic]=[];topicMap[q.topic].push(q);});
+    Object.entries(topicMap).forEach(([topic,questions])=>{
+      const seen=questions.filter(q=>userProgress[q.id]?.seen).length;
+      const pct=Math.round(seen/questions.length*100);
+      let status='new';
+      if(seen===questions.length)status='done';
+      else if(seen>0)status='progress';
+      themes.push({cat,topic,questions,seen,total:questions.length,pct,status});
+    });
+  });
+  return themes;
+}
+
+let currentFilter='all';
+function renderThemeExplorer(filter){
+  currentFilter=filter||'all';
+  const themes=getAllThemes();
+  const grid=document.getElementById('theme-grid');
+  grid.innerHTML='';
+  const filtered=themes.filter(t=>{
+    if(currentFilter==='all')return true;
+    if(currentFilter==='new')return t.status==='new';
+    if(currentFilter==='progress')return t.status==='progress';
+    return t.cat===currentFilter;
+  });
+  if(!filtered.length){grid.innerHTML='<div style="color:var(--text3);font-size:12px;grid-column:1/-1;padding:20px 0;letter-spacing:2px">AUCUN THÈME TROUVÉ</div>';return;}
+  filtered.forEach(t=>{
+    const statusLabel={new:'NEW',progress:'EN COURS',done:'COMPLÉTÉ'}[t.status];
+    const statusClass={new:'status-new',progress:'status-progress',done:'status-done'}[t.status];
+    const tagClass={macro:'tag-macro',market:'tag-market',python:'tag-python',brain:'tag-brain'}[t.cat];
+    const catLabel={macro:'MACRO',market:'MARCHÉ',python:'PYTHON',brain:'BRAIN'}[t.cat];
+    const unseen=t.total-t.seen;
+    const card=document.createElement('div');
+    card.className='theme-card';
+    card.innerHTML=`
+      <div class="theme-card-top">
+        <span class="theme-tag ${tagClass}">${catLabel}</span>
+        <span class="theme-status ${statusClass}">${statusLabel}</span>
+      </div>
+      <div class="theme-name">${t.topic}</div>
+      ${unseen>0?`<div class="unseen-badge">↳ ${unseen} question${unseen>1?'s':''} non vue${unseen>1?'s':''}</div>`:''}
+      <div class="theme-meta">
+        <span class="theme-count">${t.seen}/${t.total}</span>
+        <div class="theme-progress-bar"><div class="theme-progress-fill" style="width:${t.pct}%"></div></div>
+        <span class="theme-pct">${t.pct}%</span>
+      </div>`;
+    card.onclick=()=>startThemeQuiz(t);
+    grid.appendChild(card);
+  });
+}
+
+function filterThemes(el){
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  renderThemeExplorer(el.dataset.filter);
+}
+
+function startThemeQuiz(theme){
+  const unseen=theme.questions.filter(q=>!userProgress[q.id]?.seen);
+  const seen=theme.questions.filter(q=>userProgress[q.id]?.seen);
+  const pool=[...unseen,...seen];
+  state.category=theme.cat;
+  state.difficulty='confirmed';
+  state.questions=pool;
+  state.current=0;state.score=0;state.answers=[];state.timings=[];
+  showScreen('quiz');setNavActive('explorer');
+  renderQuestion();
+}
+
+// ════════════ QUIZ ════════════
+const TIME_LIMITS={junior:45,confirmed:30,expert:20};
+
+function startQuiz(){
+  const pool=[...QUESTIONS[state.category]];
+  for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
+  state.questions=pool;state.current=0;state.score=0;state.answers=[];state.timings=[];
+  showScreen('quiz');setNavActive('quiz');renderQuestion();
+}
+
+function renderQuestion(){
+  const q=state.questions[state.current];
+  const n=state.current+1,total=state.questions.length;
+  const meta=CAT_META[state.category];
+  document.getElementById('quiz-progress-info').textContent=`QUESTION ${n} / ${total}`;
+  const badge=document.getElementById('quiz-cat-badge');
+  badge.textContent=meta.label;badge.className='quiz-cat-badge '+meta.badgeClass;
+  document.getElementById('quiz-topic-badge').textContent=q.topic.toUpperCase();
+  document.getElementById('question-num').textContent='Q.'+String(n).padStart(3,'0');
+  document.getElementById('question-text').textContent=q.q;
+  document.getElementById('progress-fill').style.width=((n-1)/total*100)+'%';
+  const answersEl=document.getElementById('answers');
+  answersEl.innerHTML='';
+  ['A','B','C','D'].forEach((l,i)=>{
+    const btn=document.createElement('button');
+    btn.className='answer-btn';
+    btn.innerHTML=`<span class="answer-letter">${l}</span><span>${q.answers[i]}</span>`;
+    btn.onclick=()=>selectAnswer(i);
+    answersEl.appendChild(btn);
+  });
+  document.getElementById('explanation').classList.remove('show');
+  document.getElementById('btn-next').classList.remove('show');
+  clearInterval(state.timerInterval);
+  state.timeLeft=TIME_LIMITS[state.difficulty];state.startTime=Date.now();
+  updateTimer();
+  state.timerInterval=setInterval(()=>{state.timeLeft--;updateTimer();if(state.timeLeft<=0){clearInterval(state.timerInterval);autoFail();}},1000);
+}
+
+function updateTimer(){const el=document.getElementById('quiz-timer');el.textContent='⏱ '+state.timeLeft;el.classList.toggle('warning',state.timeLeft<=8);}
+
+function recordAnswer(q,isCorrect,elapsed){
+  userProgress[q.id]={seen:true,correct:isCorrect,attempts:(userProgress[q.id]?.attempts||0)+1};
+  saveProgress();updateCatCounts();
+  state.answers.push({q:q.q,topic:q.topic,correct:isCorrect});
+  state.timings.push(elapsed);
+  document.getElementById('explanation-text').textContent=q.explanation;
+  document.getElementById('explanation').classList.add('show');
+  document.getElementById('btn-next').classList.add('show');
+  document.getElementById('btn-next').textContent=state.current+1<state.questions.length?'QUESTION SUIVANTE →':'VOIR LES RÉSULTATS →';
+}
+
+function selectAnswer(idx){
+  clearInterval(state.timerInterval);
+  const elapsed=(Date.now()-state.startTime)/1000;
+  const q=state.questions[state.current];
+  const btns=document.querySelectorAll('.answer-btn');
+  btns.forEach(b=>b.disabled=true);
+  const isCorrect=idx===q.correct;
+  if(isCorrect){state.score++;btns[idx].classList.add('correct');}
+  else{btns[idx].classList.add('wrong');btns[q.correct].classList.add('correct');}
+  recordAnswer(q,isCorrect,elapsed);
+}
+
+function autoFail(){
+  const q=state.questions[state.current];
+  const btns=document.querySelectorAll('.answer-btn');
+  btns.forEach(b=>b.disabled=true);
+  btns[q.correct].classList.add('correct');
+  recordAnswer(q,false,TIME_LIMITS[state.difficulty]);
+}
+
+function nextQuestion(){state.current++;if(state.current<state.questions.length)renderQuestion();else showResults();}
+
+// ════════════ RESULTS ════════════
+function showResults(){
+  clearInterval(state.timerInterval);showScreen('results');
+  const total=state.questions.length,correct=state.score;
+  const pct=Math.round(correct/total*100);
+  const avgTime=state.timings.length?(state.timings.reduce((a,b)=>a+b,0)/state.timings.length).toFixed(1):'—';
+  document.getElementById('results-score-num').innerHTML=`${correct}<span>/${total}</span>`;
+  document.getElementById('stat-correct').textContent=correct;
+  document.getElementById('stat-wrong').textContent=total-correct;
+  document.getElementById('stat-pct').textContent=pct+'%';
+  document.getElementById('stat-time').textContent=avgTime+'s';
+  let grade,title,sub;
+  if(pct>=90){grade='MD / PARTNER';title='Performance exceptionnelle';sub='Vous maîtrisez parfaitement ce domaine.';}
+  else if(pct>=75){grade='ASSOCIATE';title='Très bon niveau';sub='Quelques zones à renforcer.';}
+  else if(pct>=60){grade='ANALYST';title='Niveau solide';sub='Des progrès significatifs à réaliser.';}
+  else if(pct>=40){grade='INTERN';title='Niveau insuffisant';sub='Révision approfondie conseillée.';}
+  else{grade='STAGIAIRE CAFÉ';title='À retravailler';sub='Consultez vos notes de cours.';}
+  document.getElementById('results-grade').textContent=grade;
+  document.getElementById('results-title').textContent=title;
+  document.getElementById('results-sub').textContent=sub;
+  setTimeout(()=>{const c=2*Math.PI*70;document.getElementById('ring-fill').style.strokeDasharray=c;document.getElementById('ring-fill').style.strokeDashoffset=c*(1-pct/100);},200);
+  const reviewList=document.getElementById('review-list');
+  reviewList.innerHTML='';
+  state.answers.forEach(a=>{
+    const item=document.createElement('div');item.className='review-item';
+    item.innerHTML=`<div class="review-icon">${a.correct?'✅':'❌'}</div><div class="review-q">${a.q.substring(0,80)}${a.q.length>80?'...':''}<small>${a.correct?'CORRECT':'INCORRECT'}<span class="rtag">${a.topic.toUpperCase()}</span></small></div>`;
+    reviewList.appendChild(item);
+  });
+  document.getElementById('progress-fill').style.width='100%';
+}
+
+function restartQuiz(){
+  state.category=null;state.difficulty='junior';
+  document.querySelectorAll('.cat-card').forEach(c=>c.classList.remove('selected'));
+  document.querySelectorAll('.diff-btn').forEach(b=>b.classList.remove('selected'));
+  document.querySelector('[data-diff="junior"]').classList.add('selected');
+  document.getElementById('btn-start').disabled=true;
+  document.getElementById('ring-fill').style.strokeDashoffset=440;
+  showNav('welcome');
+}
+
+// ════════════ INIT ════════════
+updateCatCounts();
+</script>
+</body>
+</html>

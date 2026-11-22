@@ -1,0 +1,2320 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ARBITRAGE — Finance Quiz Platform</title>
+<link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&display=swap" rel="stylesheet">
+<script src="https://js.stripe.com/v3/"></script>
+<style>
+  :root {
+    --bg: #03060c;
+    --bg2: #070b12;
+    --bg3: #0d1219;
+    --border: rgba(255,255,255,0.08);
+    --border-mid: rgba(255,255,255,0.12);
+    --border2: rgba(255,255,255,0.18);
+    --gold: #f0b429;
+    --gold2: #e09800;
+    --gold-dim: rgba(240,180,41,0.10);
+    --gold-glow: rgba(240,180,41,0.25);
+    --green: #00d97e;
+    --green-dim: rgba(0,217,126,0.10);
+    --red: #ff4757;
+    --red-dim: rgba(255,71,87,0.10);
+    --blue: #3d9df3;
+    --purple: #a78bfa;
+    --text: rgba(255,255,255,0.70);
+    --text2: rgba(255,255,255,0.50);
+    --text3: rgba(255,255,255,0.30);
+    --white: #ffffff;
+    --glass: rgba(255,255,255,0.03);
+    --glass-hover: rgba(255,255,255,0.06);
+    --r-card: 16px;
+    --r-pill: 999px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--bg);color:var(--text);font-family:'General Sans',sans-serif;min-height:100vh;overflow:hidden;-webkit-font-smoothing:antialiased;}
+
+  /* ── PAGE TRANSITIONS ── */
+  #page-login{position:fixed;inset:0;z-index:50;background:transparent;display:flex;flex-direction:column;transition:transform .5s cubic-bezier(.77,0,.18,1),opacity .4s ease;}
+  #page-login.page-out{transform:translateY(-100vh);opacity:0;pointer-events:none;}
+
+  #page-app{position:fixed;inset:0;z-index:40;background:transparent;display:flex;flex-direction:column;transform:translateY(100vh);opacity:0;transition:transform .5s cubic-bezier(.77,0,.18,1),opacity .4s ease;overflow-y:auto;}
+  #page-app.page-in{transform:translateY(0);opacity:1;}
+
+  /* ═══════════════════════════════════════════════════
+     DEEP MARKET NEBULA — fond commun aux deux pages
+     z-index 1-2 : derrière #page-app (40) et #page-login (50)
+     Les deux pages ont background:transparent → fond visible
+  ═══════════════════════════════════════════════════ */
+  .nebula-bg{
+    position:fixed;inset:0;z-index:1;pointer-events:none;
+    background:
+      radial-gradient(ellipse at 12% 88%, rgba(240,180,41,0.13) 0%, transparent 48%),
+      radial-gradient(ellipse at 82% 10%, rgba(61,157,243,0.14) 0%, transparent 44%),
+      radial-gradient(ellipse at 52% 52%, rgba(167,139,250,0.07) 0%, transparent 50%),
+      radial-gradient(ellipse at 35% 5%,  rgba(0,217,126,0.06)  0%, transparent 36%),
+      linear-gradient(160deg, #03060c 0%, #060b14 55%, #040810 100%);
+  }
+  /* couche qui se déplace doucement — donne le côté "vivant" */
+  .nebula-bg::after{
+    content:'';position:absolute;inset:0;
+    background:
+      radial-gradient(ellipse at 78% 80%, rgba(240,180,41,0.10) 0%, transparent 45%),
+      radial-gradient(ellipse at 18% 15%, rgba(61,157,243,0.11) 0%, transparent 42%),
+      radial-gradient(ellipse at 60% 20%, rgba(167,139,250,0.08) 0%, transparent 40%);
+    animation:nebulaShift 28s ease-in-out infinite;
+    opacity:0;
+  }
+  @keyframes nebulaShift{
+    0%,100%{opacity:0;transform:scale(1);}
+    50%{opacity:1;transform:scale(1.06);}
+  }
+
+  /* ── GLOW SPOTS — lueurs blanches vagues fluides ── */
+  .glow-spot{
+    position:fixed;pointer-events:none;z-index:60;opacity:0;
+    filter:blur(70px);
+    mix-blend-mode:screen;
+    will-change:opacity,transform;
+    background:radial-gradient(ellipse, rgba(255,255,255,0.20) 0%, rgba(255,255,255,0.04) 60%, transparent 100%);
+  }
+  /* une seule animation par spot — montée et descente en vague continue */
+  .gs1{width:340px;height:220px;top:12%;left: 6%; animation:gsWave 18s  0s  ease-in-out infinite;}
+  .gs2{width:260px;height:360px;top:58%;left:68%; animation:gsWave 23s  6s  ease-in-out infinite;}
+  .gs3{width:420px;height:280px;top:32%;left:42%; animation:gsWave 29s 12s  ease-in-out infinite;}
+  .gs4{width:220px;height:300px;top:70%;left:20%; animation:gsWave 20s  3s  ease-in-out infinite;}
+  .gs5{width:300px;height:210px;top: 5%;left:75%; animation:gsWave 25s  8s  ease-in-out infinite;}
+  .gs6{width:200px;height:270px;top:45%;left: 4%; animation:gsWave 16s 15s  ease-in-out infinite;}
+
+  /* vague unique — opacity + morphing fusionnés, ease-in-out = courbe sinusoïdale douce */
+  @keyframes gsWave{
+    0%  {opacity:0;    transform:scale(0.88); border-radius:58% 42% 62% 38% / 48% 64% 36% 52%;}
+    50% {opacity:0.42; transform:scale(1.06); border-radius:44% 56% 48% 52% / 64% 38% 60% 40%;}
+    100%{opacity:0;    transform:scale(0.88); border-radius:58% 42% 62% 38% / 48% 64% 36% 52%;}
+  }
+
+  /* ── VOLSURFACE (login only) ── */
+  #volsurface-canvas{position:fixed;inset:0;width:100%;height:100%;z-index:0;background:transparent;}
+  .login-video-overlay{position:fixed;inset:0;z-index:1;background:radial-gradient(ellipse at 50% 42%,rgba(3,6,12,0.10) 0%,rgba(3,6,12,0.48) 100%);}
+
+  /* ── HEADER (app) ── */
+  .header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:16px 48px;border-bottom:0.6px solid var(--border);background:rgba(0,0,0,0.65);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);flex-shrink:0;position:relative;z-index:10;}
+  .logo{display:flex;align-items:center;gap:12px;cursor:pointer;}
+  .logo-img{height:70px;display:block;}
+  .logo-sub{font-size:10px;color:var(--text3);letter-spacing:3px;text-transform:uppercase;margin-top:1px;}
+  .header-right{display:flex;align-items:center;gap:12px;font-size:12px;color:var(--text3);justify-content:flex-end;}
+  .ticker-up{color:var(--green);}
+  .ticker-down{color:var(--red);}
+
+  /* USER BADGE — glass pill */
+  .user-badge{display:flex;align-items:center;gap:8px;padding:9px 18px;border:0.6px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.05);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:var(--r-pill);font-size:12px;color:var(--text2);cursor:pointer;transition:all .25s ease;position:relative;}
+  .user-badge::before{content:'';position:absolute;top:0;left:20%;right:20%;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.22),transparent);filter:blur(1px);}
+  .user-badge:hover{border-color:var(--gold);color:var(--white);background:rgba(255,255,255,0.08);}
+  .user-dot{width:7px;height:7px;border-radius:50%;background:var(--green);}
+
+  /* TICKER BAR */
+  .ticker-bar{display:flex;align-items:center;gap:28px;padding:6px 48px;border-bottom:0.6px solid var(--border);background:rgba(0,0,0,0.40);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);flex-shrink:0;font-size:11px;color:var(--text3);letter-spacing:0.5px;}
+  .ticker-item{display:flex;align-items:center;gap:6px;font-size:11px;}
+
+  /* ── LOGIN HEADER (transparent, no border) ── */
+  .login-header{display:flex;align-items:center;justify-content:space-between;padding:20px 120px;background:transparent;border-bottom:none;position:relative;z-index:10;flex-shrink:0;}
+  .login-header .logo-img{width:187px;height:auto;}
+  .login-header-btn{display:inline-flex;align-items:center;justify-content:center;padding:11px 28px;border-radius:var(--r-pill);border:0.6px solid rgba(255,255,255,0.20);background:rgba(255,255,255,0.06);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--white);font-family:'General Sans',sans-serif;font-size:14px;font-weight:500;text-decoration:none;cursor:pointer;transition:all .25s ease;position:relative;}
+  .login-header-btn::before{content:'';position:absolute;top:0;left:20%;right:20%;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.35),transparent);filter:blur(1px);}
+  .login-header-btn:hover{border-color:rgba(255,255,255,0.40);background:rgba(255,255,255,0.10);}
+
+  /* ── STATUSBAR — hidden, keeps datetime-app in DOM ── */
+  .statusbar{display:none;}
+  .status-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 2s infinite;display:inline-block;margin-right:4px;}
+
+  /* ── NAV TABS — dock ── */
+  .nav-tabs{display:flex;gap:6px;}
+  .nav-tab{padding:9px 20px;display:flex;align-items:center;font-size:11px;letter-spacing:0.8px;text-transform:uppercase;color:rgba(255,255,255,0.42);cursor:pointer;border-radius:var(--r-pill);transition:all .25s ease;border:0.6px solid rgba(255,255,255,0.10);background:rgba(255,255,255,0.04);}
+  .nav-tab:hover{color:var(--white);border-color:rgba(255,255,255,0.25);background:rgba(255,255,255,0.08);}
+  .nav-tab.active{color:var(--gold);background:var(--gold-dim);border-color:rgba(240,180,41,0.30);box-shadow:0 0 16px rgba(240,180,41,0.14);}
+
+  /* ── ANIMATIONS ── */
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes slideUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes slideIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes timerPulse{0%,100%{opacity:1}50%{opacity:.5}}
+  @keyframes goldPulse{0%,100%{box-shadow:0 0 10px rgba(240,180,41,0.20)}50%{box-shadow:0 0 28px rgba(240,180,41,0.45)}}
+
+  /* ── LOGIN BODY ── */
+  .login-body{flex:1;overflow-y:auto;position:relative;z-index:2;}
+  .login-wrap{max-width:1100px;margin:0 auto;padding:40px 32px;animation:slideUp .5s ease;}
+
+  /* ── HERO SECTION (login page) ── */
+  .home-hero{display:flex;flex-direction:column;align-items:center;text-align:center;padding:200px 0 80px;border-bottom:none;margin-bottom:48px;gap:28px;}
+  .home-hero-badge-pill{display:inline-flex;align-items:center;gap:8px;padding:8px 20px;border-radius:20px;background:rgba(255,255,255,0.10);border:1px solid rgba(255,255,255,0.20);font-size:13px;font-weight:500;color:rgba(255,255,255,0.60);}
+  .home-hero-badge-pill .badge-dot{width:4px;height:4px;border-radius:50%;background:var(--gold);flex-shrink:0;}
+  .home-hero-badge-pill .badge-date{color:var(--white);}
+  .home-hero-badge{font-size:10px;color:var(--gold);letter-spacing:4px;text-transform:uppercase;margin-bottom:0;display:none;}
+  .home-hero-title{font-size:56px;font-weight:500;line-height:1.28;max-width:700px;background:linear-gradient(144.5deg,#ffffff 28%,rgba(0,0,0,0) 115%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+  .home-hero-title span{-webkit-text-fill-color:transparent;}
+  .home-hero-desc{font-size:15px;font-weight:400;color:rgba(255,255,255,0.70);max-width:680px;line-height:1.7;margin:0 auto;}
+  .home-cta-btn{display:inline-flex;align-items:center;position:relative;padding:13px 32px;border-radius:999px;background:var(--gold);color:#000;font-family:'General Sans',sans-serif;font-size:14px;font-weight:600;border:0.6px solid var(--gold);cursor:pointer;transition:all .25s ease;letter-spacing:0.5px;}
+  .home-cta-btn::before{content:'';position:absolute;top:0;left:20%;right:20%;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,200,0.6),transparent);filter:blur(1px);}
+  .home-cta-btn:hover{background:var(--gold2);transform:translateY(-1px);}
+  .home-cta-row{display:flex;gap:16px;flex-wrap:wrap;align-items:center;justify-content:center;}
+
+  /* ── STATS ROW ── */
+  .home-stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;border-radius:16px;overflow:hidden;border:1px solid var(--border);background:var(--border);margin-bottom:56px;}
+  .home-stat{background:rgba(255,255,255,0.03);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);padding:28px;text-align:center;}
+  .home-stat-val{font-size:32px;font-weight:700;color:var(--gold);margin-bottom:4px;}
+  .home-stat-label{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);}
+
+  /* ── SECTION LABEL ── */
+  .section-label{font-size:10px;color:var(--text3);letter-spacing:2px;text-transform:uppercase;margin-bottom:20px;display:flex;align-items:center;gap:12px;font-weight:400;}
+  .section-label::after{content:'';flex:1;height:1px;background:var(--border);}
+  .login-wrap .section-label{font-size:12px;color:var(--text2);letter-spacing:3px;margin-bottom:28px;margin-top:56px;font-weight:500;}
+  .login-wrap .section-label::after{background:var(--border2);}
+
+  /* ── FEATURE CARDS ── */
+  .home-features-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-bottom:56px;}
+  .home-feature-card{border:0.6px solid var(--border);background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);padding:32px;cursor:default;position:relative;overflow:hidden;border-radius:var(--r-card);transition:all .3s ease;}
+  .home-feature-card:hover{border-color:var(--border2);transform:translateY(-4px);background:var(--glass-hover);}
+  .home-feature-icon{font-size:28px;margin-bottom:16px;width:48px;height:48px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:var(--gold-dim);}
+  .home-feature-title{font-size:12px;font-weight:600;color:var(--white);letter-spacing:2px;margin-bottom:10px;text-transform:uppercase;}
+  .home-feature-desc{font-size:14px;color:var(--text2);line-height:1.7;}
+
+  /* ── TEAM ── */
+  .home-team-intro{font-size:15px;color:var(--text2);margin-bottom:28px;line-height:1.7;}
+  .home-team-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-bottom:56px;}
+  .home-team-card{border:0.6px solid var(--border);background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);padding:32px;text-align:center;transition:all .3s ease;border-radius:var(--r-card);}
+  .home-team-card:hover{border-color:var(--border2);transform:translateY(-2px);}
+  .home-team-photo{width:130px;height:130px;border-radius:50%;background:var(--bg3);border:1.5px solid var(--border2);margin:0 auto 20px;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;z-index:10000;transition:border-color .3s ease;}
+  .home-team-card:hover .home-team-photo{border-color:var(--gold);}
+  .home-team-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 15%;}
+  .home-team-initials{font-size:30px;font-weight:700;color:var(--gold);letter-spacing:2px;}
+  .home-team-name{font-size:16px;font-weight:600;color:var(--white);margin-bottom:6px;}
+  .home-team-role{font-size:10px;color:var(--gold);letter-spacing:3px;text-transform:uppercase;margin-bottom:16px;font-weight:600;}
+  .home-team-bio{font-size:13px;font-style:italic;color:var(--text);line-height:1.8;letter-spacing:0.2px;border-left:2px solid var(--gold);padding:0 0 0 14px;margin-top:18px;text-align:left;min-height:48px;}
+
+  /* ── LOGIN / AUTH FORMS ── */
+  .login-cta-section{max-width:600px;margin:0 auto;}
+  .login-logo{text-align:center;margin-bottom:40px;}
+  .login-logo-img{width:260px;display:inline-block;margin-bottom:8px;}
+  .login-title{font-size:22px;font-weight:700;color:var(--white);letter-spacing:3px;}
+  .login-sub{font-size:11px;color:var(--text3);letter-spacing:2px;margin-top:4px;}
+  .login-box{border:0.6px solid var(--border);background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);padding:32px;border-radius:0 0 var(--r-card) var(--r-card);}
+  .login-box-title{font-size:11px;letter-spacing:3px;color:var(--gold);text-transform:uppercase;margin-bottom:24px;}
+  .form-group{margin-bottom:20px;}
+  .form-label{font-size:11px;letter-spacing:2px;color:var(--text3);text-transform:uppercase;display:block;margin-bottom:8px;font-weight:500;}
+  .form-input{width:100%;background:rgba(255,255,255,0.04);border:0.6px solid var(--border);color:var(--white);font-family:'General Sans',sans-serif;font-size:14px;padding:13px 16px;outline:none;transition:all .25s ease;border-radius:12px;}
+  .form-input:focus{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-dim);}
+  .form-input::placeholder{color:var(--text3);}
+  .login-error{font-size:12px;color:var(--red);margin-bottom:16px;padding:12px 16px;border:0.6px solid var(--red-dim);background:var(--red-dim);display:none;border-radius:8px;}
+  .login-error.show{display:block;}
+  .btn-login{width:100%;padding:15px;background:var(--gold);color:#000;font-family:'General Sans',sans-serif;font-size:14px;font-weight:600;letter-spacing:2px;text-transform:uppercase;border:none;cursor:pointer;transition:all .25s ease;margin-top:4px;border-radius:var(--r-pill);position:relative;}
+  .btn-login::before{content:'';position:absolute;top:0;left:20%;right:20%;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,200,0.5),transparent);filter:blur(1px);border-radius:var(--r-pill);}
+  .btn-login:hover{background:var(--gold2);transform:translateY(-1px);}
+  .login-footer{text-align:center;margin-top:20px;font-size:12px;color:var(--text3);line-height:2;}
+  .login-footer span{color:var(--gold);cursor:pointer;transition:color .2s;}
+  .login-footer span:hover{color:var(--gold2);}
+  .login-demo{margin-top:16px;padding:12px 16px;border:0.6px solid var(--border);background:var(--glass);font-size:11px;color:var(--text3);text-align:center;letter-spacing:1px;border-radius:12px;}
+  .login-demo strong{color:var(--text2);}
+
+  /* Auth tabs */
+  .auth-tabs-wrap{display:flex;gap:0;border:0.6px solid var(--border);border-radius:var(--r-card) var(--r-card) 0 0;overflow:hidden;}
+  .auth-tab{flex:1;padding:14px;background:var(--bg2);border:none;border-right:0.6px solid var(--border);color:var(--text3);font-family:'General Sans',sans-serif;font-size:12px;font-weight:500;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:all .25s ease;}
+  .auth-tab:last-child{border-right:none;}
+  .auth-tab-active{background:var(--gold);color:#000;}
+  .auth-tab:hover:not(.auth-tab-active){background:rgba(255,255,255,0.04);}
+
+  /* Plan cards */
+  .plan-card{flex:1;border:0.6px solid var(--border);background:var(--glass);padding:20px 16px;cursor:pointer;transition:all .25s ease;text-align:center;border-radius:12px;}
+  .plan-card:hover{border-color:var(--border2);background:var(--glass-hover);}
+  .plan-card-selected{border-color:var(--gold);background:var(--gold-dim);}
+  .plan-card-name{font-size:11px;font-weight:700;color:var(--white);letter-spacing:2px;margin-bottom:6px;}
+  .plan-card-price{font-size:22px;font-weight:700;color:var(--gold);margin-bottom:6px;}
+  .plan-card-desc{font-size:11px;color:var(--text3);line-height:1.5;}
+
+  /* ── MAIN CONTENT ── */
+  .main{max-width:1100px;margin:0 auto;padding:48px 32px;}
+  .screen{display:none;animation:fadeIn .3s ease;}
+  .screen.active{display:block;}
+
+  /* ── WELCOME SCREEN ── */
+  .welcome-header{margin-bottom:48px;}
+  .welcome-tag{font-size:12px;color:var(--gold);letter-spacing:2px;text-transform:uppercase;margin-bottom:20px;font-weight:400;opacity:0.85;}
+  /* Gradient liquid glass — identique au hero de la landing */
+  .welcome-title{font-size:46px;font-weight:500;line-height:1.18;letter-spacing:-1.5px;background:linear-gradient(144.5deg,#ffffff 28%,rgba(0,0,0,0) 115%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+  .welcome-title span{-webkit-text-fill-color:transparent;}
+  .welcome-desc{font-size:15px;color:var(--text2);margin-top:20px;max-width:540px;line-height:1.75;font-weight:400;}
+
+  /* CATEGORY CARDS — style home feature cards */
+  .category-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-bottom:40px;}
+  .cat-card{border:0.6px solid var(--border);background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);padding:28px;cursor:pointer;position:relative;overflow:hidden;transition:all .3s ease;border-radius:var(--r-card);}
+  .cat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--cat-color,var(--gold));border-radius:var(--r-card) var(--r-card) 0 0;transform:scaleX(0);transform-origin:left;transition:transform .3s;}
+  .cat-card:hover{border-color:var(--border-mid);background:var(--glass-hover);transform:translateY(-4px);}
+  .cat-card:hover::before,.cat-card.selected::before{transform:scaleX(1);}
+  .cat-card.selected{border-color:var(--cat-color,var(--gold));background:var(--glass-hover);}
+  .cat-card.selected::after{content:'✓';position:absolute;top:16px;right:20px;color:var(--cat-color,var(--gold));font-size:14px;font-weight:700;}
+  .cat-icon{font-size:26px;margin-bottom:14px;width:52px;height:52px;display:flex;align-items:center;justify-content:center;border-radius:14px;background:var(--gold-dim);}
+  .cat-name{font-size:13px;font-weight:600;color:var(--white);letter-spacing:0.5px;margin-bottom:8px;}
+  .cat-desc{font-size:13px;color:var(--text2);line-height:1.65;font-weight:400;}
+  .cat-count{font-size:11px;color:var(--text3);margin-top:12px;letter-spacing:0.5px;}
+  .cat-macro{--cat-color:#3d9df3;}.cat-market{--cat-color:#f0b429;}.cat-python{--cat-color:#00d97e;}.cat-brain{--cat-color:#a78bfa;}
+
+  /* DIFFICULTY BUTTONS */
+  .diff-row{display:flex;gap:12px;margin-bottom:40px;}
+  .diff-btn{flex:1;padding:13px;border:0.6px solid var(--border);background:var(--glass);color:var(--text2);font-family:'General Sans',sans-serif;font-size:12px;font-weight:500;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;transition:all .25s ease;border-radius:var(--r-pill);}
+  .diff-btn:hover{border-color:var(--border2);color:var(--white);background:var(--glass-hover);}
+  .diff-btn.selected{background:var(--gold-dim);border-color:rgba(240,180,41,0.35);color:var(--gold);}
+
+  /* START BUTTON */
+  .btn-start{width:100%;padding:18px;background:var(--gold);color:#000;font-family:'General Sans',sans-serif;font-size:14px;font-weight:600;letter-spacing:2px;text-transform:uppercase;border:none;cursor:pointer;transition:all .25s ease;border-radius:var(--r-pill);position:relative;}
+  .btn-start::before{content:'';position:absolute;top:0;left:20%;right:20%;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,200,0.5),transparent);filter:blur(1px);border-radius:var(--r-pill);}
+  .btn-start:hover{background:var(--gold2);transform:translateY(-1px);box-shadow:0 8px 32px var(--gold-glow);}
+  .btn-start:disabled{background:rgba(255,255,255,0.08);color:var(--text3);cursor:not-allowed;transform:none;box-shadow:none;}
+  .btn-start:disabled::before{display:none;}
+
+  /* ── EXPLORER ── */
+  .explorer-header{margin-bottom:36px;}
+  .explorer-title{font-size:32px;font-weight:500;margin-bottom:10px;background:linear-gradient(144.5deg,#ffffff 28%,rgba(0,0,0,0) 115%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+  .explorer-sub{font-size:15px;color:var(--text2);line-height:1.7;font-weight:400;}
+  .explorer-filters{display:flex;gap:10px;margin-bottom:28px;flex-wrap:wrap;}
+  .filter-btn{padding:7px 16px;border:0.6px solid var(--border);background:var(--glass);color:var(--text3);font-family:'General Sans',sans-serif;font-size:11px;font-weight:500;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;transition:all .25s ease;border-radius:var(--r-pill);}
+  .filter-btn:hover{border-color:var(--border2);color:var(--text2);background:var(--glass-hover);}
+  .filter-btn.active{border-color:var(--gold);color:var(--gold);background:var(--gold-dim);}
+
+  /* THEME CARDS — glass */
+  .theme-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:40px;}
+  .theme-card{border:0.6px solid var(--border);background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);padding:22px;cursor:pointer;transition:all .3s ease;border-radius:var(--r-card);}
+  .theme-card:hover{border-color:var(--border2);background:var(--glass-hover);transform:translateY(-4px);}
+  .theme-card-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px;}
+  .theme-tag{font-size:9px;letter-spacing:2px;text-transform:uppercase;padding:4px 10px;border:0.6px solid;border-radius:var(--r-pill);}
+  .theme-name{font-size:14px;font-weight:600;color:var(--white);margin-bottom:6px;line-height:1.3;}
+  .theme-meta{display:flex;align-items:center;gap:10px;margin-top:14px;}
+  .theme-count{font-size:11px;color:var(--text3);letter-spacing:1px;white-space:nowrap;}
+  .theme-progress-bar{flex:1;height:4px;background:var(--border);border-radius:var(--r-pill);overflow:hidden;}
+  .theme-progress-fill{height:100%;background:var(--gold);transition:width .5s;border-radius:var(--r-pill);}
+  .theme-pct{font-size:11px;color:var(--text2);min-width:32px;text-align:right;}
+  .theme-status{font-size:9px;letter-spacing:1px;padding:3px 8px;border-radius:var(--r-pill);}
+  .status-new{color:var(--blue);border:0.6px solid var(--blue);background:rgba(61,157,243,0.08);}
+  .status-progress{color:var(--gold);border:0.6px solid var(--gold);background:var(--gold-dim);}
+  .status-done{color:var(--green);border:0.6px solid var(--green);background:var(--green-dim);}
+  .tag-macro{color:var(--blue);border-color:var(--blue);background:rgba(61,157,243,0.08);}
+  .tag-market{color:var(--gold);border-color:var(--gold);background:var(--gold-dim);}
+  .tag-python{color:var(--green);border-color:var(--green);background:var(--green-dim);}
+  .tag-brain{color:var(--purple);border-color:var(--purple);background:rgba(167,139,250,0.08);}
+  .unseen-badge{font-size:11px;color:var(--blue);margin-top:6px;letter-spacing:1px;}
+
+  /* ── QUIZ ── */
+  .quiz-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:32px;padding-bottom:20px;border-bottom:0.6px solid var(--border);}
+  .quiz-progress-info{font-size:12px;color:var(--text3);letter-spacing:2px;font-weight:500;}
+  .quiz-badges{display:flex;gap:8px;margin-top:6px;align-items:center;}
+  .quiz-cat-badge{padding:4px 12px;font-size:10px;letter-spacing:1.5px;border:0.6px solid;text-transform:uppercase;border-radius:var(--r-pill);font-weight:500;}
+  .quiz-topic-badge{padding:4px 12px;font-size:10px;letter-spacing:1px;border:0.6px solid var(--border2);color:var(--text3);text-transform:uppercase;background:var(--glass);border-radius:var(--r-pill);}
+  .quiz-timer{display:flex;align-items:center;gap:8px;font-size:22px;font-weight:600;color:var(--white);padding:8px 20px;background:var(--glass);border:0.6px solid var(--border);border-radius:var(--r-pill);}
+  .quiz-timer.warning{color:var(--red);animation:timerPulse .5s infinite;border-color:var(--red-dim);background:var(--red-dim);}
+
+  /* PROGRESS BAR — glow doré */
+  .progress-bar{height:3px;background:var(--border);margin-bottom:36px;border-radius:var(--r-pill);overflow:visible;position:relative;}
+  .progress-fill{height:100%;background:var(--gold);transition:width .5s ease;border-radius:var(--r-pill);box-shadow:0 0 10px rgba(240,180,41,0.65),0 0 22px rgba(240,180,41,0.30);}
+
+  .question-num{font-size:11px;color:var(--text3);letter-spacing:1.5px;margin-bottom:14px;font-weight:400;text-transform:uppercase;}
+  .question-text{font-size:20px;color:var(--white);line-height:1.7;margin-bottom:36px;font-weight:400;}
+
+  /* ANSWER BUTTONS — glass pills */
+  .answers{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:32px;}
+  .answer-btn{padding:18px 22px;border:0.6px solid var(--border);background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--text);font-family:'General Sans',sans-serif;font-size:13px;line-height:1.5;cursor:pointer;text-align:left;transition:all .2s ease;display:flex;align-items:flex-start;gap:12px;border-radius:14px;}
+  .answer-btn:hover:not(:disabled){border-color:rgba(255,255,255,0.22);background:var(--glass-hover);color:var(--white);transform:translateY(-1px);}
+  .answer-letter{font-size:10px;font-weight:700;color:var(--text3);background:rgba(255,255,255,0.06);padding:3px 8px;flex-shrink:0;margin-top:1px;letter-spacing:1px;border-radius:6px;}
+  .answer-btn.correct{border-color:var(--green);background:var(--green-dim);color:var(--green);border-radius:14px;}
+  .answer-btn.correct .answer-letter{background:var(--green);color:#000;border-radius:6px;}
+  .answer-btn.wrong{border-color:var(--red);background:var(--red-dim);color:var(--red);border-radius:14px;}
+  .answer-btn.wrong .answer-letter{background:var(--red);color:#fff;border-radius:6px;}
+  .answer-btn:disabled{cursor:default;}
+
+  /* EXPLANATION — glass */
+  .explanation{display:none;border:0.6px solid var(--border);background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);padding:22px 26px;margin-bottom:24px;border-left:3px solid var(--gold);animation:slideIn .3s ease;border-radius:0 var(--r-card) var(--r-card) 0;}
+  .explanation.show{display:block;}
+  .explanation-tag{font-size:10px;letter-spacing:3px;color:var(--gold);margin-bottom:8px;text-transform:uppercase;font-weight:500;}
+  .explanation-text{font-size:14px;color:var(--text2);line-height:1.7;}
+
+  /* NEXT BUTTON */
+  .btn-next{width:100%;padding:16px;background:transparent;border:0.6px solid var(--gold);color:var(--gold);font-family:'General Sans',sans-serif;font-size:13px;font-weight:600;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:all .25s ease;display:none;border-radius:var(--r-pill);}
+  .btn-next.show{display:block;}
+  .btn-next:hover{background:var(--gold);color:#000;box-shadow:0 4px 20px var(--gold-glow);}
+
+  /* ── RESULTS ── */
+  .results-header{text-align:center;margin-bottom:48px;padding-top:16px;}
+  .results-score-ring{width:160px;height:160px;margin:0 auto 24px;position:relative;display:flex;align-items:center;justify-content:center;}
+  .results-score-ring svg{position:absolute;inset:0;transform:rotate(-90deg);}
+  .ring-bg{fill:none;stroke:var(--border);stroke-width:4;}
+  .ring-fill{fill:none;stroke:var(--gold);stroke-width:4;stroke-linecap:round;stroke-dasharray:440;stroke-dashoffset:440;transition:stroke-dashoffset 1.5s cubic-bezier(.4,0,.2,1);filter:drop-shadow(0 0 8px rgba(240,180,41,0.55));}
+  .results-score-num{font-size:38px;font-weight:700;color:var(--white);text-align:center;}
+  .results-score-num span{font-size:16px;color:var(--text3);}
+  .results-grade{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:8px;font-weight:400;}
+  .results-title{font-size:28px;font-weight:500;background:linear-gradient(144.5deg,#ffffff 30%,rgba(0,0,0,0) 120%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:8px;}
+  .results-sub{font-size:15px;color:var(--text2);font-weight:400;line-height:1.6;}
+
+  /* STAT CARDS — glass */
+  .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:40px;}
+  .stat-card{border:0.6px solid var(--border);background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);padding:22px;text-align:center;border-radius:var(--r-card);transition:border-color .2s,transform .2s;}
+  .stat-card:hover{border-color:var(--border2);transform:translateY(-2px);}
+  .stat-val{font-size:26px;font-weight:700;color:var(--white);margin-bottom:4px;}
+  .stat-val.green{color:var(--green);}.stat-val.red{color:var(--red);}
+  .stat-label{font-size:10px;letter-spacing:2px;color:var(--text3);text-transform:uppercase;font-weight:500;}
+
+  .review-list{margin-bottom:40px;}
+  .review-item{border:0.6px solid var(--border);background:var(--glass);padding:16px 22px;margin-bottom:8px;display:flex;align-items:flex-start;gap:16px;border-radius:12px;transition:border-color .2s;}
+  .review-item:hover{border-color:var(--border2);}
+  .review-icon{font-size:14px;flex-shrink:0;margin-top:2px;}
+  .review-q{font-size:13px;color:var(--text);line-height:1.5;flex:1;}
+  .review-q small{font-size:10px;color:var(--text3);display:block;margin-top:4px;font-weight:500;}
+  .rtag{font-size:9px;letter-spacing:1px;padding:2px 8px;border:0.6px solid var(--border2);color:var(--text3);margin-left:8px;display:inline-block;vertical-align:middle;border-radius:var(--r-pill);}
+
+  .btn-restart{width:100%;padding:18px;background:var(--gold);color:#000;font-family:'General Sans',sans-serif;font-size:14px;font-weight:600;letter-spacing:2px;text-transform:uppercase;border:none;cursor:pointer;transition:all .25s ease;border-radius:var(--r-pill);position:relative;}
+  .btn-restart::before{content:'';position:absolute;top:0;left:20%;right:20%;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,200,0.5),transparent);filter:blur(1px);border-radius:var(--r-pill);}
+  .btn-restart:hover{background:var(--gold2);transform:translateY(-1px);box-shadow:0 8px 32px var(--gold-glow);}
+  .badge-macro{border-color:var(--blue);color:var(--blue);}.badge-market{border-color:var(--gold);color:var(--gold);}.badge-python{border-color:var(--green);color:var(--green);}.badge-brain{border-color:var(--purple);color:var(--purple);}
+
+  /* ── REVISION ── */
+  .revision-cat-filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;}
+  .revision-topic-filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:28px;}
+  .rev-filter{padding:7px 16px;border:0.6px solid var(--border);background:var(--glass);color:var(--text3);font-family:'General Sans',sans-serif;font-size:11px;font-weight:500;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;transition:all .25s ease;border-radius:var(--r-pill);}
+  .rev-filter:hover{border-color:var(--border2);color:var(--text2);background:var(--glass-hover);}
+  .rev-filter.active{border-color:var(--gold);color:var(--gold);background:var(--gold-dim);}
+  .rev-filter.cat-macro{border-color:var(--blue);color:var(--blue);background:rgba(61,157,243,0.08);}
+  .rev-filter.cat-market{border-color:var(--gold);color:var(--gold);background:var(--gold-dim);}
+  .rev-filter.cat-python{border-color:var(--green);color:var(--green);background:var(--green-dim);}
+  .rev-filter.cat-brain{border-color:var(--purple);color:var(--purple);background:rgba(167,139,250,0.08);}
+  .rev-filter.topic-active{border-color:var(--gold);color:var(--gold);background:var(--gold-dim);}
+  .revision-stats-bar{display:flex;align-items:center;gap:20px;margin-bottom:24px;padding:14px 18px;border:0.6px solid var(--border);background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-size:11px;color:var(--text3);letter-spacing:1px;border-radius:12px;}
+  .revision-cards{display:flex;flex-direction:column;gap:10px;}
+
+  /* REVISION CARDS — glass */
+  .rev-card{border:0.6px solid var(--border);background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);overflow:hidden;transition:border-color .2s,transform .2s;border-radius:var(--r-card);}
+  .rev-card:hover{border-color:var(--border2);transform:translateY(-1px);}
+  .rev-card-header{padding:18px 22px;cursor:pointer;display:flex;align-items:flex-start;gap:14px;}
+  .rev-card-left{display:flex;flex-direction:column;gap:6px;align-items:center;flex-shrink:0;padding-top:3px;}
+  .rev-seen-dot{width:7px;height:7px;border-radius:50%;background:var(--green);}
+  .rev-unseen-dot{width:7px;height:7px;border-radius:50%;background:var(--border2);}
+  .rev-cat-badge{font-size:9px;letter-spacing:2px;text-transform:uppercase;padding:4px 10px;border:0.6px solid;white-space:nowrap;border-radius:var(--r-pill);}
+  .rev-topic-badge{font-size:9px;letter-spacing:1px;padding:4px 10px;border:0.6px solid var(--border2);color:var(--text3);text-transform:uppercase;background:var(--glass);white-space:nowrap;border-radius:var(--r-pill);}
+  .rev-card-q{font-size:15px;color:var(--white);line-height:1.5;flex:1;font-weight:500;}
+  .rev-card-toggle{flex-shrink:0;font-size:11px;color:var(--text3);letter-spacing:1px;border:0.6px solid var(--border);padding:6px 14px;align-self:flex-start;white-space:nowrap;transition:all .25s ease;border-radius:var(--r-pill);font-weight:500;}
+  .rev-card:hover .rev-card-toggle{border-color:var(--gold);color:var(--gold);}
+  .rev-card-body{display:none;border-top:0.6px solid var(--border);padding:22px 26px;animation:slideIn .25s ease;}
+  .rev-card-body.open{display:block;}
+  .rev-answers-list{display:flex;flex-direction:column;gap:8px;margin-bottom:16px;}
+  .rev-answer{padding:12px 16px;border:0.6px solid var(--border);font-family:'General Sans',sans-serif;font-size:13px;color:var(--text2);display:flex;align-items:flex-start;gap:12px;line-height:1.5;border-radius:10px;}
+  .rev-answer.correct-ans{border-color:var(--green);background:var(--green-dim);color:var(--green);}
+  .rev-answer.correct-ans .rev-letter{background:var(--green);color:#000;}
+  .rev-letter{font-size:10px;font-weight:700;color:var(--text3);background:rgba(255,255,255,0.06);padding:3px 8px;flex-shrink:0;margin-top:1px;letter-spacing:1px;border-radius:6px;}
+  .rev-explanation{border-left:3px solid var(--gold);padding:16px 20px;background:var(--glass);border-radius:0 10px 10px 0;}
+  .rev-explanation-tag{font-size:10px;letter-spacing:3px;color:var(--gold);margin-bottom:6px;text-transform:uppercase;font-weight:500;}
+  .rev-explanation-text{font-size:14px;color:var(--text2);line-height:1.7;}
+  .revision-empty{color:var(--text3);font-size:13px;padding:40px 0;text-align:center;letter-spacing:2px;}
+  .rev-card-badges{display:flex;gap:6px;align-items:center;flex-shrink:0;}
+
+  /* ── LEADERBOARD ── */
+  .lb-tabs{display:flex;gap:4px;margin-bottom:32px;border-bottom:0.6px solid var(--border);padding-bottom:12px;}
+  .lb-tab{padding:8px 18px;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);cursor:pointer;transition:all .25s ease;border-radius:var(--r-pill);font-weight:500;}
+  .lb-tab:hover{color:var(--text2);background:var(--glass);}
+  .lb-tab.active{color:var(--gold);background:var(--gold-dim);}
+  .lb-cat-filters{display:flex;gap:8px;margin-bottom:24px;flex-wrap:wrap;}
+  .lb-section{display:none;}
+  .lb-section.active{display:block;}
+
+  /* TABLE — rows arrondis */
+  .lb-table{width:100%;border-collapse:separate;border-spacing:0 4px;margin-bottom:40px;}
+  .lb-table th{font-size:10px;letter-spacing:3px;color:var(--text3);text-transform:uppercase;padding:10px 16px;text-align:left;border-bottom:0.6px solid var(--border);font-weight:500;}
+  .lb-table th.right{text-align:right;}
+  .lb-table td{padding:16px 16px;font-size:13px;color:var(--text2);vertical-align:middle;background:var(--glass);border-top:0.6px solid transparent;border-bottom:0.6px solid transparent;transition:background .2s,border-color .2s;}
+  .lb-table td:first-child{border-radius:12px 0 0 12px;border-left:0.6px solid transparent;}
+  .lb-table td:last-child{border-radius:0 12px 12px 0;border-right:0.6px solid transparent;}
+  .lb-table tr:hover td{background:var(--glass-hover);border-top-color:var(--border);border-bottom-color:var(--border);}
+  .lb-table tr:hover td:first-child{border-left-color:var(--border);}
+  .lb-table tr:hover td:last-child{border-right-color:var(--border);}
+  .lb-rank{font-size:16px;font-weight:700;color:var(--text3);width:40px;}
+  .lb-rank.gold{color:var(--gold);}
+  .lb-rank.silver{color:#94a3b8;}
+  .lb-rank.bronze{color:#b87333;}
+  .lb-name{color:var(--white);font-weight:600;}
+  .lb-name.me{color:var(--gold);}
+  .lb-me-tag{font-size:9px;letter-spacing:1px;color:var(--gold);border:0.6px solid var(--gold);padding:2px 8px;margin-left:8px;vertical-align:middle;border-radius:var(--r-pill);}
+  .lb-bar-wrap{display:flex;align-items:center;gap:10px;}
+  .lb-bar{height:5px;background:var(--border);flex:1;border-radius:var(--r-pill);overflow:hidden;}
+  .lb-bar-fill{height:100%;background:var(--gold);border-radius:var(--r-pill);transition:width .8s ease;}
+  .lb-pct{font-size:12px;font-weight:700;color:var(--white);min-width:36px;text-align:right;}
+  .lb-loading{color:var(--text3);font-size:12px;letter-spacing:2px;padding:40px 0;text-align:center;}
+  .lb-empty{color:var(--text3);font-size:12px;letter-spacing:2px;padding:40px 0;text-align:center;}
+  .lb-error{color:var(--red);font-size:12px;letter-spacing:1px;padding:20px 0;}
+
+  /* MON RANG — glass */
+  .lb-my-rank{border:0.6px solid var(--border);background:var(--glass);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);padding:24px 28px;margin-bottom:32px;display:flex;align-items:center;gap:24px;border-radius:var(--r-card);}
+  .lb-my-rank-num{font-size:36px;font-weight:700;color:var(--gold);}
+  .lb-my-rank-label{font-size:11px;letter-spacing:2px;color:var(--text3);text-transform:uppercase;font-weight:500;}
+  .lb-my-stats{display:flex;gap:24px;margin-left:auto;}
+  .lb-my-stat{text-align:center;}
+  .lb-my-stat-val{font-size:20px;font-weight:700;color:var(--white);}
+  .lb-my-stat-label{font-size:10px;letter-spacing:2px;color:var(--text3);text-transform:uppercase;font-weight:500;}
+  .lb-refresh{font-size:10px;letter-spacing:2px;color:var(--text3);cursor:pointer;padding:6px 14px;border:0.6px solid var(--border);transition:all .25s ease;border-radius:var(--r-pill);margin-left:auto;font-weight:500;}
+  .lb-refresh:hover{color:var(--gold);border-color:var(--gold);background:var(--gold-dim);}
+
+  /* ── ADMIN ── */
+  .admin-form{display:flex;flex-direction:column;gap:20px;max-width:700px;background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:0.6px solid var(--border);padding:32px;border-radius:var(--r-card);}
+  .admin-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  .admin-field{display:flex;flex-direction:column;gap:6px;}
+  .admin-label{font-size:11px;color:var(--text3);letter-spacing:2px;text-transform:uppercase;font-weight:500;}
+  .admin-input,.admin-select,.admin-textarea{background:rgba(255,255,255,0.04);border:0.6px solid var(--border);color:var(--text);font-family:'General Sans',sans-serif;font-size:14px;padding:11px 15px;outline:none;transition:all .25s ease;border-radius:12px;}
+  .admin-input:focus,.admin-select:focus,.admin-textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-dim);}
+  .admin-select{cursor:pointer;}
+  .admin-textarea{resize:vertical;min-height:80px;line-height:1.6;}
+  .admin-choices{display:flex;flex-direction:column;gap:10px;}
+  .admin-choice-row{display:flex;align-items:center;gap:10px;}
+  .admin-choice-letter{font-size:12px;color:var(--text3);width:14px;flex-shrink:0;font-weight:600;}
+  .admin-choice-row input[type="radio"]{accent-color:var(--gold);width:16px;height:16px;cursor:pointer;flex-shrink:0;}
+  .admin-correct-label{font-size:10px;color:var(--green);letter-spacing:1px;white-space:nowrap;font-weight:500;}
+  .admin-toggle-row{display:flex;align-items:center;gap:12px;}
+  .admin-toggle{position:relative;width:40px;height:22px;flex-shrink:0;}
+  .admin-toggle input{opacity:0;width:0;height:0;}
+  .admin-toggle-slider{position:absolute;inset:0;background:rgba(255,255,255,0.04);border:0.6px solid var(--border);border-radius:var(--r-pill);cursor:pointer;transition:.2s;}
+  .admin-toggle-slider:before{content:'';position:absolute;height:14px;width:14px;left:3px;bottom:3px;background:var(--text3);border-radius:50%;transition:.2s;}
+  .admin-toggle input:checked+.admin-toggle-slider{background:var(--gold-dim);border-color:var(--gold);}
+  .admin-toggle input:checked+.admin-toggle-slider:before{transform:translateX(18px);background:var(--gold);}
+  .admin-submit{background:var(--gold);color:#000;border:none;padding:14px 32px;font-family:'General Sans',sans-serif;font-size:13px;font-weight:600;letter-spacing:2px;cursor:pointer;transition:all .25s ease;text-transform:uppercase;margin-top:8px;border-radius:var(--r-pill);position:relative;}
+  .admin-submit::before{content:'';position:absolute;top:0;left:20%;right:20%;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,200,0.5),transparent);filter:blur(1px);border-radius:var(--r-pill);}
+  .admin-submit:hover{background:var(--gold2);transform:translateY(-1px);}
+  .admin-submit:disabled{background:rgba(255,255,255,0.08);color:var(--text3);cursor:not-allowed;}
+  .admin-submit:disabled::before{display:none;}
+  .admin-feedback{margin-top:16px;font-size:13px;padding:14px 18px;border-left:3px solid;border-radius:0 10px 10px 0;}
+  .admin-feedback.ok{border-color:var(--green);color:var(--green);background:var(--green-dim);}
+  .admin-feedback.err{border-color:var(--red);color:var(--red);background:var(--red-dim);}
+  .adm-search-input{width:100%;max-width:700px;background:rgba(255,255,255,0.04);border:0.6px solid var(--border);color:var(--text);font-family:'General Sans',sans-serif;font-size:14px;padding:13px 18px;outline:none;transition:all .25s ease;margin-bottom:12px;border-radius:12px;}
+  .adm-search-input:focus{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-dim);}
+  .adm-results{max-width:700px;display:flex;flex-direction:column;gap:6px;margin-bottom:32px;}
+  .adm-result-item{background:var(--glass);border:0.6px solid var(--border);padding:14px 18px;cursor:pointer;transition:all .25s ease;border-radius:12px;}
+  .adm-result-item:hover{border-color:var(--gold);background:var(--glass-hover);}
+  .adm-result-title{font-size:13px;font-weight:600;color:var(--white);margin-bottom:4px;}
+  .adm-result-meta{font-size:11px;color:var(--text3);letter-spacing:1px;}
+  .adm-edit-banner{max-width:700px;background:var(--gold-dim);border:0.6px solid var(--gold);padding:14px 18px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;border-radius:12px;}
+  .adm-edit-banner-text{font-size:12px;color:var(--gold);letter-spacing:2px;font-weight:500;}
+  .adm-cancel-btn{background:none;border:0.6px solid var(--border2);color:var(--text2);font-family:'General Sans',sans-serif;font-size:11px;font-weight:500;letter-spacing:1.5px;padding:8px 16px;cursor:pointer;transition:all .25s ease;border-radius:var(--r-pill);}
+  .adm-cancel-btn:hover{border-color:var(--red);color:var(--red);background:var(--red-dim);}
+
+  /* ── RESPONSIVE ── */
+  @media(max-width:768px){
+    .login-header{padding:20px 24px;}
+    .login-header .logo-img{width:140px;}
+    .header{display:flex;flex-direction:column;align-items:center;padding:14px 20px;gap:10px;}
+    .header-right{width:100%;justify-content:center;gap:10px;}
+    .ticker-bar{padding:6px 20px;gap:16px;}
+    .ticker-item{font-size:10px;}
+    .main{padding:28px 16px;}
+    .home-hero{padding:140px 0 60px;}
+    .home-hero-title{font-size:32px;}
+    .home-hero-desc{font-size:14px;}
+    .category-grid{grid-template-columns:1fr;}
+    .home-features-grid{grid-template-columns:1fr;}
+    .home-team-grid{grid-template-columns:1fr;}
+    .home-stats-row{grid-template-columns:repeat(2,1fr);}
+    .theme-grid{grid-template-columns:1fr;}
+    .stats-grid{grid-template-columns:repeat(2,1fr);}
+    .answers{grid-template-columns:1fr;}
+    .nav-tabs{flex-wrap:wrap;gap:4px;justify-content:center;}
+    .nav-tab{font-size:9px;padding:6px 12px;letter-spacing:1px;}
+    .login-wrap{padding:24px 16px;}
+    .login-cta-section{max-width:100%;}
+    .welcome-title{font-size:28px;}
+    .explorer-title{font-size:22px;}
+    .lb-my-rank{flex-direction:column;align-items:flex-start;}
+    .lb-my-stats{margin-left:0;flex-wrap:wrap;}
+    .admin-row{grid-template-columns:1fr;}
+    .admin-form{padding:20px;}
+    .diff-row{flex-direction:column;gap:8px;}
+    .quiz-meta{flex-direction:column;gap:12px;align-items:flex-start;}
+    .quiz-timer{align-self:flex-end;}
+  }
+</style>
+</head>
+<body>
+<!-- ── DEEP MARKET NEBULA + GLOW SPOTS (fond commun aux deux pages) ── -->
+<div class="nebula-bg"></div>
+<div class="glow-spot gs1"></div>
+<div class="glow-spot gs2"></div>
+<div class="glow-spot gs3"></div>
+<div class="glow-spot gs4"></div>
+<div class="glow-spot gs5"></div>
+<div class="glow-spot gs6"></div>
+
+<!-- LOGIN PAGE -->
+<div id="page-login">
+  <canvas id="volsurface-canvas"></canvas>
+  <div class="login-video-overlay"></div>
+
+  <header class="login-header">
+    <div class="logo">
+      <img src="logo.png?v=2" class="logo-img" alt="ARBITRAGE">
+    </div>
+    <div class="header-right">
+      <a href="#auth-section" class="login-header-btn">Se connecter</a>
+    </div>
+  </header>
+
+  <!-- Hidden elements to keep JS datetime working -->
+  <div style="display:none"><span id="datetime-login"></span></div>
+
+  <div class="login-body">
+    <div class="login-wrap">
+
+      <!-- HERO -->
+      <div class="home-hero">
+        <div class="home-hero-badge-pill">
+          <span class="badge-dot"></span>
+          <span>Accès anticipé disponible dès le</span>
+          <span class="badge-date">1 Juin 2026</span>
+        </div>
+        <div class="home-hero-badge">// Finance Interview Prep</div>
+        <h1 class="home-hero-title">Prépare tes entretiens en<br>Finance de Marché</h1>
+        <p class="home-hero-desc">Quiz interactifs, fiches de révision et classement en temps réel. ARBITRAGE est la plateforme pensée pour ceux qui visent les stages, alternances et emplois en finance de marché.</p>
+        <div class="home-cta-row">
+          <a href="#auth-section" class="home-cta-btn">Commencer gratuitement</a>
+        </div>
+      </div>
+
+      <!-- STATS -->
+      <div class="home-stats-row">
+        <div class="home-stat"><div class="home-stat-val">182</div><div class="home-stat-label">Questions</div></div>
+        <div class="home-stat"><div class="home-stat-val">4</div><div class="home-stat-label">Catégories</div></div>
+        <div class="home-stat"><div class="home-stat-val">20+</div><div class="home-stat-label">Thèmes</div></div>
+        <div class="home-stat"><div class="home-stat-val">30s</div><div class="home-stat-label">Par question</div></div>
+      </div>
+
+      <!-- FEATURES -->
+      <div class="section-label">01 &#8212; CE QUE VOUS TROUVEZ ICI</div>
+      <div class="home-features-grid">
+        <div class="home-feature-card">
+          <div class="home-feature-icon">&#x26A1;</div>
+          <div class="home-feature-title">QUIZ INTERACTIF</div>
+          <div class="home-feature-desc">Timer 30s par question, 3 niveaux de difficulté, catégories ciblées. Simulez les conditions d'entretien réelles.</div>
+        </div>
+        <div class="home-feature-card">
+          <div class="home-feature-icon">&#x1F4D6;</div>
+          <div class="home-feature-title">MODE RÉVISION</div>
+          <div class="home-feature-desc">Parcourez toutes les questions sans pression. Dépliez chaque réponse avec son explication détaillée.</div>
+        </div>
+        <div class="home-feature-card">
+          <div class="home-feature-icon">&#x1F5FA;</div>
+          <div class="home-feature-title">EXPLORATEUR DE THÈMES</div>
+          <div class="home-feature-desc">Options, Greeks, Fixed Income, Macro, Python Quant... 20+ thèmes pour cibler précisément vos lacunes.</div>
+        </div>
+        <div class="home-feature-card">
+          <div class="home-feature-icon">&#x1F3C6;</div>
+          <div class="home-feature-title">CLASSEMENT MONDIAL</div>
+          <div class="home-feature-desc">Comparez vos scores en temps réel. Suivez votre progression et dépassez vos pairs.</div>
+        </div>
+      </div>
+
+      <!-- TEAM -->
+      <div class="section-label">02 &#8212; L'ÉQUIPE</div>
+      <p class="home-team-intro">Des passionnés de finance de marché qui ont construit ARBITRAGE pour t'aider à décrocher le poste de tes rêves.</p>
+      <div class="home-team-grid">
+        <div class="home-team-card">
+          <div class="home-team-photo"><div class="home-team-initials"><img src="Photo_Baptiste.jpeg"></div></div>
+          <div class="home-team-name">Baptiste Sorel</div>
+          <div class="home-team-role">Co-fondateur</div>
+          <div class="home-team-bio">Double Degree Student Polytech Nice - Brest BS <br> Head of Middle Office @BanquePostale</div>
+        </div>
+        <div class="home-team-card">
+          <div class="home-team-photo"><div class="home-team-initials">GT</div></div>
+          <div class="home-team-name">Gaspard Tasic</div>
+          <div class="home-team-role">Co-fondateur</div>
+          <div class="home-team-bio">Dauphine BBA. MSc @ Koutquekout <br> Looking for an internship </div>
+        </div>
+        <div class="home-team-card">
+          <div class="home-team-photo"><div class="home-team-initials"><img src="Photo_Kylian.JPG"></div></div>
+          <div class="home-team-name">Kylian Cabarrocas</div>
+          <div class="home-team-role">Co-fondateur</div>
+          <div class="home-team-bio">Assistant Trader Rates & FX @Natixis CIB <br> Centrale Lille - EDHEC</div>
+        </div>
+      </div>
+
+      <!-- ACCÈS -->
+      <div class="login-cta-section" id="auth-section">
+        <div class="section-label">03 &#8212; ACCÉDER À LA PLATEFORME</div>
+
+        <!-- Auth mode toggle -->
+        <div class="auth-tabs-wrap">
+          <button id="auth-tab-login" class="auth-tab auth-tab-active" onclick="switchAuthTab('login')">CONNEXION</button>
+          <button id="auth-tab-signup" class="auth-tab" onclick="switchAuthTab('signup')">CR&#201;ER UN COMPTE</button>
+        </div>
+
+        <!-- LOGIN FORM -->
+        <div id="auth-login-form" class="login-box" style="border-top:none;">
+          <div class="login-error" id="login-error"></div>
+          <div class="form-group">
+            <label class="form-label">Email</label>
+            <input class="form-input" type="email" id="login-email" placeholder="trader@..." autocomplete="email">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Mot de passe</label>
+            <input class="form-input" type="password" id="login-password" placeholder="&#x2022;&#x2022;&#x2022;&#x2022;" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+          </div>
+          <button id="login-submit-btn" class="btn-login" onclick="doLogin()">SE CONNECTER &#x25B6;</button>
+          <div style="margin-top:16px;font-size:12px;color:var(--text3);display:flex;justify-content:space-between;">
+            <span>Pas encore de compte&nbsp;? <span style="color:var(--gold);cursor:pointer;" onclick="switchAuthTab('signup')">Cr&#233;er un compte</span></span>
+            <span style="color:var(--text3);cursor:pointer;" onclick="showForgotPassword()">Mot de passe oubli&#233;&nbsp;?</span>
+          </div>
+        </div>
+
+        <!-- FORGOT PASSWORD FORM -->
+        <div id="auth-reset-form" class="login-box" style="border-top:none;display:none;">
+          <div style="font-size:11px;color:var(--gold);letter-spacing:3px;text-transform:uppercase;margin-bottom:16px;font-weight:500;">R&#201;INITIALISATION DU MOT DE PASSE</div>
+          <div class="login-error" id="reset-error"></div>
+          <div class="form-group">
+            <label class="form-label">Email du compte</label>
+            <input class="form-input" type="email" id="reset-email" placeholder="trader@..." autocomplete="email" onkeydown="if(event.key==='Enter')doRequestReset()">
+          </div>
+          <button id="reset-submit-btn" class="btn-login" onclick="doRequestReset()">ENVOYER LE LIEN &#x25B6;</button>
+          <div style="margin-top:16px;font-size:12px;color:var(--text3);text-align:center;"><span style="color:var(--text2);cursor:pointer;" onclick="switchAuthTab('login')">&#x2190; Retour &#224; la connexion</span></div>
+        </div>
+
+        <!-- NEW PASSWORD FORM (after clicking reset link in email) -->
+        <div id="auth-newpw-form" class="login-box" style="border-top:none;display:none;">
+          <div style="font-size:11px;color:var(--gold);letter-spacing:3px;text-transform:uppercase;margin-bottom:16px;font-weight:500;">NOUVEAU MOT DE PASSE</div>
+          <div class="login-error" id="newpw-error"></div>
+          <div class="form-group">
+            <label class="form-label">Nouveau mot de passe</label>
+            <input class="form-input" type="password" id="newpw-password" placeholder="Min. 6 caract&#232;res" autocomplete="new-password">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Confirmer</label>
+            <input class="form-input" type="password" id="newpw-confirm" placeholder="&#x2022;&#x2022;&#x2022;&#x2022;" autocomplete="new-password" onkeydown="if(event.key==='Enter')doResetPassword()">
+          </div>
+          <button id="newpw-submit-btn" class="btn-login" onclick="doResetPassword()">METTRE &#192; JOUR &#x25B6;</button>
+        </div>
+
+        <!-- SIGNUP FORM -->
+        <div id="auth-signup-form" class="login-box" style="border-top:none;display:none;">
+          <div class="login-error" id="signup-error"></div>
+          <div style="display:flex;gap:12px;margin-bottom:24px;">
+            <div id="plan-free" class="plan-card plan-card-selected" onclick="selectPlan('Free')">
+              <div class="plan-card-name">GRATUIT</div>
+              <div class="plan-card-price">0&#x20AC;</div>
+              <div class="plan-card-desc">Quiz, r&#233;vision, classement. Questions de base incluses.</div>
+            </div>
+            <div id="plan-pro" class="plan-card" onclick="selectPlan('Pro')">
+              <div class="plan-card-name">&#x2B50; PREMIUM</div>
+              <div class="plan-card-price">9.99&#x20AC;/mois</div>
+              <div class="plan-card-desc">Acc&#232;s &#224; toutes les questions premium et contenus avanc&#233;s.</div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Nom complet</label>
+            <input class="form-input" type="text" id="signup-name" placeholder="Jean Dupont" autocomplete="name">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email</label>
+            <input class="form-input" type="email" id="signup-email" placeholder="trader@..." autocomplete="email">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Mot de passe</label>
+            <input class="form-input" type="password" id="signup-password" placeholder="Min. 6 caract&#232;res" autocomplete="new-password">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Confirmer le mot de passe</label>
+            <input class="form-input" type="password" id="signup-confirm" placeholder="&#x2022;&#x2022;&#x2022;&#x2022;" autocomplete="new-password" onkeydown="if(event.key==='Enter')doSignup()">
+          </div>
+          <button id="signup-submit-btn" class="btn-login" onclick="doSignup()">CR&#201;ER MON COMPTE &#x25B6;</button>
+          <div style="margin-top:16px;font-size:12px;color:var(--text3);text-align:center;">D&#233;j&#224; membre&nbsp;? <span style="color:var(--gold);cursor:pointer;" onclick="switchAuthTab('login')">Se connecter</span></div>
+        </div>
+      </div>
+
+      <div style="height:48px;"></div>
+    </div>
+  </div>
+</div>
+<!-- APP PAGE -->
+<div id="page-app">
+  <header class="header">
+    <div class="logo" onclick="goHome()">
+      <img src="logo.png?v=2" class="logo-img" alt="ARBITRAGE">
+    </div>
+    <div class="nav-tabs">
+      <div class="nav-tab active" id="nav-quiz" onclick="showNav('welcome')">QUIZ</div>
+      <div class="nav-tab" id="nav-revision" onclick="showNav('revision')">R&#201;VISION</div>
+      <div class="nav-tab" id="nav-explorer" onclick="showNav('explorer')">TH&#200;MES</div>
+      <div class="nav-tab" id="nav-leaderboard" onclick="showNav('leaderboard')">CLASSEMENT</div>
+      <div class="nav-tab" id="nav-admin" onclick="showNav('admin')" style="color:var(--gold);display:none">+ ADMIN</div>
+    </div>
+    <div class="header-right">
+      <button id="btn-upgrade" onclick="buyPremium()" style="display:none;background:var(--gold);color:#000;border:none;padding:9px 18px;font-family:'General Sans',sans-serif;font-size:11px;font-weight:600;letter-spacing:1px;cursor:pointer;animation:goldPulse 2s infinite;border-radius:var(--r-pill);">&#x2B50; PASSER PREMIUM</button>
+      <div class="user-badge" id="user-badge" onclick="logoutUser()">
+        <div class="user-dot"></div><span id="user-name-badge">USER</span>
+        <span style="color:var(--text3);margin-left:4px">&#8212; LOGOUT</span>
+      </div>
+    </div>
+  </header>
+  <div class="ticker-bar">
+    <div class="ticker-item"><span class="ticker-up">SPX</span>&nbsp;5,234.18&nbsp;<span class="ticker-up">&#x25B2;0.42%</span></div>
+    <div class="ticker-item"><span style="color:var(--text2)">10Y</span>&nbsp;4.312%&nbsp;<span class="ticker-down">&#x25BC;0.02</span></div>
+    <div class="ticker-item"><span style="color:var(--text2)">VIX</span>&nbsp;14.8&nbsp;<span class="ticker-up">&#x25B2;0.3</span></div>
+    <span style="margin-left:auto;font-size:10px;letter-spacing:2px;color:var(--text3)">SYSTEM ONLINE</span>
+  </div>
+  <div class="statusbar">
+    <span id="datetime-app" style="display:none"></span>
+  </div>
+  <div class="main">
+    <!-- WELCOME -->
+    <div class="screen active" id="screen-welcome">
+      <div class="welcome-header">
+        <div class="welcome-tag">Finance Interview Prep</div>
+        <h1 class="welcome-title">Test your<br>market knowledge</h1>
+        <p class="welcome-desc">Questions typiques d'entretiens en finance : macro, march&#233;s, Python quantitatif et brain teasers fa&#231;on Jane Street.</p>
+      </div>
+      <div class="section-label">01 &#8212; S&#233;lectionner une cat&#233;gorie</div>
+      <div class="category-grid">
+        <div class="cat-card cat-macro" data-cat="macro" onclick="selectCat(this)">
+          <div class="cat-icon">&#x1F4CA;</div><div class="cat-name">Macroéconomie</div>
+          <div class="cat-desc">Politique monétaire, cycles, banques centrales, indicateurs.</div>
+          <div class="cat-count" id="count-macro">&#8212; questions</div>
+        </div>
+        <div class="cat-card cat-market" data-cat="market" onclick="selectCat(this)">
+          <div class="cat-icon">&#x1F4C8;</div><div class="cat-name">Finance de marché</div>
+          <div class="cat-desc">Options, fixed income, produits structurés, dérivés, risk.</div>
+          <div class="cat-count" id="count-market">&#8212; questions</div>
+        </div>
+        <div class="cat-card cat-python" data-cat="python" onclick="selectCat(this)">
+          <div class="cat-icon">&#x1F40D;</div><div class="cat-name">Python Finance</div>
+          <div class="cat-desc">Pandas, NumPy, backtesting, métriques quantitatives.</div>
+          <div class="cat-count" id="count-python">&#8212; questions</div>
+        </div>
+        <div class="cat-card cat-brain" data-cat="brain" onclick="selectCat(this)">
+          <div class="cat-icon">&#x1F9E0;</div><div class="cat-name">Brain Teasers</div>
+          <div class="cat-desc">Puzzles logiques et probabilités style hedge fund.</div>
+          <div class="cat-count" id="count-brain">&#8212; questions</div>
+        </div>
+      </div>
+      <div class="section-label">02 &#8212; Niveau de difficult&#233;</div>
+      <div class="diff-row">
+        <button class="diff-btn selected" data-diff="junior" onclick="selectDiff(this)">FACILE</button>
+        <button class="diff-btn" data-diff="confirmed" onclick="selectDiff(this)">CONFIRM&#201;</button>
+        <button class="diff-btn" data-diff="expert" onclick="selectDiff(this)">EXPERT</button>
+      </div>
+      <button class="btn-start" id="btn-start" onclick="startQuiz()" disabled>&#x25B6; LANCER LE QUIZ</button>
+    </div>
+    <!-- REVISION -->
+    <div class="screen" id="screen-revision">
+      <div class="welcome-header">
+        <div class="welcome-tag">Révision</div>
+        <h1 class="welcome-title" style="font-size:38px">Toutes les questions</h1>
+        <p class="welcome-desc">Parcourez librement, sans timer. Dépliez chaque carte pour voir la bonne réponse et l'explication détaillée.</p>
+      </div>
+      <div class="section-label">FILTRER PAR CAT&#201;GORIE</div>
+      <div class="revision-cat-filters" id="rev-cat-filters">
+        <button class="rev-filter active" data-cat="all" onclick="revSetCat(this)">TOUTES</button>
+        <button class="rev-filter" data-cat="macro" onclick="revSetCat(this)">MACRO</button>
+        <button class="rev-filter" data-cat="market" onclick="revSetCat(this)">FINANCE DE MARCH&#201;</button>
+        <button class="rev-filter" data-cat="python" onclick="revSetCat(this)">PYTHON</button>
+        <button class="rev-filter" data-cat="brain" onclick="revSetCat(this)">BRAIN TEASERS</button>
+      </div>
+      <div class="revision-topic-filters" id="rev-topic-filters" style="display:none"></div>
+      <div class="revision-stats-bar">
+        TOTAL&nbsp;<strong id="rev-stat-total" style="color:var(--white);margin-right:16px">0</strong>
+        VUES&nbsp;<strong id="rev-stat-seen" style="color:var(--green);margin-right:16px">0</strong>
+        NON VUES&nbsp;<strong id="rev-stat-unseen" style="color:var(--text3)">0</strong>
+      </div>
+      <div class="revision-cards" id="revision-cards"></div>
+    </div>
+    <!-- EXPLORER -->
+    <div class="screen" id="screen-explorer">
+      <div class="explorer-header">
+        <div class="welcome-tag">// Biblioth&#232;que de th&#232;mes</div>
+        <div class="explorer-title">Choisir un th&#232;me</div>
+        <div class="explorer-sub">Naviguez par th&#232;me, voyez votre progression et ciblez les sujets non travaill&#233;s.</div>
+      </div>
+      <div class="explorer-filters">
+        <button class="filter-btn active" data-filter="all" onclick="filterThemes(this)">TOUS</button>
+        <button class="filter-btn" data-filter="macro" onclick="filterThemes(this)">MACRO</button>
+        <button class="filter-btn" data-filter="market" onclick="filterThemes(this)">MARCH&#201;</button>
+        <button class="filter-btn" data-filter="python" onclick="filterThemes(this)">PYTHON</button>
+        <button class="filter-btn" data-filter="brain" onclick="filterThemes(this)">BRAIN</button>
+        <button class="filter-btn" data-filter="new" onclick="filterThemes(this)">NON COMMENC&#201;S</button>
+        <button class="filter-btn" data-filter="progress" onclick="filterThemes(this)">EN COURS</button>
+      </div>
+      <div class="theme-grid" id="theme-grid"></div>
+    </div>
+    <!-- QUIZ -->
+    <div class="screen" id="screen-quiz">
+      <div class="quiz-meta">
+        <div>
+          <div class="quiz-progress-info" id="quiz-progress-info">QUESTION 1 / 5</div>
+          <div class="quiz-badges">
+            <div id="quiz-cat-badge" class="quiz-cat-badge badge-market">MARCH&#201;</div>
+            <div id="quiz-topic-badge" class="quiz-topic-badge">TOPIC</div>
+          </div>
+        </div>
+        <div class="quiz-timer" id="quiz-timer">&#x23F1; 30</div>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+      <div class="question-num" id="question-num">Q.001</div>
+      <div class="question-text" id="question-text">&#8212;</div>
+      <div class="answers" id="answers"></div>
+      <div class="explanation" id="explanation">
+        <div class="explanation-tag">// EXPLICATION</div>
+        <div class="explanation-text" id="explanation-text"></div>
+      </div>
+      <button class="btn-next" id="btn-next" onclick="nextQuestion()">QUESTION SUIVANTE &#x2192;</button>
+    </div>
+    <!-- RESULTS -->
+    <div class="screen" id="screen-results">
+      <div class="results-header">
+        <div class="results-score-ring">
+          <svg viewBox="0 0 160 160"><circle class="ring-bg" cx="80" cy="80" r="70"/><circle class="ring-fill" id="ring-fill" cx="80" cy="80" r="70"/></svg>
+          <div class="results-score-num" id="results-score-num">0<span>/5</span></div>
+        </div>
+        <div class="results-grade" id="results-grade">ANALYST</div>
+        <div class="results-title" id="results-title">&#8212;</div>
+        <div class="results-sub" id="results-sub">&#8212;</div>
+      </div>
+      <div class="section-label">STATISTIQUES</div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-val green" id="stat-correct">0</div><div class="stat-label">Correctes</div></div>
+        <div class="stat-card"><div class="stat-val red" id="stat-wrong">0</div><div class="stat-label">Incorrectes</div></div>
+        <div class="stat-card"><div class="stat-val" id="stat-pct">0%</div><div class="stat-label">R&#233;ussite</div></div>
+        <div class="stat-card"><div class="stat-val" id="stat-time">0s</div><div class="stat-label">Temps moyen</div></div>
+      </div>
+      <div class="section-label">REVUE DES R&#201;PONSES</div>
+      <div class="review-list" id="review-list"></div>
+      <button class="btn-restart" onclick="restartQuiz()">&#x21BA; NOUVEAU QUIZ</button>
+    </div>
+
+    <!-- LEADERBOARD -->
+    <div class="screen" id="screen-leaderboard">
+      <div class="welcome-header">
+        <div class="welcome-tag">Classement</div>
+        <h1 class="welcome-title" style="font-size:38px">Top performers</h1>
+        <p class="welcome-desc">Meilleurs scores par quiz et par catégorie. Mis à jour en temps réel.</p>
+      </div>
+
+      <!-- Mon rang -->
+      <div class="section-label">MON CLASSEMENT</div>
+      <div class="lb-my-rank" id="lb-my-rank">
+        <div>
+          <div class="lb-my-rank-num" id="lb-my-rank-num">—</div>
+          <div class="lb-my-rank-label">Rang global</div>
+        </div>
+        <div class="lb-my-stats">
+          <div class="lb-my-stat"><div class="lb-my-stat-val" id="lb-my-best">—</div><div class="lb-my-stat-label">Meilleur score</div></div>
+          <div class="lb-my-stat"><div class="lb-my-stat-val" id="lb-my-avg">—</div><div class="lb-my-stat-label">Moyenne</div></div>
+          <div class="lb-my-stat"><div class="lb-my-stat-val" id="lb-my-quizzes">—</div><div class="lb-my-stat-label">Quiz jou&#233;s</div></div>
+        </div>
+      </div>
+
+      <!-- Tabs global / par catégorie -->
+      <div class="lb-tabs">
+        <div class="lb-tab active" id="lbtab-global" onclick="lbSetTab('global')">GLOBAL</div>
+        <div class="lb-tab" id="lbtab-macro" onclick="lbSetTab('macro')">MACRO</div>
+        <div class="lb-tab" id="lbtab-market" onclick="lbSetTab('market')">MARCH&#201;</div>
+        <div class="lb-tab" id="lbtab-python" onclick="lbSetTab('python')">PYTHON</div>
+        <div class="lb-tab" id="lbtab-brain" onclick="lbSetTab('brain')">BRAIN</div>
+        <span class="lb-refresh" onclick="renderLeaderboard()">&#x21BB; ACTUALISER</span>
+      </div>
+
+      <div id="lb-content"><div class="lb-loading">CHARGEMENT...</div></div>
+    </div>
+
+    <!-- ADMIN -->
+    <div class="screen" id="screen-admin">
+      <div class="welcome-header">
+        <div class="welcome-tag">Admin</div>
+        <h1 class="welcome-title" style="font-size:38px" id="adm-header-title">Ajouter une question</h1>
+        <p class="welcome-desc" id="adm-header-desc">Formulaire d'ajout direct en base Supabase. Les questions sont disponibles immédiatement après envoi.</p>
+      </div>
+
+      <!-- RECHERCHE -->
+      <div class="section-label">RECHERCHER UNE QUESTION À MODIFIER</div>
+      <input class="adm-search-input" id="adm-search" type="text" placeholder="Taper un mot-clé (titre, thème, contenu)..." oninput="adminSearch(this.value)">
+      <div class="adm-results" id="adm-results"></div>
+
+      <!-- BANNIÈRE MODE ÉDITION -->
+      <div class="adm-edit-banner" id="adm-edit-banner" style="display:none">
+        <span class="adm-edit-banner-text">✎ MODIFICATION EN COURS — <span id="adm-edit-label"></span></span>
+        <button type="button" class="adm-cancel-btn" onclick="adminCancelEdit()">✕ ANNULER</button>
+      </div>
+
+      <div class="section-label" id="adm-form-label">NOUVELLE QUESTION</div>
+      <form class="admin-form" onsubmit="submitNewQuestion(event)">
+        <div class="admin-row">
+          <div class="admin-field">
+            <label class="admin-label">Catégorie</label>
+            <select class="admin-select" id="adm-cat" required>
+              <option value="">— Choisir —</option>
+              <option value="macroeconomie">Macroéconomie</option>
+              <option value="finance-de-marche">Finance de marché</option>
+              <option value="brainteaser">Brain Teaser</option>
+              <option value="python">Python</option>
+            </select>
+          </div>
+          <div class="admin-field">
+            <label class="admin-label">Thème</label>
+            <input class="admin-input" id="adm-theme" type="text" placeholder="ex: options, taux, probabilites..." required>
+          </div>
+        </div>
+        <div class="admin-row">
+          <div class="admin-field">
+            <label class="admin-label">Difficulté</label>
+            <select class="admin-select" id="adm-diff" required>
+              <option value="1">1 — Facile (facile)</option>
+              <option value="2" selected>2 — Confirmé (moyen)</option>
+              <option value="3">3 — Expert (difficile)</option>
+            </select>
+          </div>
+          <div class="admin-field">
+            <label class="admin-label">Accès</label>
+            <div class="admin-toggle-row" style="margin-top:8px">
+              <label class="admin-toggle">
+                <input type="checkbox" id="adm-premium">
+                <span class="admin-toggle-slider"></span>
+              </label>
+              <span style="font-size:13px;color:var(--text2)">Question Premium</span>
+            </div>
+          </div>
+        </div>
+        <div class="admin-field">
+          <label class="admin-label">Titre court</label>
+          <input class="admin-input" id="adm-title" type="text" placeholder="ex: Delta d'un call ATM, Courbe de taux inversée..." required>
+        </div>
+        <div class="admin-field">
+          <label class="admin-label">Texte de la question</label>
+          <textarea class="admin-textarea" id="adm-question" placeholder="Énoncé complet de la question..." required style="min-height:100px"></textarea>
+        </div>
+        <div class="admin-field">
+          <label class="admin-label">Explication / Bonne réponse détaillée</label>
+          <textarea class="admin-textarea" id="adm-explanation" placeholder="Explication complète affichée après réponse..." required></textarea>
+        </div>
+        <div class="admin-field">
+          <label class="admin-label">Choix de réponse — sélectionner la bonne réponse</label>
+          <div class="admin-choices">
+            <div class="admin-choice-row">
+              <span class="admin-choice-letter">A</span>
+              <input class="admin-input" style="flex:1" id="adm-c0" type="text" placeholder="Choix A" required>
+              <input type="radio" name="adm-correct" value="0" required>
+              <span class="admin-correct-label">CORRECT</span>
+            </div>
+            <div class="admin-choice-row">
+              <span class="admin-choice-letter">B</span>
+              <input class="admin-input" style="flex:1" id="adm-c1" type="text" placeholder="Choix B" required>
+              <input type="radio" name="adm-correct" value="1">
+              <span class="admin-correct-label">CORRECT</span>
+            </div>
+            <div class="admin-choice-row">
+              <span class="admin-choice-letter">C</span>
+              <input class="admin-input" style="flex:1" id="adm-c2" type="text" placeholder="Choix C" required>
+              <input type="radio" name="adm-correct" value="2">
+              <span class="admin-correct-label">CORRECT</span>
+            </div>
+            <div class="admin-choice-row">
+              <span class="admin-choice-letter">D</span>
+              <input class="admin-input" style="flex:1" id="adm-c3" type="text" placeholder="Choix D" required>
+              <input type="radio" name="adm-correct" value="3">
+              <span class="admin-correct-label">CORRECT</span>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap">
+          <button class="admin-submit" id="adm-submit" type="submit">&#x2B; ENVOYER LA QUESTION</button>
+          <button type="button" class="adm-cancel-btn" id="adm-cancel-form" onclick="adminCancelEdit()" style="display:none;margin-top:8px;padding:14px 20px">✕ ANNULER</button>
+        </div>
+        <div id="adm-feedback" style="display:none"></div>
+      </form>
+    </div>
+
+  </div>
+</div>
+<script>
+// ════════════ DATA ════════════
+let QUESTIONS = { macro: [], market: [], python: [], brain: [] };
+
+const CAT_SLUG_MAP = {
+  'finance-de-marche': 'market',
+  'macroeconomie': 'macro',
+  'brainteaser': 'brain',
+  'python': 'python'
+};
+
+async function loadQuestions() {
+  try {
+    const res = await fetch(
+      SB_URL + '/rest/v1/quizz_engine_question?select=id,content,explanation,difficulty,is_premium,' +
+      'category:quizz_engine_category(slug),theme:quizz_engine_theme(name),' +
+      'choices:quizz_engine_choice(text,is_correct)&limit=1000',
+      { headers: SB_HEADERS }
+    );
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const rows = await res.json();
+
+    QUESTIONS = { macro: [], market: [], python: [], brain: [] };
+    rows.forEach(q => {
+      const catKey = CAT_SLUG_MAP[q.category?.slug];
+      if (!catKey) return;
+      const choices = q.choices || [];
+      const shuffled = [...choices].sort(() => Math.random() - 0.5);
+      const answers = shuffled.map(c => c.text);
+      const correct = shuffled.findIndex(c => c.is_correct);
+      QUESTIONS[catKey].push({
+        id: q.id,
+        title: q.title || '',
+        catSlug: q.category?.slug || '',
+        topic: q.theme?.name || q.category?.slug || '',
+        q: q.content,
+        answers,
+        correct: correct >= 0 ? correct : 0,
+        explanation: q.explanation,
+        isPremium: q.is_premium
+      });
+    });
+  } catch(e) {
+    console.error('Erreur chargement questions depuis Supabase:', e);
+  }
+}
+
+// ════════════ AUTH ════════════
+let currentUser = null;
+let userProgress = {};
+let sbSession = null;
+
+function loadProgress(){const s=localStorage.getItem('fq_progress_'+currentUser?.email);return s?JSON.parse(s):{};}
+function saveProgress(){if(currentUser)localStorage.setItem('fq_progress_'+currentUser.email,JSON.stringify(userProgress));}
+
+// ── Auth UI helpers ──
+let selectedPlan = 'Free';
+
+function switchAuthTab(tab) {
+  document.getElementById('auth-login-form').style.display = tab === 'login' ? 'block' : 'none';
+  document.getElementById('auth-signup-form').style.display = tab === 'signup' ? 'block' : 'none';
+  document.getElementById('auth-reset-form').style.display = 'none';
+  document.getElementById('auth-newpw-form').style.display = 'none';
+  document.getElementById('auth-tab-login').classList.toggle('auth-tab-active', tab === 'login');
+  document.getElementById('auth-tab-signup').classList.toggle('auth-tab-active', tab === 'signup');
+  document.getElementById('login-error').classList.remove('show');
+  document.getElementById('signup-error').classList.remove('show');
+}
+
+function selectPlan(plan) {
+  selectedPlan = plan;
+  document.getElementById('plan-free').classList.toggle('plan-card-selected', plan === 'Free');
+  document.getElementById('plan-pro').classList.toggle('plan-card-selected', plan === 'Pro');
+}
+
+function startFreeTrial() {
+  selectPlan('Free');
+  switchAuthTab('signup');
+}
+
+function showAuthError(el, msg) {
+  el.textContent = msg;
+  el.style.borderColor = '';
+  el.style.color = '';
+  el.style.background = '';
+  el.classList.add('show');
+}
+
+// ── Supabase Auth ──
+async function doLogin() {
+  const email = document.getElementById('login-email').value.trim().toLowerCase();
+  const pw = document.getElementById('login-password').value;
+  const err = document.getElementById('login-error');
+  const btn = document.getElementById('login-submit-btn');
+  if (!email || !pw) { showAuthError(err, 'Remplis tous les champs.'); return; }
+  btn.disabled = true; btn.textContent = '...';
+  err.classList.remove('show');
+  try {
+    const res = await fetch(SB_URL + '/auth/v1/token?grant_type=password', {
+      method: 'POST',
+      headers: {'apikey': SB_KEY, 'Content-Type': 'application/json'},
+      body: JSON.stringify({email, password: pw})
+    });
+    const data = await res.json();
+    if (!res.ok) { showAuthError(err, data.error_description || data.msg || 'Identifiants incorrects.'); btn.disabled=false; btn.textContent='SE CONNECTER ▶'; return; }
+    sbSession = {access_token: data.access_token, refresh_token: data.refresh_token, user_id: data.user.id};
+    localStorage.setItem('sb_session', JSON.stringify(sbSession));
+    const profile = await fetchProfile(data.user.id, data.access_token);
+    currentUser = {email: data.user.email, name: profile.name || data.user.user_metadata?.name || email, plan: profile.plan || 'Free'};
+    await finishLogin();
+  } catch(e) {
+    showAuthError(err, 'Erreur réseau. Réessaie.');
+    btn.disabled=false; btn.textContent='SE CONNECTER ▶';
+  }
+}
+
+async function doSignup() {
+  const name = document.getElementById('signup-name').value.trim();
+  const email = document.getElementById('signup-email').value.trim().toLowerCase();
+  const pw = document.getElementById('signup-password').value;
+  const pw2 = document.getElementById('signup-confirm').value;
+  const err = document.getElementById('signup-error');
+  const btn = document.getElementById('signup-submit-btn');
+  if (!name || !email || !pw || !pw2) { showAuthError(err, 'Remplis tous les champs.'); return; }
+  if (pw !== pw2) { showAuthError(err, 'Les mots de passe ne correspondent pas.'); return; }
+  if (pw.length < 6) { showAuthError(err, 'Le mot de passe doit faire au moins 6 caractères.'); return; }
+  btn.disabled = true; btn.textContent = '...';
+  err.classList.remove('show');
+  try {
+    const res = await fetch(SB_URL + '/auth/v1/signup', {
+      method: 'POST',
+      headers: {'apikey': SB_KEY, 'Content-Type': 'application/json'},
+      body: JSON.stringify({email, password: pw, data: {name}})
+    });
+    const data = await res.json();
+    if (!res.ok) { showAuthError(err, data.msg || data.error_description || 'Erreur lors de la création du compte.'); btn.disabled=false; btn.textContent='CRÉER MON COMPTE ▶'; return; }
+    if (!data.access_token) {
+      // Confirmation email requise (paramètre Supabase)
+      err.textContent = '✓ Compte créé ! Vérifie ta boîte mail pour confirmer ton adresse.';
+      err.style.borderColor = 'var(--green)'; err.style.color = 'var(--green)'; err.style.background = 'var(--green-dim)';
+      err.classList.add('show');
+      btn.disabled=false; btn.textContent='CRÉER MON COMPTE ▶';
+      return;
+    }
+    sbSession = {access_token: data.access_token, refresh_token: data.refresh_token, user_id: data.user.id};
+    localStorage.setItem('sb_session', JSON.stringify(sbSession));
+    await upsertProfile(data.user.id, name, 'Free', data.access_token);
+    if (selectedPlan === 'Pro') {
+      // Ne pas entrer dans l'app avant le paiement.
+      // La session est sauvée en localStorage — checkSession() restaure le compte avec plan='Pro' au retour Stripe (?success=true).
+      btn.textContent = 'REDIRECTION PAIEMENT...';
+      await buyPremium();
+      // Si on arrive ici, buyPremium a échoué (pas de redirection) — l'utilisateur reste sur la page login avec son compte Free.
+      btn.disabled=false; btn.textContent='CRÉER MON COMPTE ▶';
+    } else {
+      currentUser = {email: data.user.email, name, plan: 'Free'};
+      await finishLogin();
+    }
+  } catch(e) {
+    showAuthError(err, 'Erreur réseau. Réessaie.');
+    btn.disabled=false; btn.textContent='CRÉER MON COMPTE ▶';
+  }
+}
+
+async function fetchProfile(userId, accessToken) {
+  try {
+    const res = await fetch(SB_URL + '/rest/v1/profiles?id=eq.' + userId + '&select=name,plan', {
+      headers: {'apikey': SB_KEY, 'Authorization': 'Bearer ' + accessToken}
+    });
+    const rows = await res.json();
+    return rows[0] || {};
+  } catch(e) { return {}; }
+}
+
+async function upsertProfile(userId, name, plan, accessToken) {
+  try {
+    await fetch(SB_URL + '/rest/v1/profiles', {
+      method: 'POST',
+      headers: {'apikey': SB_KEY, 'Authorization': 'Bearer ' + accessToken, 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates'},
+      body: JSON.stringify({id: userId, name, plan})
+    });
+  } catch(e) {}
+}
+
+// ── Password reset ──
+function showForgotPassword() {
+  document.getElementById('auth-login-form').style.display = 'none';
+  document.getElementById('auth-signup-form').style.display = 'none';
+  document.getElementById('auth-newpw-form').style.display = 'none';
+  document.getElementById('auth-reset-form').style.display = 'block';
+  document.getElementById('auth-tab-login').classList.remove('auth-tab-active');
+  document.getElementById('auth-tab-signup').classList.remove('auth-tab-active');
+  document.getElementById('reset-error').classList.remove('show');
+}
+
+function showNewPasswordForm() {
+  document.getElementById('auth-login-form').style.display = 'none';
+  document.getElementById('auth-signup-form').style.display = 'none';
+  document.getElementById('auth-reset-form').style.display = 'none';
+  document.getElementById('auth-newpw-form').style.display = 'block';
+  document.getElementById('auth-tab-login').classList.remove('auth-tab-active');
+  document.getElementById('auth-tab-signup').classList.remove('auth-tab-active');
+}
+
+async function doRequestReset() {
+  const email = document.getElementById('reset-email').value.trim().toLowerCase();
+  const err = document.getElementById('reset-error');
+  const btn = document.getElementById('reset-submit-btn');
+  if (!email) { showAuthError(err, 'Entre ton adresse email.'); return; }
+  btn.disabled = true; btn.textContent = '...';
+  err.classList.remove('show');
+  try {
+    await fetch(SB_URL + '/auth/v1/recover', {
+      method: 'POST',
+      headers: {'apikey': SB_KEY, 'Content-Type': 'application/json'},
+      body: JSON.stringify({email})
+    });
+    // Supabase renvoie 200 même si l'email est inconnu (sécurité)
+    err.textContent = '✓ Si ce compte existe, un lien de réinitialisation a été envoyé.';
+    err.style.borderColor = 'var(--green)'; err.style.color = 'var(--green)'; err.style.background = 'var(--green-dim)';
+    err.classList.add('show');
+  } catch(e) { showAuthError(err, 'Erreur réseau. Réessaie.'); }
+  btn.disabled=false; btn.textContent='ENVOYER LE LIEN ▶';
+}
+
+async function doResetPassword() {
+  const pw = document.getElementById('newpw-password').value;
+  const pw2 = document.getElementById('newpw-confirm').value;
+  const err = document.getElementById('newpw-error');
+  const btn = document.getElementById('newpw-submit-btn');
+  if (!pw || !pw2) { showAuthError(err, 'Remplis tous les champs.'); return; }
+  if (pw !== pw2) { showAuthError(err, 'Les mots de passe ne correspondent pas.'); return; }
+  if (pw.length < 6) { showAuthError(err, 'Le mot de passe doit faire au moins 6 caractères.'); return; }
+  btn.disabled = true; btn.textContent = '...';
+  err.classList.remove('show');
+  try {
+    const res = await fetch(SB_URL + '/auth/v1/user', {
+      method: 'PUT',
+      headers: {'apikey': SB_KEY, 'Authorization': 'Bearer ' + sbSession.access_token, 'Content-Type': 'application/json'},
+      body: JSON.stringify({password: pw})
+    });
+    const data = await res.json();
+    if (!res.ok) { showAuthError(err, data.msg || data.message || 'Erreur lors de la mise à jour.'); btn.disabled=false; btn.textContent='METTRE À JOUR ▶'; return; }
+    const profile = await fetchProfile(sbSession.user_id, sbSession.access_token);
+    currentUser = {email: data.email, name: profile.name || data.user_metadata?.name || data.email, plan: profile.plan || 'Free'};
+    await finishLogin();
+  } catch(e) {
+    showAuthError(err, 'Erreur réseau. Réessaie.');
+    btn.disabled=false; btn.textContent='METTRE À JOUR ▶';
+  }
+}
+
+async function finishLogin() {
+  await loadQuestions();
+  userProgress=loadProgress();
+  document.getElementById('user-name-badge').textContent=currentUser.name.split(' ')[0].toUpperCase();
+  updateCatCounts();
+  updateUserUI();
+  document.getElementById('page-login').classList.add('page-out');
+  setTimeout(()=>document.getElementById('page-app').classList.add('page-in'),50);
+}
+
+async function checkSession() {
+  // Détection du lien de réinitialisation de mot de passe (token dans le hash de l'URL)
+  const hash = window.location.hash;
+  if (hash.includes('type=recovery') && hash.includes('access_token=')) {
+    const params = new URLSearchParams(hash.substring(1));
+    const accessToken = params.get('access_token');
+    window.history.replaceState({}, document.title, window.location.pathname);
+    try {
+      const userRes = await fetch(SB_URL + '/auth/v1/user', {headers: {'apikey': SB_KEY, 'Authorization': 'Bearer ' + accessToken}});
+      const userData = await userRes.json();
+      sbSession = {access_token: accessToken, refresh_token: params.get('refresh_token') || '', user_id: userData.id};
+      showNewPasswordForm();
+    } catch(e) { console.error('Recovery token error:', e); }
+    return;
+  }
+
+  if (window.location.search.includes('success=true')) {
+    window.history.replaceState({}, document.title, window.location.pathname);
+    const stored = localStorage.getItem('sb_session');
+    if (stored) {
+      try {
+        sbSession = JSON.parse(stored);
+        const patchRes = await fetch(SB_URL + '/rest/v1/profiles?id=eq.' + sbSession.user_id, {
+          method: 'PATCH',
+          headers: {'apikey': SB_KEY, 'Authorization': 'Bearer ' + sbSession.access_token, 'Content-Type': 'application/json'},
+          body: JSON.stringify({plan: 'Pro'})
+        });
+        if (!patchRes.ok) { const e = await patchRes.json(); console.error('PATCH profiles failed:', e); }
+        const userRes = await fetch(SB_URL + '/auth/v1/user', {headers: {'apikey': SB_KEY, 'Authorization': 'Bearer ' + sbSession.access_token}});
+        const userData = await userRes.json();
+        const profile = await fetchProfile(sbSession.user_id, sbSession.access_token);
+        currentUser = {email: userData.email, name: profile.name || userData.user_metadata?.name || userData.email, plan: profile.plan || 'Pro'};
+        await finishLogin();
+        setTimeout(() => alert("Merci pour votre achat ! Vous avez débloqué l'accès Premium intégral."), 500);
+        return;
+      } catch(e) { console.error('Stripe return error:', e); }
+    }
+  }
+  const stored = localStorage.getItem('sb_session');
+  if (!stored) return;
+  try {
+    sbSession = JSON.parse(stored);
+    const res = await fetch(SB_URL + '/auth/v1/user', {headers: {'apikey': SB_KEY, 'Authorization': 'Bearer ' + sbSession.access_token}});
+    if (!res.ok) { localStorage.removeItem('sb_session'); return; }
+    const userData = await res.json();
+    const profile = await fetchProfile(sbSession.user_id, sbSession.access_token);
+    currentUser = {email: userData.email, name: profile.name || userData.user_metadata?.name || userData.email, plan: profile.plan || 'Free'};
+    await finishLogin();
+  } catch(e) { localStorage.removeItem('sb_session'); }
+}
+
+async function buyPremium() {
+  try {
+    const response = await fetch('http://localhost:4242/create-checkout-session', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'}
+    });
+    const data = await response.json();
+    if (data.url) { window.location.href = data.url; }
+    else { alert("Une erreur interne est survenue : " + (data.error || "inconnue")); }
+  } catch (error) {
+    alert("Impossible de contacter le serveur de paiement.");
+  }
+}
+
+function logoutUser(){
+  if (sbSession) { fetch(SB_URL+'/auth/v1/logout',{method:'POST',headers:{'apikey':SB_KEY,'Authorization':'Bearer '+sbSession.access_token}}).catch(()=>{}); }
+  localStorage.removeItem('sb_session');
+  sbSession=null; currentUser=null; userProgress={};
+  clearInterval(state.timerInterval);
+  document.getElementById('login-email').value='';
+  document.getElementById('login-password').value='';
+  const btn = document.getElementById('login-submit-btn');
+  btn.disabled = false; btn.textContent = 'SE CONNECTER ▶';
+  document.getElementById('page-app').classList.remove('page-in');
+  setTimeout(()=>document.getElementById('page-login').classList.remove('page-out'),50);
+}
+
+window.onload = checkSession;
+
+// ════════════ STATE ════════════
+let state = {category:null,difficulty:'junior',questions:[],current:0,score:0,answers:[],timings:[],timerInterval:null,timeLeft:30,startTime:null};
+const CAT_META = {macro:{label:'MACRO',badgeClass:'badge-macro'},market:{label:'MARCHÉ',badgeClass:'badge-market'},python:{label:'PYTHON',badgeClass:'badge-python'},brain:{label:'BRAIN TEASER',badgeClass:'badge-brain'}};
+
+// ════════════ DATETIME ════════════
+function updateDateTime(){const t=new Date().toLocaleDateString('fr-FR')+' — '+new Date().toLocaleTimeString('fr-FR');document.getElementById('datetime-login').textContent=t;document.getElementById('datetime-app').textContent=t;}
+updateDateTime();setInterval(updateDateTime,1000);
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!currentUser){const tab=document.getElementById('auth-tab-signup')?.classList.contains('auth-tab-active')?'signup':'login';if(tab==='login')doLogin();else doSignup();}});
+
+function goHome(){showNav('welcome');}
+
+// ════════════ NAV ════════════
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+id).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function showNav(target){
+  if(target==='welcome'){updateCatCounts();showScreen('welcome');setNavActive('quiz');}
+  else if(target==='explorer'){renderThemeExplorer('all');showScreen('explorer');setNavActive('explorer');}
+  else if(target==='revision'){renderRevision();showScreen('revision');setNavActive('revision');}
+  else if(target==='leaderboard'){renderLeaderboard();showScreen('leaderboard');setNavActive('leaderboard');}
+  else if(target==='admin'){if(currentUser?.plan==='admin'){showScreen('admin');setNavActive('admin');}}
+}
+function setNavActive(tab){document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));document.getElementById('nav-'+tab).classList.add('active');}
+
+// ════════════ WELCOME ════════════
+function updateUserUI() {
+  const isAdmin = currentUser?.plan === 'admin';
+  const isFree  = currentUser?.plan === 'Free';
+  document.getElementById('btn-upgrade').style.display = isFree ? 'block' : 'none';
+  document.getElementById('nav-admin').style.display   = isAdmin ? 'flex' : 'none';
+}
+
+function updateCatCounts(){
+  ['macro','market','python','brain'].forEach(cat=>{
+    const total=QUESTIONS[cat].length;
+    const done=QUESTIONS[cat].filter(q=>userProgress[q.id]?.seen).length;
+    document.getElementById('count-'+cat).textContent=`${total} QUESTIONS — ${done} COMPLÉTÉES`;
+  });
+}
+function selectCat(el){document.querySelectorAll('.cat-card').forEach(c=>c.classList.remove('selected'));el.classList.add('selected');state.category=el.dataset.cat;document.getElementById('btn-start').disabled=false;}
+function selectDiff(el){document.querySelectorAll('.diff-btn').forEach(b=>b.classList.remove('selected'));el.classList.add('selected');state.difficulty=el.dataset.diff;}
+
+// ════════════ RÉVISION ════════════
+let revState = { cat: 'all', topic: 'all' };
+
+function getAllTopicsForCat(cat) {
+  const qs = cat === 'all' ? Object.values(QUESTIONS).flat() : QUESTIONS[cat];
+  const topics = [...new Set(qs.map(q => q.topic))];
+  return topics;
+}
+
+function revSetCat(el) {
+  document.querySelectorAll('#rev-cat-filters .rev-filter').forEach(b => b.classList.remove('active','cat-macro','cat-market','cat-python','cat-brain'));
+  const cat = el.dataset.cat;
+  const colorClass = cat !== 'all' ? 'cat-' + cat : 'active';
+  el.classList.add(colorClass);
+  revState.cat = cat;
+  revState.topic = 'all';
+  renderTopicFilters();
+  renderRevisionCards();
+}
+
+function revSetTopic(el) {
+  document.querySelectorAll('#rev-topic-filters .rev-filter').forEach(b => b.classList.remove('topic-active'));
+  el.classList.add('topic-active');
+  revState.topic = el.dataset.topic;
+  renderRevisionCards();
+}
+
+function renderTopicFilters() {
+  const container = document.getElementById('rev-topic-filters');
+  if (revState.cat === 'all') {
+    container.style.display = 'none';
+    return;
+  }
+  const topics = getAllTopicsForCat(revState.cat);
+  container.style.display = 'flex';
+  container.innerHTML = '';
+  const allBtn = document.createElement('button');
+  allBtn.className = 'rev-filter topic-active';
+  allBtn.dataset.topic = 'all';
+  allBtn.textContent = 'TOUS LES THÈMES';
+  allBtn.onclick = () => revSetTopic(allBtn);
+  container.appendChild(allBtn);
+  topics.forEach(topic => {
+    const btn = document.createElement('button');
+    btn.className = 'rev-filter';
+    btn.dataset.topic = topic;
+    btn.textContent = topic.toUpperCase();
+    btn.onclick = () => revSetTopic(btn);
+    container.appendChild(btn);
+  });
+}
+
+function renderRevisionCards() {
+  const container = document.getElementById('revision-cards');
+  container.innerHTML = '';
+  let qs = revState.cat === 'all' ? Object.entries(QUESTIONS).flatMap(([cat,arr]) => arr.map(q => ({...q, cat}))) : QUESTIONS[revState.cat].map(q => ({...q, cat: revState.cat}));
+  if (revState.topic !== 'all') qs = qs.filter(q => q.topic === revState.topic);
+
+  const total = qs.length;
+  const seen = qs.filter(q => userProgress[q.id]?.seen).length;
+  document.getElementById('rev-stat-total').textContent = total;
+  document.getElementById('rev-stat-seen').textContent = seen;
+  document.getElementById('rev-stat-unseen').textContent = total - seen;
+
+  if (!qs.length) {
+    container.innerHTML = '<div class="revision-empty">AUCUNE QUESTION TROUVÉE</div>';
+    return;
+  }
+
+  const catColors = {macro:'tag-macro',market:'tag-market',python:'tag-python',brain:'tag-brain'};
+  const catLabels = {macro:'MACRO',market:'MARCHÉ',python:'PYTHON',brain:'BRAIN'};
+  const letters = ['A','B','C','D'];
+
+  qs.forEach((q, idx) => {
+    const wasSeen = userProgress[q.id]?.seen;
+    const isLocked = q.isPremium && currentUser?.plan === 'Free';
+    const card = document.createElement('div');
+    card.className = 'rev-card';
+    const bodyId = 'rev-body-' + idx;
+
+    card.innerHTML = `
+      <div class="rev-card-header" onclick="${isLocked ? 'buyPremium()' : `toggleRevCard('${bodyId}', this)`}">
+        <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;padding-top:3px">
+          ${isLocked ? '<div title="Premium" style="font-size:10px">🔒</div>' : `<div class="${wasSeen ? 'rev-seen-dot' : 'rev-unseen-dot'}" title="${wasSeen ? 'Déjà vue' : 'Non vue'}"></div>`}
+        </div>
+        <div class="rev-card-badges">
+          <span class="rev-cat-badge ${catColors[q.cat]}">${catLabels[q.cat]}</span>
+          <span class="rev-topic-badge">${q.topic.toUpperCase()}</span>
+        </div>
+        <div class="rev-card-q" ${isLocked ? 'style="filter:blur(5px);user-select:none;pointer-events:none;"' : ''}>${q.q}</div>
+        <div class="rev-card-toggle" id="toggle-${bodyId}">${isLocked ? '⭐ DÉBLOQUER' : '▶ RÉPONSE'}</div>
+      </div>
+      <div class="rev-card-body" id="${bodyId}">
+        <div class="rev-explanation">
+          <div class="rev-explanation-tag">// RÉPONSE</div>
+          <div class="rev-explanation-text">${isLocked ? "Contenu Premium exclusif." : q.explanation}</div>
+        </div>
+      </div>`;
+
+    container.appendChild(card);
+  });
+}
+
+function toggleRevCard(bodyId, headerEl) {
+  const body = document.getElementById(bodyId);
+  const toggle = document.getElementById('toggle-' + bodyId);
+  const isOpen = body.classList.contains('open');
+  body.classList.toggle('open', !isOpen);
+  toggle.textContent = isOpen ? '▶ RÉPONSE' : '▼ MASQUER';
+
+  // mark as seen
+  const card = headerEl.closest('.rev-card');
+  const dot = card.querySelector('.rev-unseen-dot');
+  if (!isOpen && dot) {
+    // find question id by matching question text
+    const qText = card.querySelector('.rev-card-q').textContent;
+    const allQs = Object.values(QUESTIONS).flat();
+    const match = allQs.find(q => q.q === qText);
+    if (match && !userProgress[match.id]?.seen) {
+      userProgress[match.id] = { seen: true, correct: userProgress[match.id]?.correct || false, attempts: (userProgress[match.id]?.attempts || 0) };
+      saveProgress();
+      dot.className = 'rev-seen-dot';
+      updateCatCounts();
+    }
+  }
+}
+
+function renderRevision() {
+  revState = { cat: 'all', topic: 'all' };
+  document.querySelectorAll('#rev-cat-filters .rev-filter').forEach(b => b.classList.remove('active','cat-active-macro','cat-active-market','cat-active-python','cat-active-brain'));
+  document.querySelector('#rev-cat-filters [data-cat="all"]').classList.add('active');
+  document.getElementById('rev-topic-filters').style.display = 'none';
+  renderRevisionCards();
+}
+
+// ════════════ THEME EXPLORER ════════════
+function getAllThemes(){
+  const themes=[];
+  Object.entries(QUESTIONS).forEach(([cat,qs])=>{
+    const topicMap={};
+    qs.forEach(q=>{if(!topicMap[q.topic])topicMap[q.topic]=[];topicMap[q.topic].push(q);});
+    Object.entries(topicMap).forEach(([topic,questions])=>{
+      const seen=questions.filter(q=>userProgress[q.id]?.seen).length;
+      const pct=Math.round(seen/questions.length*100);
+      let status='new';
+      if(seen===questions.length)status='done';
+      else if(seen>0)status='progress';
+      themes.push({cat,topic,questions,seen,total:questions.length,pct,status});
+    });
+  });
+  return themes;
+}
+
+let currentFilter='all';
+function renderThemeExplorer(filter){
+  currentFilter=filter||'all';
+  const themes=getAllThemes();
+  const grid=document.getElementById('theme-grid');
+  grid.innerHTML='';
+  const filtered=themes.filter(t=>{
+    if(currentFilter==='all')return true;
+    if(currentFilter==='new')return t.status==='new';
+    if(currentFilter==='progress')return t.status==='progress';
+    return t.cat===currentFilter;
+  });
+  if(!filtered.length){grid.innerHTML='<div style="color:var(--text3);font-size:12px;grid-column:1/-1;padding:20px 0;letter-spacing:2px">AUCUN THÈME TROUVÉ</div>';return;}
+  filtered.forEach(t=>{
+    const statusLabel={new:'NEW',progress:'EN COURS',done:'COMPLÉTÉ'}[t.status];
+    const statusClass={new:'status-new',progress:'status-progress',done:'status-done'}[t.status];
+    const tagClass={macro:'tag-macro',market:'tag-market',python:'tag-python',brain:'tag-brain'}[t.cat];
+    const catLabel={macro:'MACRO',market:'MARCHÉ',python:'PYTHON',brain:'BRAIN'}[t.cat];
+    const unseen=t.total-t.seen;
+    const card=document.createElement('div');
+    card.className='theme-card';
+    card.innerHTML=`
+      <div class="theme-card-top">
+        <span class="theme-tag ${tagClass}">${catLabel}</span>
+        <span class="theme-status ${statusClass}">${statusLabel}</span>
+      </div>
+      <div class="theme-name">${t.topic}</div>
+      ${unseen>0?`<div class="unseen-badge">↳ ${unseen} question${unseen>1?'s':''} non vue${unseen>1?'s':''}</div>`:''}
+      <div class="theme-meta">
+        <span class="theme-count">${t.seen}/${t.total}</span>
+        <div class="theme-progress-bar"><div class="theme-progress-fill" style="width:${t.pct}%"></div></div>
+        <span class="theme-pct">${t.pct}%</span>
+      </div>`;
+    card.onclick=()=>startThemeQuiz(t);
+    grid.appendChild(card);
+  });
+}
+
+function filterThemes(el){
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  renderThemeExplorer(el.dataset.filter);
+}
+
+function startThemeQuiz(theme){
+  const unseen=theme.questions.filter(q=>!userProgress[q.id]?.seen);
+  const seen=theme.questions.filter(q=>userProgress[q.id]?.seen);
+  const pool=[...unseen,...seen];
+  state.category=theme.cat;
+  state.difficulty='confirmed';
+  state.questions=pool;
+  state.current=0;state.score=0;state.answers=[];state.timings=[];
+  showScreen('quiz');setNavActive('explorer');
+  renderQuestion();
+}
+
+// ════════════ QUIZ ════════════
+const TIME_LIMITS={junior:45,confirmed:30,expert:20};
+
+function startQuiz(){
+  const isFree=currentUser?.plan==='Free';
+  const pool=[...QUESTIONS[state.category]].filter(q=>!isFree||!q.isPremium);
+  if(pool.length===0){alert('Aucune question disponible pour cette catégorie.');return;}
+  for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
+  state.questions=pool;state.current=0;state.score=0;state.answers=[];state.timings=[];
+  showScreen('quiz');setNavActive('quiz');renderQuestion();
+}
+
+function renderQuestion(){
+  const q=state.questions[state.current];
+  const n=state.current+1,total=state.questions.length;
+  const meta=CAT_META[state.category];
+  document.getElementById('quiz-progress-info').textContent=`QUESTION ${n} / ${total}`;
+  const badge=document.getElementById('quiz-cat-badge');
+  badge.textContent=meta.label;badge.className='quiz-cat-badge '+meta.badgeClass;
+  document.getElementById('quiz-topic-badge').textContent=q.topic.toUpperCase();
+  document.getElementById('progress-fill').style.width=((n-1)/total*100)+'%';
+
+  if (q.isPremium && currentUser?.plan === 'Free') {
+    document.getElementById('question-num').textContent='🔒 ACCÈS PREMIUM REQUIS';
+    document.getElementById('question-text').textContent="Cette question est verrouillée. Passez à la version Premium pour accéder à l'intégralité des questions, quiz et explications détaillées.";
+    const answersEl=document.getElementById('answers');
+    answersEl.innerHTML=`<button class="answer-btn" style="text-align:center;justify-content:center;color:var(--gold);border-color:var(--gold)" onclick="buyPremium()">⭐ DÉBLOQUER L'ACCÈS PREMIUM</button>
+                         <button class="answer-btn" style="text-align:center;justify-content:center;margin-top:12px;opacity:0.7" onclick="showResults()">🏁 ARRÊTER CE QUIZ</button>`;
+    document.getElementById('explanation').classList.remove('show');
+    document.getElementById('btn-next').classList.remove('show');
+    clearInterval(state.timerInterval);
+    document.getElementById('quiz-timer').textContent='⏱ --';
+    return;
+  }
+
+  document.getElementById('question-num').textContent='Q.'+String(n).padStart(3,'0');
+  document.getElementById('question-text').textContent=q.q;
+  const answersEl=document.getElementById('answers');
+  answersEl.innerHTML='';
+  ['A','B','C','D'].forEach((l,i)=>{
+    const btn=document.createElement('button');
+    btn.className='answer-btn';
+    btn.innerHTML=`<span class="answer-letter">${l}</span><span>${q.answers[i]}</span>`;
+    btn.onclick=()=>selectAnswer(i);
+    answersEl.appendChild(btn);
+  });
+  document.getElementById('explanation').classList.remove('show');
+  document.getElementById('btn-next').classList.remove('show');
+  clearInterval(state.timerInterval);
+  state.timeLeft=TIME_LIMITS[state.difficulty];state.startTime=Date.now();
+  updateTimer();
+  state.timerInterval=setInterval(()=>{state.timeLeft--;updateTimer();if(state.timeLeft<=0){clearInterval(state.timerInterval);autoFail();}},1000);
+}
+
+function updateTimer(){const el=document.getElementById('quiz-timer');el.textContent='⏱ '+state.timeLeft;el.classList.toggle('warning',state.timeLeft<=8);}
+
+function recordAnswer(q,isCorrect,elapsed){
+  userProgress[q.id]={seen:true,correct:isCorrect,attempts:(userProgress[q.id]?.attempts||0)+1};
+  saveProgress();updateCatCounts();
+  state.answers.push({q:q.q,topic:q.topic,correct:isCorrect});
+  state.timings.push(elapsed);
+  document.getElementById('explanation-text').textContent=q.explanation;
+  document.getElementById('explanation').classList.add('show');
+  document.getElementById('btn-next').classList.add('show');
+  document.getElementById('btn-next').textContent=state.current+1<state.questions.length?'QUESTION SUIVANTE →':'VOIR LES RÉSULTATS →';
+}
+
+function selectAnswer(idx){
+  clearInterval(state.timerInterval);
+  const elapsed=(Date.now()-state.startTime)/1000;
+  const q=state.questions[state.current];
+  const btns=document.querySelectorAll('.answer-btn');
+  btns.forEach(b=>b.disabled=true);
+  const isCorrect=idx===q.correct;
+  if(isCorrect){state.score++;btns[idx].classList.add('correct');}
+  else{btns[idx].classList.add('wrong');btns[q.correct].classList.add('correct');}
+  recordAnswer(q,isCorrect,elapsed);
+}
+
+function autoFail(){
+  const q=state.questions[state.current];
+  const btns=document.querySelectorAll('.answer-btn');
+  btns.forEach(b=>b.disabled=true);
+  btns[q.correct].classList.add('correct');
+  recordAnswer(q,false,TIME_LIMITS[state.difficulty]);
+}
+
+function nextQuestion(){state.current++;if(state.current<state.questions.length)renderQuestion();else showResults();}
+
+// ════════════ RESULTS ════════════
+function showResults(){
+  clearInterval(state.timerInterval);showScreen('results');
+  const total=state.questions.length,correct=state.score;
+  const pct=Math.round(correct/total*100);
+  const avgTime=state.timings.length?(state.timings.reduce((a,b)=>a+b,0)/state.timings.length).toFixed(1):'—';
+  document.getElementById('results-score-num').innerHTML=`${correct}<span>/${total}</span>`;
+  document.getElementById('stat-correct').textContent=correct;
+  document.getElementById('stat-wrong').textContent=total-correct;
+  document.getElementById('stat-pct').textContent=pct+'%';
+  document.getElementById('stat-time').textContent=avgTime+'s';
+  let grade,title,sub;
+  if(pct>=90){grade='MD / PARTNER';title='Performance exceptionnelle';sub='Vous maîtrisez parfaitement ce domaine.';}
+  else if(pct>=75){grade='ASSOCIATE';title='Très bon niveau';sub='Quelques zones à renforcer.';}
+  else if(pct>=60){grade='ANALYST';title='Niveau solide';sub='Des progrès significatifs à réaliser.';}
+  else if(pct>=40){grade='INTERN';title='Niveau insuffisant';sub='Révision approfondie conseillée.';}
+  else{grade='STAGIAIRE CAFÉ';title='À retravailler';sub='Consultez vos notes de cours.';}
+  document.getElementById('results-grade').textContent=grade;
+  document.getElementById('results-title').textContent=title;
+  document.getElementById('results-sub').textContent=sub;
+  setTimeout(()=>{const c=2*Math.PI*70;document.getElementById('ring-fill').style.strokeDasharray=c;document.getElementById('ring-fill').style.strokeDashoffset=c*(1-pct/100);},200);
+  const reviewList=document.getElementById('review-list');
+  reviewList.innerHTML='';
+  state.answers.forEach(a=>{
+    const item=document.createElement('div');item.className='review-item';
+    item.innerHTML=`<div class="review-icon">${a.correct?'✅':'❌'}</div><div class="review-q">${a.q.substring(0,80)}${a.q.length>80?'...':''}<small>${a.correct?'CORRECT':'INCORRECT'}<span class="rtag">${a.topic.toUpperCase()}</span></small></div>`;
+    reviewList.appendChild(item);
+  });
+  document.getElementById('progress-fill').style.width='100%';
+  // Submit score to Supabase
+  const avgTimeSec = state.timings.length ? parseFloat((state.timings.reduce((a,b)=>a+b,0)/state.timings.length).toFixed(1)) : null;
+  submitScore({
+    user_name: currentUser.name,
+    user_email: currentUser.email,
+    category: state.category,
+    score: correct,
+    total,
+    pct,
+    difficulty: state.difficulty,
+    avg_time: avgTimeSec
+  });
+}
+
+function restartQuiz(){
+  state.category=null;state.difficulty='junior';
+  document.querySelectorAll('.cat-card').forEach(c=>c.classList.remove('selected'));
+  document.querySelectorAll('.diff-btn').forEach(b=>b.classList.remove('selected'));
+  document.querySelector('[data-diff="junior"]').classList.add('selected');
+  document.getElementById('btn-start').disabled=true;
+  document.getElementById('ring-fill').style.strokeDashoffset=440;
+  showNav('welcome');
+}
+
+// ════════════ SUPABASE ════════════
+const SB_URL = 'https://nmidgvujgoeadryzdtcu.supabase.co';
+const SB_KEY = 'sb_publishable_S14ut4sv_eAzFK8-FASWjA_G_JEYq_I';
+const SB_HEADERS = {'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY,'Content-Type':'application/json'};
+
+// ════════════ ADMIN ════════════
+async function submitNewQuestion(e) {
+  e.preventDefault();
+  const btn = document.getElementById('adm-submit');
+  const feedback = document.getElementById('adm-feedback');
+  const catSlug = document.getElementById('adm-cat').value;
+  const themeName = document.getElementById('adm-theme').value.trim().toLowerCase().replace(/\s+/g,'-');
+  const difficulty = parseInt(document.getElementById('adm-diff').value);
+  const isPremium = document.getElementById('adm-premium').checked;
+  const title = document.getElementById('adm-title').value.trim();
+  const questionText = document.getElementById('adm-question').value.trim();
+  const explanation = document.getElementById('adm-explanation').value.trim();
+  const choices = [0,1,2,3].map(i => document.getElementById('adm-c'+i).value.trim());
+  const correctIdx = parseInt(document.querySelector('input[name="adm-correct"]:checked')?.value ?? '-1');
+
+  if (correctIdx === -1) { showAdmFeedback('Sélectionne la bonne réponse.', false); return; }
+
+  btn.disabled = true; btn.textContent = 'ENVOI EN COURS...';
+  feedback.style.display = 'none';
+
+  try {
+    // 1. Récupérer l'ID de la catégorie
+    const catRes = await fetch(SB_URL+'/rest/v1/quizz_engine_category?slug=eq.'+catSlug+'&select=id', {headers: SB_HEADERS});
+    const catRows = await catRes.json();
+    if (!catRows.length) throw new Error('Catégorie introuvable en base : ' + catSlug);
+    const categoryId = catRows[0].id;
+
+    // 2. Trouver ou créer le thème
+    const themeRes = await fetch(SB_URL+'/rest/v1/quizz_engine_theme?name=eq.'+encodeURIComponent(themeName)+'&category_id=eq.'+categoryId+'&select=id', {headers: SB_HEADERS});
+    const themeRows = await themeRes.json();
+    let themeId;
+    if (themeRows.length) {
+      themeId = themeRows[0].id;
+    } else {
+      const themeIns = await fetch(SB_URL+'/rest/v1/quizz_engine_theme', {
+        method:'POST', headers:{...SB_HEADERS,'Prefer':'return=representation'},
+        body: JSON.stringify({name: themeName, slug: themeName, description: '', category_id: categoryId})
+      });
+      if (!themeIns.ok) { const err = await themeIns.json(); throw new Error(err.message || 'Erreur création thème'); }
+      const themeData = await themeIns.json();
+      themeId = themeData[0].id;
+    }
+
+    if (admEditingId) {
+      // ── MODE MODIFICATION ──
+      // 3a. PATCH la question
+      const qPatch = await fetch(SB_URL+'/rest/v1/quizz_engine_question?id=eq.'+admEditingId, {
+        method:'PATCH', headers:{...SB_HEADERS,'Prefer':'return=representation'},
+        body: JSON.stringify({title, content: questionText, explanation, difficulty, is_premium: isPremium, category_id: categoryId, theme_id: themeId, updated_at: new Date().toISOString()})
+      });
+      if (!qPatch.ok) { const err = await qPatch.json(); throw new Error(err.message || 'Erreur modification question'); }
+
+      // 4a. Supprimer les anciens choix puis réinsérer
+      const cDel = await fetch(SB_URL+'/rest/v1/quizz_engine_choice?question_id=eq.'+admEditingId, {
+        method:'DELETE', headers: SB_HEADERS
+      });
+      if (!cDel.ok) { const err = await cDel.json(); throw new Error(err.message || 'Erreur suppression anciens choix'); }
+      const choicesPayload = choices.map((text, i) => ({text, is_correct: i === correctIdx, question_id: admEditingId}));
+      const cIns = await fetch(SB_URL+'/rest/v1/quizz_engine_choice', {
+        method:'POST', headers:{...SB_HEADERS,'Prefer':'return=representation'},
+        body: JSON.stringify(choicesPayload)
+      });
+      if (!cIns.ok) { const err = await cIns.json(); throw new Error(err.message || 'Erreur réinsertion choix'); }
+
+      await loadQuestions(); updateCatCounts();
+      showAdmFeedback('Question modifiée avec succès !', true);
+      adminCancelEdit();
+
+    } else {
+      // ── MODE CRÉATION ──
+      // 3. Insérer la question
+      const qIns = await fetch(SB_URL+'/rest/v1/quizz_engine_question', {
+        method:'POST', headers:{...SB_HEADERS,'Prefer':'return=representation'},
+        body: JSON.stringify({id: crypto.randomUUID(), title, content: questionText, explanation, difficulty, is_premium: isPremium, category_id: categoryId, theme_id: themeId, created_at: new Date().toISOString(), updated_at: new Date().toISOString()})
+      });
+      if (!qIns.ok) { const err = await qIns.json(); throw new Error(err.message || 'Erreur insertion question'); }
+      const qData = await qIns.json();
+      const questionId = qData[0].id;
+
+      // 4. Insérer les 4 choix
+      const choicesPayload = choices.map((text, i) => ({text, is_correct: i === correctIdx, question_id: questionId}));
+      const cIns = await fetch(SB_URL+'/rest/v1/quizz_engine_choice', {
+        method:'POST', headers:{...SB_HEADERS,'Prefer':'return=representation'},
+        body: JSON.stringify(choicesPayload)
+      });
+      if (!cIns.ok) { const err = await cIns.json(); throw new Error(err.message || 'Erreur insertion choix'); }
+
+      await loadQuestions(); updateCatCounts();
+      showAdmFeedback('Question ajoutée avec succès !', true);
+      e.target.reset();
+    }
+  } catch(err) {
+    showAdmFeedback('Erreur : ' + err.message, false);
+  } finally {
+    btn.disabled = false; btn.textContent = '+ ENVOYER LA QUESTION';
+  }
+}
+
+function showAdmFeedback(msg, ok) {
+  const el = document.getElementById('adm-feedback');
+  el.textContent = msg;
+  el.className = 'admin-feedback ' + (ok ? 'ok' : 'err');
+  el.style.display = 'block';
+}
+
+let admEditingId = null;
+
+function adminSearch(val) {
+  const results = document.getElementById('adm-results');
+  const q = val.trim().toLowerCase();
+  if (!q) { results.innerHTML = ''; return; }
+  const all = Object.values(QUESTIONS).flat();
+  const matches = all.filter(item =>
+    item.title?.toLowerCase().includes(q) ||
+    item.q?.toLowerCase().includes(q) ||
+    item.topic?.toLowerCase().includes(q)
+  ).slice(0, 10);
+  if (!matches.length) { results.innerHTML = '<div style="font-size:12px;color:var(--text3)">Aucun résultat.</div>'; return; }
+  const catLabels = {market:'MARCHÉ', macro:'MACRO', brain:'BRAIN', python:'PYTHON'};
+  results.innerHTML = matches.map(item => {
+    const cat = Object.keys(QUESTIONS).find(k => QUESTIONS[k].includes(item)) || '';
+    return `<div class="adm-result-item" onclick="adminSelectQuestion('${item.id}')">
+      <div class="adm-result-title">${item.title || item.q.slice(0,60)+'…'}</div>
+      <div class="adm-result-meta">${catLabels[cat] || cat} &mdash; ${item.topic.toUpperCase()} &mdash; diff. ${item.isPremium ? '⭐ PREMIUM' : 'FREE'}</div>
+    </div>`;
+  }).join('');
+}
+
+async function adminSelectQuestion(id) {
+  const all = Object.values(QUESTIONS).flat();
+  const q = all.find(item => item.id === id);
+  if (!q) return;
+
+  // Récupérer les choix originaux (non shufflés) depuis Supabase
+  const res = await fetch(SB_URL + '/rest/v1/quizz_engine_choice?question_id=eq.' + id + '&select=id,text,is_correct', {headers: SB_HEADERS});
+  const choices = await res.json();
+
+  // Pré-remplir le formulaire
+  document.getElementById('adm-cat').value = q.catSlug;
+  document.getElementById('adm-theme').value = q.topic;
+  document.getElementById('adm-diff').value = q.difficulty || '2';
+  document.getElementById('adm-premium').checked = q.isPremium;
+  document.getElementById('adm-title').value = q.title || '';
+  document.getElementById('adm-question').value = q.q;
+  document.getElementById('adm-explanation').value = q.explanation;
+  choices.forEach((c, i) => {
+    const input = document.getElementById('adm-c' + i);
+    const radio = document.querySelectorAll('input[name="adm-correct"]')[i];
+    if (input) input.value = c.text;
+    if (radio) radio.checked = c.is_correct;
+  });
+
+  // Passer en mode édition
+  admEditingId = id;
+  document.getElementById('adm-edit-banner').style.display = 'flex';
+  document.getElementById('adm-edit-label').textContent = q.title || q.q.slice(0, 50) + '…';
+  document.getElementById('adm-submit').textContent = '✎ MODIFIER LA QUESTION';
+  document.getElementById('adm-cancel-form').style.display = 'inline-block';
+  document.getElementById('adm-form-label').textContent = 'MODIFIER LA QUESTION';
+  document.getElementById('adm-results').innerHTML = '';
+  document.getElementById('adm-search').value = '';
+  document.getElementById('adm-feedback').style.display = 'none';
+  window.scrollTo({top: document.getElementById('adm-form-label').offsetTop - 80, behavior: 'smooth'});
+}
+
+function adminCancelEdit() {
+  admEditingId = null;
+  document.getElementById('adm-edit-banner').style.display = 'none';
+  document.getElementById('adm-submit').textContent = '+ ENVOYER LA QUESTION';
+  document.getElementById('adm-cancel-form').style.display = 'none';
+  document.getElementById('adm-form-label').textContent = 'NOUVELLE QUESTION';
+  document.getElementById('adm-feedback').style.display = 'none';
+  document.querySelector('.admin-form').reset();
+}
+
+async function submitScore(data){
+  try{
+    await fetch(SB_URL+'/rest/v1/scores',{method:'POST',headers:SB_HEADERS,body:JSON.stringify(data)});
+  }catch(e){console.warn('Score non enregistré:',e);}
+}
+
+let lbActiveTab = 'global';
+let lbCache = null;
+
+function lbSetTab(tab){
+  document.querySelectorAll('.lb-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('lbtab-'+tab).classList.add('active');
+  lbActiveTab = tab;
+  if(lbCache) renderLbTable(lbCache);
+}
+
+async function renderLeaderboard(){
+  document.getElementById('lb-content').innerHTML='<div class="lb-loading">CHARGEMENT...</div>';
+  try{
+    const res = await fetch(SB_URL+'/rest/v1/scores?select=*&order=created_at.desc&limit=1000',{headers:SB_HEADERS});
+    if(!res.ok){
+      const body = await res.text();
+      throw new Error(`HTTP ${res.status} — ${body}`);
+    }
+    lbCache = await res.json();
+    renderMyRank(lbCache);
+    renderLbTable(lbCache);
+  }catch(e){
+    const msg = e.message || 'Impossible de contacter Supabase (CORS ou réseau)';
+    document.getElementById('lb-content').innerHTML=`<div class="lb-error" style="white-space:pre-wrap">Erreur : ${msg}\n\nVérifiez que la table "scores" a bien été créée dans Supabase (SQL Editor).</div>`;
+  }
+}
+
+function aggregateScores(rows, filterCat){
+  const map = {};
+  rows.forEach(r=>{
+    if(filterCat && r.category !== filterCat) return;
+    const key = r.user_email;
+    if(!map[key]){map[key]={name:r.user_name,email:r.user_email,best:0,total_pct:0,count:0};}
+    map[key].best = Math.max(map[key].best, r.pct);
+    map[key].total_pct += r.pct;
+    map[key].count++;
+  });
+  return Object.values(map)
+    .map(u=>({...u, avg:Math.round(u.total_pct/u.count)}))
+    .sort((a,b)=>b.best-a.best || b.avg-a.avg);
+}
+
+function renderMyRank(rows){
+  const all = aggregateScores(rows, null);
+  const myIdx = all.findIndex(u=>u.email===currentUser.email);
+  const me = all[myIdx];
+  document.getElementById('lb-my-rank-num').textContent = myIdx>=0 ? '#'+(myIdx+1) : '—';
+  document.getElementById('lb-my-best').textContent = me ? me.best+'%' : '—';
+  document.getElementById('lb-my-avg').textContent = me ? me.avg+'%' : '—';
+  document.getElementById('lb-my-quizzes').textContent = me ? me.count : '0';
+}
+
+function renderLbTable(rows){
+  const cat = lbActiveTab === 'global' ? null : lbActiveTab;
+  const users = aggregateScores(rows, cat).slice(0,5);
+  const top = users[0]?.best || 1;
+  const rankSymbol = ['🥇','🥈','🥉','4','5'];
+  const rankClass = ['gold','silver','bronze','',''];
+
+  if(!users.length){
+    document.getElementById('lb-content').innerHTML='<div class="lb-empty">Aucun score pour cette catégorie.</div>';
+    return;
+  }
+
+  let html = `<table class="lb-table">
+    <thead><tr>
+      <th>#</th>
+      <th>NOM</th>
+      <th>MEILLEUR SCORE</th>
+      <th class="right">MOYENNE</th>
+      <th class="right">QUIZ</th>
+    </tr></thead><tbody>`;
+
+  users.forEach((u,i)=>{
+    const isMe = u.email === currentUser.email;
+    const barW = Math.round(u.best/top*100);
+    html += `<tr>
+      <td class="lb-rank ${rankClass[i]}">${rankSymbol[i]}</td>
+      <td><span class="lb-name${isMe?' me':''}">${u.name}</span>${isMe?'<span class="lb-me-tag">MOI</span>':''}</td>
+      <td>
+        <div class="lb-bar-wrap">
+          <div class="lb-bar"><div class="lb-bar-fill" style="width:${barW}%"></div></div>
+          <span class="lb-pct">${u.best}%</span>
+        </div>
+      </td>
+      <td class="right" style="color:var(--text2)">${u.avg}%</td>
+      <td class="right" style="color:var(--text3)">${u.count}</td>
+    </tr>`;
+  });
+
+  html += '</tbody></table>';
+  document.getElementById('lb-content').innerHTML = html;
+}
+
+// ════════════ INIT ════════════
+updateCatCounts();
+</script>
+
+<!-- ═══ VOLATILITY SURFACE BACKGROUND (WebGL 3D Mesh) ═══ -->
+<script>
+(function(){
+  const canvas = document.getElementById('volsurface-canvas');
+  if(!canvas) return;
+  const gl = canvas.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:false});
+  if(!gl) return;
+
+  function resize(){
+    const dpr = Math.min(window.devicePixelRatio||1, 1.5);
+    canvas.width = canvas.clientWidth * dpr;
+    canvas.height = canvas.clientHeight * dpr;
+    gl.viewport(0,0,canvas.width,canvas.height);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  // ── Vertex shader: real 3D projection ──
+  const vsSource = `
+    attribute vec3 aPos;
+    attribute vec2 aUv;
+    uniform mat4 uProj;
+    uniform mat4 uView;
+    uniform float uTime;
+    varying vec2 vUv;
+    varying vec3 vPos;
+    varying float vVol;
+
+    // ── noise ──
+    vec3 mod289v(vec3 x){return x-floor(x*(1.0/289.0))*289.0;}
+    vec4 mod289v4(vec4 x){return x-floor(x*(1.0/289.0))*289.0;}
+    vec4 permv(vec4 x){return mod289v4(((x*34.0)+1.0)*x);}
+    float noise3v(vec3 p){
+      vec3 a=floor(p); vec3 d=p-a; d=d*d*(3.0-2.0*d);
+      vec4 b=a.xxyy+vec4(0.0,1.0,0.0,1.0);
+      vec4 k1=permv(b.xyxy); vec4 k2=permv(k1.xyxy+b.zzww);
+      vec4 c=k2+a.zzzz; vec4 k3=permv(c); vec4 k4=permv(c+1.0);
+      vec4 o1=fract(k3*(1.0/41.0)); vec4 o2=fract(k4*(1.0/41.0));
+      vec4 o3=o2*d.z+o1*(1.0-d.z); vec2 o4=o3.yw*d.x+o3.xz*(1.0-d.x);
+      return o4.y*d.y+o4.x*(1.0-d.y);
+    }
+    float fbmv(vec3 p){
+      float v=0.0, a=0.5;
+      for(int i=0;i<4;i++){v+=a*noise3v(p);p=p*2.0+vec3(100.0);a*=0.5;}
+      return v;
+    }
+
+    float volSurf(vec2 uv, float t){
+      float strike = (uv.x - 0.5) * 4.0;
+      float mat = uv.y * 2.0 + 0.2;
+      float skew = 0.08 / sqrt(mat);
+      float vol = 0.20 - 0.04 * strike * skew + 0.07 * strike * strike * skew;
+      vol += 0.05 / (mat + 0.3);
+      vol += 0.025 * exp(-0.5 * mat) * pow(abs(strike), 2.3);
+      vol += fbmv(vec3(uv * 3.0, t * 0.12)) * 0.09;
+      vol += fbmv(vec3(uv.yx * 4.5 + 8.0, t * 0.08 + 40.0)) * 0.05;
+      vol += noise3v(vec3(uv * 7.0, t * 0.2)) * 0.03;
+      vol += sin(t * 0.07) * 0.025 + sin(t * 0.04 + 1.5) * 0.015;
+      return vol;
+    }
+
+    void main(){
+      vUv = aUv;
+      float vol = volSurf(aUv, uTime);
+      vVol = vol;
+      // Y = height from vol, scaled up for visibility
+      vec3 p = vec3(aPos.x, (vol - 0.18) * 3.5, aPos.z);
+      vPos = p;
+      gl_Position = uProj * uView * vec4(p, 1.0);
+    }
+  `;
+
+  // ── Fragment shader: color + lighting ──
+  const fsSource = `
+    precision highp float;
+    varying vec2 vUv;
+    varying vec3 vPos;
+    varying float vVol;
+    uniform float uTime;
+
+    vec3 volColor(float vol){
+      float v = clamp((vol - 0.10) / 0.50, 0.0, 1.0);
+      vec3 c0 = vec3(0.04, 0.06, 0.30);
+      vec3 c1 = vec3(0.02, 0.25, 0.50);
+      vec3 c2 = vec3(0.00, 0.50, 0.45);
+      vec3 c3 = vec3(0.10, 0.70, 0.25);
+      vec3 c4 = vec3(0.90, 0.70, 0.05);
+      vec3 c5 = vec3(0.95, 0.40, 0.08);
+      vec3 c6 = vec3(0.90, 0.12, 0.18);
+      vec3 c7 = vec3(0.60, 0.06, 0.50);
+      float t = v * 7.0;
+      vec3 col;
+      if(t<1.0) col=mix(c0,c1,t);
+      else if(t<2.0) col=mix(c1,c2,t-1.0);
+      else if(t<3.0) col=mix(c2,c3,t-2.0);
+      else if(t<4.0) col=mix(c3,c4,t-3.0);
+      else if(t<5.0) col=mix(c4,c5,t-4.0);
+      else if(t<6.0) col=mix(c5,c6,t-5.0);
+      else col=mix(c6,c7,t-6.0);
+      return col;
+    }
+
+    void main(){
+      vec3 col = volColor(vVol);
+
+      // ── Compute normal from derivatives ──
+      vec3 dx = dFdx(vPos);
+      vec3 dy = dFdy(vPos);
+      vec3 normal = normalize(cross(dx, dy));
+
+      // ── Lighting ──
+      vec3 light1 = normalize(vec3(0.5, 0.8, 0.6));
+      vec3 light2 = normalize(vec3(-0.3, 0.5, 0.8));
+      float diff = max(dot(normal, light1), 0.0) * 0.7 + max(dot(normal, light2), 0.0) * 0.3;
+      vec3 viewDir = vec3(0.0, 0.0, 1.0);
+      float spec = pow(max(dot(reflect(-light1, normal), viewDir), 0.0), 40.0);
+
+      col = col * (0.25 + 0.75 * diff) + vec3(1.0, 0.95, 0.8) * spec * 0.25;
+
+      // ── Grid lines ──
+      float gx = abs(fract(vUv.x * 14.0) - 0.5);
+      float gy = abs(fract(vUv.y * 10.0) - 0.5);
+      float grid = smoothstep(0.46, 0.50, gx) + smoothstep(0.46, 0.50, gy);
+      grid = min(grid, 1.0);
+      col = mix(col, col + vec3(0.10), grid * 0.35);
+
+      // ── Iso-vol contour lines ──
+      float iso = abs(fract(vVol * 20.0) - 0.5);
+      float isoLine = smoothstep(0.44, 0.50, iso);
+      col = mix(col, col + vec3(0.15), isoLine * 0.2);
+
+      // Slight edge glow at surface boundary
+      float edge = 1.0 - abs(dot(normal, viewDir));
+      col += vec3(0.15, 0.12, 0.25) * pow(edge, 3.0) * 0.4;
+
+      // Boost saturation
+      float lum = dot(col, vec3(0.299, 0.587, 0.114));
+      col = mix(vec3(lum), col, 1.35);
+
+      gl_FragColor = vec4(col, 1.0);
+    }
+  `;
+
+  // ── Compile / link ──
+  function compile(type, src){
+    const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);
+    if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){console.error(gl.getShaderInfoLog(s));return null;}
+    return s;
+  }
+  const ext = gl.getExtension('OES_standard_derivatives'); // for dFdx/dFdy
+  const vs=compile(gl.VERTEX_SHADER,ext?'#extension GL_OES_standard_derivatives : enable\n'+vsSource:vsSource);
+  const fs=compile(gl.FRAGMENT_SHADER,ext?'#extension GL_OES_standard_derivatives : enable\n'+fsSource:fsSource);
+  if(!vs||!fs) return;
+  const prog=gl.createProgram();gl.attachShader(prog,vs);gl.attachShader(prog,fs);gl.linkProgram(prog);
+  if(!gl.getProgramParameter(prog,gl.LINK_STATUS)){console.error(gl.getProgramInfoLog(prog));return;}
+  gl.useProgram(prog);
+
+  // ── Build mesh grid ──
+  const RES = 120; // grid resolution
+  const verts = [];
+  const uvs = [];
+  const indices = [];
+
+  for(let j=0;j<=RES;j++){
+    for(let i=0;i<=RES;i++){
+      const u = i/RES, v = j/RES;
+      // X and Z span from -2 to 2 (centered)
+      verts.push((u-0.5)*4.0, 0.0, (v-0.5)*4.0);
+      uvs.push(u, v);
+    }
+  }
+  for(let j=0;j<RES;j++){
+    for(let i=0;i<RES;i++){
+      const a=j*(RES+1)+i, b=a+1, c=a+(RES+1), d=c+1;
+      indices.push(a,b,c, b,d,c);
+    }
+  }
+
+  const posBuf=gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER,posBuf);
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(verts),gl.STATIC_DRAW);
+  const aPos=gl.getAttribLocation(prog,'aPos');
+  gl.enableVertexAttribArray(aPos);
+  gl.vertexAttribPointer(aPos,3,gl.FLOAT,false,0,0);
+
+  const uvBuf=gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER,uvBuf);
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(uvs),gl.STATIC_DRAW);
+  const aUv=gl.getAttribLocation(prog,'aUv');
+  gl.enableVertexAttribArray(aUv);
+  gl.vertexAttribPointer(aUv,2,gl.FLOAT,false,0,0);
+
+  const idxBuf=gl.createBuffer();
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,idxBuf);
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint32Array(indices),gl.STATIC_DRAW);
+  gl.getExtension('OES_element_index_uint'); // enable uint32 indices
+
+  const uProj=gl.getUniformLocation(prog,'uProj');
+  const uView=gl.getUniformLocation(prog,'uView');
+  const uTime=gl.getUniformLocation(prog,'uTime');
+
+  gl.enable(gl.DEPTH_TEST);
+
+  // ── Matrix helpers ──
+  function perspective(fov,aspect,near,far){
+    const f=1/Math.tan(fov/2),nf=1/(near-far);
+    return new Float32Array([f/aspect,0,0,0, 0,f,0,0, 0,0,(far+near)*nf,-1, 0,0,2*far*near*nf,0]);
+  }
+  function lookAt(eye,center,up){
+    let zx=eye[0]-center[0],zy=eye[1]-center[1],zz=eye[2]-center[2];
+    let len=1/Math.sqrt(zx*zx+zy*zy+zz*zz);zx*=len;zy*=len;zz*=len;
+    let xx=up[1]*zz-up[2]*zy, xy=up[2]*zx-up[0]*zz, xz=up[0]*zy-up[1]*zx;
+    len=Math.sqrt(xx*xx+xy*xy+xz*xz);if(len){len=1/len;xx*=len;xy*=len;xz*=len;}
+    let yx=zy*xz-zz*xy, yy=zz*xx-zx*xz, yz=zx*xy-zy*xx;
+    return new Float32Array([
+      xx,yx,zx,0, xy,yy,zy,0, xz,yz,zz,0,
+      -(xx*eye[0]+xy*eye[1]+xz*eye[2]),
+      -(yx*eye[0]+yy*eye[1]+yz*eye[2]),
+      -(zx*eye[0]+zy*eye[1]+zz*eye[2]),1
+    ]);
+  }
+
+  let startTime = performance.now();
+  let animId;
+  const triCount = indices.length;
+
+  function render(){
+    const t = (performance.now()-startTime)*0.001;
+
+    gl.clearColor(0,0,0,0); // alpha 0 : fond nebula visible sous la surface
+    gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+
+    const aspect = canvas.width/canvas.height;
+    gl.uniformMatrix4fv(uProj, false, perspective(0.75, aspect, 0.1, 50.0));
+
+    // Dynamic orbit camera
+    const angle = t * 0.14 + 0.5;
+    const camDist = 4.6 + Math.sin(t * 0.07) * 0.5;
+    const camH = 2.1 + Math.sin(t * 0.11) * 0.55;
+    const eye = [Math.cos(angle)*camDist, camH, Math.sin(angle)*camDist];
+    const center = [0.0, 0.1, 0.0];
+    gl.uniformMatrix4fv(uView, false, lookAt(eye, center, [0,1,0]));
+
+    gl.uniform1f(uTime, t);
+
+    // Re-bind attributes (needed after buffer switches)
+    gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
+    gl.vertexAttribPointer(aPos,3,gl.FLOAT,false,0,0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, uvBuf);
+    gl.vertexAttribPointer(aUv,2,gl.FLOAT,false,0,0);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, idxBuf);
+
+    gl.drawElements(gl.TRIANGLES, triCount, gl.UNSIGNED_INT, 0);
+    animId = requestAnimationFrame(render);
+  }
+  render();
+
+  // Arrêter l'animation quand on se connecte (canvas login seulement)
+  const observer = new MutationObserver(()=>{
+    if(document.getElementById('page-login').classList.contains('page-out'))
+      cancelAnimationFrame(animId);
+  });
+  observer.observe(document.getElementById('page-login'),{attributes:true,attributeFilter:['class']});
+})();
+</script>
+</body>
+</html>
