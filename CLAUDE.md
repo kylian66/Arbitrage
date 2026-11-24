@@ -83,7 +83,10 @@ Langage visuel inspiré de **jetbrains.com/fr-fr** : noir + blanc, surfaces plei
 ### Composants
 - Boutons principaux : pill **blanche** texte noir, hover → contour blanc ; nav/onglets/difficulté/classement : **segmented control** (pill blanche = actif)
 - Cartes : `#19191C`, bordure 1 px, rayon 16 px, pas de blur
-- **Médaillon de catégorie** (`.tile` + `.t-market|macro|python|brain`) : cercle à anneau dégradé + halo flou + pictogramme au trait en dégradé (sprite SVG `<symbol id="i-…">` en haut du `<body>` : candlesticks, globe, `</>`, cube, timer, livre, grille, barres). Identité propre, volontairement distincte des logos d'IDE JetBrains.
+- **Médaillon rond** (`.tile` + `.t-market|macro|python|brain|nb|dash`) : disque à dégradé, disque noir intérieur, 2 lettres mono (MK, MC, PY, BR, QZ, RV, TH, CL, NB, DB) et petite barre blanche. Variante `.tile.sm` (30 px) pour les badges.
+- **Section scroll** `#showcase` (`.sc-item` à gauche avec barre verticale violette sur l'élément actif, `.sc-panel` à droite en sticky avec badge lumineux + fausse fenêtre `.win`) : un `IntersectionObserver` (rootMargin -45 %) active l'item centré et son panneau. Panneaux : Quiz, Révision, Thèmes, Classement, Notebooks (GBM simulé, « Bientôt »), Dashboard (données d'exemple, « Bientôt »).
+- **Bandeau `.firms`** « Prépare tes entretiens chez » : défilement CSS infini (`@keyframes marquee`, pause au survol), noms en texte gris, mention « aucune affiliation ». Pas de logos officiels.
+- **Touches de couleur** : `.hl` (texte dégradé violet→rose→orange), chiffres `.big-num.n1-n4` aux dégradés de catégories, accolades `{ }` violettes, étincelles `.spark` (dégradé `#g-spark`), pastilles de couleur dans les `.chip`.
 - Titres de section de la landing : `.sec-kicker` (`{candidats}`) + `.sec-title` géant ; `.reveal` = apparition au scroll (IntersectionObserver)
 - Bandeau violet `.top-banner` (fermable) sur la landing
 
@@ -299,7 +302,7 @@ choice_1;is_correct_1;choice_2;is_correct_2;choice_3;is_correct_3;choice_4;is_co
   - 6 lueurs blanches sporadiques (`mix-blend-mode:screen`, formes organiques liquides, animation sinusoïdale sans scintillement)
   - Logo agrandi à 58px dans le header app, cache-busting `?v=2`
 
-- **[Session redesign JetBrains]** (branche `redesign`) : refonte complète du front — noir/blanc + surfaces `#19191C`, Inter + JetBrains Mono + Doto, médaillons de catégorie (anneau dégradé + pictogramme au trait), segmented controls, surface de vol pixelisée/tramée dans un cadre, logo blanc, apparition au scroll. Aucune modification de la logique JS.
+- **[Session redesign JetBrains]** (branche `redesign`) : refonte complète du front — noir/blanc + surfaces `#19191C`, Inter + JetBrains Mono + Doto, médaillons ronds (dégradé + disque noir + lettres), section scroll avec visuels, bandeau d'entreprises, touches de couleur, segmented controls, surface de vol pixelisée/tramée dans un cadre, logo blanc, apparition au scroll. Aucune modification de la logique JS.
 - **[Session sécurité / nouvelle base]** `.env` retiré de git, clé Stripe passée en variable d'env, webhook Stripe (plan attribué côté serveur), RLS stricte (`supabase/schema.sql`), plan non modifiable par le client, scores non falsifiables, admin réservé au plan `admin`, photos compressées, doublons (`app.html`, `quizz_engine/scripts/`) supprimés, settings Django via variables d'env.
 
 ### En cours / À faire 🔧
