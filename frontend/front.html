@@ -497,12 +497,17 @@
   @keyframes marquee{to{transform:translateX(-50%)}}
   .firms-note{margin-top:22px;text-align:center;font-size:12px;color:var(--text3);}
 
+  /* ── MARQUE PREMIUM : Γ (gamma, lettre des options, glyphe du logo) ── */
+  .pmark{display:inline-flex;align-items:center;justify-content:center;width:1.75em;height:1.75em;border-radius:50%;background:linear-gradient(135deg,#8f5cff,#ff4fd8 60%,#ff8a3d);color:#000;font-family:var(--font);font-weight:800;font-size:.95em;line-height:1;letter-spacing:0;vertical-align:-0.28em;margin-right:.45em;}
+
   /* ── SCROLL SECTION (liste + visuel qui change) ── */
   .showcase{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:56px;margin-bottom:140px;}
   .sc-item{position:relative;min-height:58vh;display:flex;flex-direction:column;justify-content:center;padding:0 0 0 30px;opacity:.28;transition:opacity .45s ease;}
-  .sc-item::before{content:'';position:absolute;left:0;top:18%;bottom:18%;width:3px;border-radius:3px;background:rgba(255,255,255,0.22);transition:background .45s ease;}
   .sc-item.active{opacity:1;}
-  .sc-item.active::before{background:linear-gradient(180deg,#8f5cff,#ff4fd8);}
+  .sc-list{position:relative;}
+  .sc-rail{position:absolute;left:0;top:0;bottom:0;width:4px;border-radius:4px;background:rgba(255,255,255,0.12);}
+  .sc-rail-fill{position:absolute;inset:0;border-radius:4px;background:linear-gradient(180deg,#8f5cff,#ff4fd8 60%,#ff8a3d);transform-origin:top;transform:scaleY(var(--p,0));will-change:transform;}
+  .sc-thumb{position:absolute;left:50%;top:calc(var(--p,0) * 100%);width:12px;height:12px;border-radius:50%;background:#fff;transform:translate(-50%,-50%);box-shadow:0 0 0 5px rgba(164,139,255,0.25),0 0 20px #a48bff;will-change:top;}
   .sc-item h3{font-size:clamp(20px,2.2vw,28px);font-weight:600;letter-spacing:-0.02em;color:#fff;margin-bottom:14px;line-height:1.2;}
   .sc-item p{font-size:17px;line-height:1.65;color:var(--text);max-width:420px;}
   .sc-stage{position:sticky;top:56px;align-self:start;height:min(470px,72vh);}
@@ -646,6 +651,7 @@
       <!-- SHOWCASE (liste + visuel qui change au scroll) -->
       <div class="showcase" id="showcase">
         <div class="sc-list">
+          <div class="sc-rail" aria-hidden="true"><i class="sc-rail-fill"></i><i class="sc-thumb"></i></div>
           <div class="sc-item active" data-i="0"><h3>Des quiz qui simulent l'entretien</h3><p>Timer par question, trois niveaux de difficulté et catégories ciblées : marché, macro, Python et brain teasers.</p></div>
           <div class="sc-item" data-i="1"><h3>Révisez sans pression</h3><p>Dépliez chaque question pour voir la bonne réponse et l'explication détaillée, à votre rythme.</p></div>
           <div class="sc-item" data-i="2"><h3>Ciblez vos lacunes</h3><p>Options, taux, volatilité, crédit… suivez votre progression thème par thème.</p></div>
@@ -825,7 +831,7 @@ ST = S0 * np.<span class="f">exp</span>((mu - <span class="n">0.5</span>*sigma**
               <div class="plan-card-desc">Quiz, r&#233;vision, classement. Questions de base incluses.</div>
             </div>
             <div id="plan-pro" class="plan-card" onclick="selectPlan('Pro')">
-              <div class="plan-card-name">&#x2B50; PREMIUM</div>
+              <div class="plan-card-name"><span class="pmark">&Gamma;</span> PREMIUM</div>
               <div class="plan-card-price">9.99&#x20AC;/mois</div>
               <div class="plan-card-desc">Acc&#232;s &#224; toutes les questions premium et contenus avanc&#233;s.</div>
             </div>
@@ -869,7 +875,7 @@ ST = S0 * np.<span class="f">exp</span>((mu - <span class="n">0.5</span>*sigma**
       <div class="nav-tab" id="nav-admin" onclick="showNav('admin')" style="display:none">+ ADMIN</div>
     </div>
     <div class="header-right">
-      <button id="btn-upgrade" onclick="buyPremium()" style="display:none">&#x2B50; PASSER PREMIUM</button>
+      <button id="btn-upgrade" onclick="buyPremium()" style="display:none"><span class="pmark">&Gamma;</span> PASSER PREMIUM</button>
       <div class="user-badge" id="user-badge" onclick="logoutUser()">
         <div class="user-dot"></div><span id="user-name-badge">USER</span>
         <span style="color:var(--text3);margin-left:4px">&#8212; LOGOUT</span>
@@ -1621,7 +1627,7 @@ function renderRevisionCards() {
           <span class="rev-topic-badge">${q.topic.toUpperCase()}</span>
         </div>
         <div class="rev-card-q" ${isLocked ? 'style="filter:blur(5px);user-select:none;pointer-events:none;"' : ''}>${q.q}</div>
-        <div class="rev-card-toggle" id="toggle-${bodyId}">${isLocked ? '⭐ DÉBLOQUER' : '▶ RÉPONSE'}</div>
+        <div class="rev-card-toggle" id="toggle-${bodyId}">${isLocked ? '<span class="pmark">&Gamma;</span> DÉBLOQUER' : '▶ RÉPONSE'}</div>
       </div>
       <div class="rev-card-body" id="${bodyId}">
         <div class="rev-explanation">
@@ -1766,7 +1772,7 @@ function renderQuestion(){
     document.getElementById('question-num').textContent='🔒 ACCÈS PREMIUM REQUIS';
     document.getElementById('question-text').textContent="Cette question est verrouillée. Passez à la version Premium pour accéder à l'intégralité des questions, quiz et explications détaillées.";
     const answersEl=document.getElementById('answers');
-    answersEl.innerHTML=`<button class="answer-btn" style="text-align:center;justify-content:center;color:var(--gold);border-color:var(--gold)" onclick="buyPremium()">⭐ DÉBLOQUER L'ACCÈS PREMIUM</button>
+    answersEl.innerHTML=`<button class="answer-btn" style="text-align:center;justify-content:center;color:var(--gold);border-color:var(--gold)" onclick="buyPremium()"><span class="pmark">&Gamma;</span> DÉBLOQUER L'ACCÈS PREMIUM</button>
                          <button class="answer-btn" style="text-align:center;justify-content:center;margin-top:12px;opacity:0.7" onclick="showResults()">🏁 ARRÊTER CE QUIZ</button>`;
     document.getElementById('explanation').classList.remove('show');
     document.getElementById('btn-next').classList.remove('show');
@@ -2014,7 +2020,7 @@ function adminSearch(val) {
     const cat = Object.keys(QUESTIONS).find(k => QUESTIONS[k].includes(item)) || '';
     return `<div class="adm-result-item" onclick="adminSelectQuestion('${item.id}')">
       <div class="adm-result-title">${item.title || item.q.slice(0,60)+'…'}</div>
-      <div class="adm-result-meta">${catLabels[cat] || cat} &mdash; ${item.topic.toUpperCase()} &mdash; diff. ${item.isPremium ? '⭐ PREMIUM' : 'FREE'}</div>
+      <div class="adm-result-meta">${catLabels[cat] || cat} &mdash; ${item.topic.toUpperCase()} &mdash; diff. ${item.isPremium ? '<span class="pmark">&Gamma;</span> PREMIUM' : 'FREE'}</div>
     </div>`;
   }).join('');
 }
@@ -2439,6 +2445,20 @@ updateCatCounts();
     panels.forEach((el,k)=>el.classList.toggle('on',k===i));
   }),{rootMargin:'-45% 0px -45% 0px'});
   items.forEach(el=>io.observe(el));
+
+  // Rail continu : le remplissage suit la position de scroll dans la liste (comme une vraie scrollbar)
+  const lb=document.querySelector('.login-body'), list=document.querySelector('.sc-list'), rail=document.querySelector('.sc-rail');
+  let raf=0;
+  function update(){
+    raf=0;
+    const r=list.getBoundingClientRect();
+    const p=Math.min(1,Math.max(0,(window.innerHeight*0.55-r.top)/r.height));
+    rail.style.setProperty('--p',p.toFixed(4));
+  }
+  const queue=()=>{if(!raf)raf=requestAnimationFrame(update);};
+  lb.addEventListener('scroll',queue,{passive:true});
+  window.addEventListener('resize',queue);
+  update();
 })();
 </script>
 </body>

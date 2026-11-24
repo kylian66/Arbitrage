@@ -84,8 +84,9 @@ Langage visuel inspiré de **jetbrains.com/fr-fr** : noir + blanc, surfaces plei
 - Boutons principaux : pill **blanche** texte noir, hover → contour blanc ; nav/onglets/difficulté/classement : **segmented control** (pill blanche = actif)
 - Cartes : `#19191C`, bordure 1 px, rayon 16 px, pas de blur
 - **Médaillon rond** (`.tile` + `.t-market|macro|python|brain|nb|dash`) : disque à dégradé, disque noir intérieur, 2 lettres mono (MK, MC, PY, BR, QZ, RV, TH, CL, NB, DB) et petite barre blanche. Variante `.tile.sm` (30 px) pour les badges.
-- **Section scroll** `#showcase` (`.sc-item` à gauche avec barre verticale violette sur l'élément actif, `.sc-panel` à droite en sticky avec badge lumineux + fausse fenêtre `.win`) : un `IntersectionObserver` (rootMargin -45 %) active l'item centré et son panneau. Panneaux : Quiz, Révision, Thèmes, Classement, Notebooks (GBM simulé, « Bientôt »), Dashboard (données d'exemple, « Bientôt »).
+- **Section scroll** `#showcase` (`.sc-item` à gauche avec un **rail continu** `.sc-rail` — remplissage dégradé + pastille qui suivent la position de scroll via `--p` —, `.sc-panel` à droite en sticky avec badge lumineux + fausse fenêtre `.win`) : un `IntersectionObserver` (rootMargin -45 %) active l'item centré et son panneau. Panneaux : Quiz, Révision, Thèmes, Classement, Notebooks (GBM simulé, « Bientôt »), Dashboard (données d'exemple, « Bientôt »).
 - **Bandeau `.firms`** « Prépare tes entretiens chez » : défilement CSS infini (`@keyframes marquee`, pause au survol), noms en texte gris, mention « aucune affiliation ». Pas de logos officiels.
+- **Marque Premium** `.pmark` : petit disque dégradé avec un **Γ** (gamma : lettre des options et glyphe du logo). Remplace tout emoji (⭐) dans l'UI.
 - **Touches de couleur** : `.hl` (texte dégradé violet→rose→orange), chiffres `.big-num.n1-n4` aux dégradés de catégories, accolades `{ }` violettes, étincelles `.spark` (dégradé `#g-spark`), pastilles de couleur dans les `.chip`.
 - Titres de section de la landing : `.sec-kicker` (`{candidats}`) + `.sec-title` géant ; `.reveal` = apparition au scroll (IntersectionObserver)
 - Bandeau violet `.top-banner` (fermable) sur la landing
