@@ -504,9 +504,11 @@
   .firms{margin:0 0 120px;}
   .firms-label{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--text3);margin-bottom:28px;text-align:center;}
   .marquee{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);}
-  .marquee-track{display:flex;gap:72px;width:max-content;animation:marquee 46s linear infinite;}
-  .marquee:hover .marquee-track{animation-play-state:paused;}
-  .marquee-track img{height:30px;width:auto;max-width:150px;object-fit:contain;opacity:.9;transition:opacity .25s,transform .25s;}
+  .marquee-track{display:flex;align-items:center;width:max-content;animation:marquee 46s linear infinite;animation-play-state:paused;}
+  .marquee-track.run{animation-play-state:running;}
+  .marquee-track>*{margin-right:56px;flex-shrink:0;}
+  .marquee:hover .marquee-track.run{animation-play-state:paused;}
+  .marquee-track img{height:34px;width:auto;max-width:170px;object-fit:contain;box-sizing:content-box;padding:11px 20px;background:#fff;border-radius:12px;opacity:.92;transition:opacity .25s,transform .25s;}
   .marquee-track img:hover{opacity:1;transform:scale(1.06);}
   .marquee-track span{font-size:24px;font-weight:600;letter-spacing:-0.02em;color:rgba(255,255,255,0.5);white-space:nowrap;transition:color .25s;}
   .marquee-track span:hover{color:#fff;}
@@ -2668,11 +2670,13 @@ updateCatCounts();
   const FIRMS=[['BNP Paribas','bnp-paribas'],['Société Générale','societe-generale'],['Natixis','natixis'],['Crédit Agricole CIB','credit-agricole-cib'],['QRT','qrt'],['Brevan Howard','brevan-howard'],['Schonfeld','schonfeld'],['Goldman Sachs','goldman-sachs'],['J.P. Morgan','jp-morgan'],['Morgan Stanley','morgan-stanley'],['Citi','citi'],['Jane Street','jane-street'],['Citadel','citadel'],['HSBC','hsbc'],['Barclays','barclays'],['UBS','ubs'],['Deutsche Bank','deutsche-bank']];
   const track=document.getElementById('firms-track'); if(!track) return;
   for(let k=0;k<2;k++) FIRMS.forEach(([name,slug])=>{
-    const img=new Image(); img.alt=name; img.title=name; img.loading='lazy'; img.src='logos/'+slug+'.png';
+    const img=new Image(); img.alt=name; img.title=name; img.src='logos/'+slug+'.png';
     if(k) img.setAttribute('aria-hidden','true');
     img.onerror=()=>{ const sp=document.createElement('span'); sp.textContent=name; if(k) sp.setAttribute('aria-hidden','true'); img.replaceWith(sp); };
     track.appendChild(img);
   });
+  // Le défilement ne démarre qu'une fois toutes les largeurs connues (évite les sauts)
+  Promise.all([...track.querySelectorAll('img')].map(i=>i.complete?0:new Promise(r=>{i.addEventListener('load',r);i.addEventListener('error',r);}))).then(()=>requestAnimationFrame(()=>track.classList.add('run')));
 })();
 </script>
 </body>
