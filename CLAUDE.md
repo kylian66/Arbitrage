@@ -62,92 +62,55 @@ L'onglet ADMIN est affiché en or. À terme, le masquer pour les non-dev via `up
 
 ## Design System
 
-### Couleurs CSS (variables dans :root)
+Langage visuel inspiré de **jetbrains.com/fr-fr** : noir + blanc, surfaces pleines `#19191C`, couleur uniquement dans les **tuiles/icônes de catégorie** (dégradés) et le bandeau violet.
+
+### Tokens (variables dans :root)
 ```css
---bg: #03060c          /* Fond principal (mis à jour) */
---bg2: #070b12         /* Fond secondaire (header, cards) */
---bg3: #0d1219         /* Fond tertiaire (inputs, badges) */
---border: rgba(255,255,255,0.08)   /* Bordures */
---gold: #f0b429        /* Couleur accent principale (jaune-or) */
---gold2: #e09800       /* Accent hover */
---gold-dim: rgba(240,180,41,0.10)
---green: #00d97e       /* Correct / positif */
---red: #ff4757         /* Incorrect / négatif */
---blue: #3d9df3
---purple: #a78bfa
---text: rgba(255,255,255,0.70)
---text2: rgba(255,255,255,0.50)
---text3: rgba(255,255,255,0.30)
---white: #ffffff
---glass: rgba(255,255,255,0.03)
+--bg:#000  --bg2:#19191C (header, cartes)  --bg3:#232327
+--border: rgba(255,255,255,.12)  --border-mid:.18  --border2:.28
+--text:.80  --text2:.58  --text3:.38  --white:#fff
+--green:#2ee88f (juste)  --red:#ff5468 (faux)
+--c-market:#ff8a3d  --c-macro:#4d9bff  --c-python:#2ee88f  --c-brain:#b07cff   (+ -a / -b pour les dégradés de tuile)
+--gold/--gold2/--gold-dim  → alias redéfinis en BLANC (plus de jaune)
 ```
 
 ### Typographie
-- `General Sans` — police principale (remplace IBM Plex Mono)
-- `IBM Plex Mono` / `IBM Plex Sans` — plus utilisées
+- `Inter` — texte (repli officiel de JetBrains Sans), titres 600, espacement serré (`letter-spacing:-0.03em`)
+- `JetBrains Mono` — labels, boutons, chiffres, timer, badges (majuscules, `letter-spacing:.1em`)
+- `Doto` (matrice de points) — mot-marque « arbitrage » du hero uniquement
+- Google Fonts (Inter, JetBrains Mono, Doto). General Sans / IBM Plex ne sont plus utilisées.
+
+### Composants
+- Boutons principaux : pill **blanche** texte noir, hover → contour blanc ; nav/onglets/difficulté/classement : **segmented control** (pill blanche = actif)
+- Cartes : `#19191C`, bordure 1 px, rayon 16 px, pas de blur
+- **Tuile de catégorie** (`.tile` + `.t-market|macro|python|brain`) : carré à dégradé avec carré noir intérieur, lettres mono et barre blanche (clin d'œil aux logos JetBrains). Lettres : MK, MC, PY, BR (+ QZ, RV, TH, CL sur la landing)
+- Titres de section de la landing : `.sec-kicker` (`{candidats}`) + `.sec-title` géant ; `.reveal` = apparition au scroll (IntersectionObserver)
+- Bandeau violet `.top-banner` (fermable) sur la landing
 
 ### Logo
-- Fichier : `frontend/logo.png` (fond transparent)
-- Référencé en HTML avec `src="logo.png?v=2"` (cache-busting)
-- Dans le header app : `height: 58px`
-- Dans le header login : `width: 187px; height: auto`
-- **Attention** : le chemin doit être `src="logo.png"` (relatif à `front.html`), **pas** `src="frontend/logo.png"`
+- `frontend/logo-white.png` (recadré, fond transparent, blanc) référencé `src="logo-white.png?v=3"` ; hauteur 22 px dans les deux headers. L'ancien `logo.png` (jaune) est conservé mais n'est plus utilisé.
+- Le chemin doit rester `logo-white.png` (relatif à `front.html`).
 
 ---
 
 ## Architecture visuelle (fond + animations)
 
-### Fond commun aux deux pages — Deep Market Nebula
-Les deux pages (`#page-login` et `#page-app`) ont `background: transparent`.
-Le fond est rendu par une `<div class="nebula-bg">` placée directement dans `<body>` (z-index:1), **avant** les deux divs de page.
-
-```css
-/* Couche statique : 4 gradients elliptiques colorés + linear-gradient de base */
-.nebula-bg { background: radial-gradient(or) + radial-gradient(bleu) + ... + linear-gradient(#03060c→#060b14); }
-
-/* Couche animée : pseudo-élément ::after qui cross-fade en 28s */
-.nebula-bg::after { animation: nebulaShift 28s ease-in-out infinite; }
-@keyframes nebulaShift { 0%,100%{opacity:0} 50%{opacity:1;transform:scale(1.06)} }
-```
-
-### Surface de vol WebGL — login uniquement
-- `<canvas id="volsurface-canvas">` est à l'intérieur de `#page-login` (z-index:0 dans ce contexte)
-- `background: transparent`, WebGL initialisé avec `alpha:true, premultipliedAlpha:false`, `clearColor(0,0,0,0)` → la nebula est visible entre les zones vides du mesh
-- Caméra en orbite : `angle = t * 0.14`, `camH = 2.1 + sin(t*0.11)*0.55`, `camDist = 4.6 + sin(t*0.07)*0.5`
-- Un `MutationObserver` stoppe l'animation (`cancelAnimationFrame`) quand `#page-login` reçoit la classe `page-out`
-
-### Lueurs sporadiques — communes aux deux pages
-6 divs `.glow-spot` (`.gs1`→`.gs6`) dans `<body>` au z-index:60 (au-dessus des deux pages).
-- Blanches : `rgba(255,255,255,0.20)`, `mix-blend-mode: screen` (effet d'éclaircissement)
-- Grandes (200–420px), formes non-circulaires (width ≠ height)
-- **Une seule animation par spot** : `@keyframes gsWave` fusionne opacité + morphing border-radius + scale
-- `ease-in-out` sur toute la keyframe → courbe sinusoïdale douce, zéro scintillement
-- `will-change: opacity, transform` pour compositing GPU
-- Délais décalés (0s→15s) et durées variées (16s→29s) : elles n'apparaissent jamais en même temps
-
-```css
-@keyframes gsWave {
-  0%  { opacity:0;    transform:scale(0.88); border-radius:58% 42% 62% 38% / 48% 64% 36% 52%; }
-  50% { opacity:0.42; transform:scale(1.06); border-radius:44% 56% 48% 52% / 64% 38% 60% 40%; }
-  100%{ opacity:0;    transform:scale(0.88); border-radius:58% 42% 62% 38% / 48% 64% 36% 52%; }
-}
-```
+- Fond **noir uni** ; `#page-login` ajoute une grille de points très discrète (radial-gradient). Plus de nébuleuse ni de lueurs `.glow-spot`.
+- **Surface de vol WebGL** : `<canvas id="volsurface-canvas">` dans `.hero-visual` (cadre arrondi sous le hero). Rendu en **basse résolution** (`PX = 4` px CSS par pixel, `image-rendering:pixelated`) avec **tramage de Bayer 4×4** et palette noir → bleu → blanc : look pixelisé façon hero JetBrains. Caméra en orbite ; un `MutationObserver` stoppe l'animation quand `#page-login` reçoit `page-out` ; `prefers-reduced-motion` → une seule image.
+- `@media (prefers-reduced-motion)` coupe animations et transitions.
 
 ### Structure HTML du body
 ```html
 <body>
-  <div class="nebula-bg"></div>          <!-- fond, z-index:1 -->
-  <div class="glow-spot gs1"></div>      <!-- lueurs, z-index:60 -->
-  ...
-  <div class="glow-spot gs6"></div>
-
-  <div id="page-login">                  <!-- z-index:50, background:transparent -->
-    <canvas id="volsurface-canvas"></canvas>
-    <div class="login-video-overlay"></div>
-    ...
+  <div id="page-login">                  <!-- z-index:50, fond noir + grille de points -->
+    <div class="top-banner">…</div>
+    <header class="login-header">…</header>
+    <div class="login-body"><div class="login-wrap">
+      hero + .hero-visual (canvas WebGL) + chiffres + features + équipe + auth
+    </div></div>
   </div>
 
-  <div id="page-app">                    <!-- z-index:40, background:transparent -->
+  <div id="page-app">                    <!-- z-index:40, fond noir -->
     ...
   </div>
 </body>
@@ -336,6 +299,7 @@ choice_1;is_correct_1;choice_2;is_correct_2;choice_3;is_correct_3;choice_4;is_co
   - 6 lueurs blanches sporadiques (`mix-blend-mode:screen`, formes organiques liquides, animation sinusoïdale sans scintillement)
   - Logo agrandi à 58px dans le header app, cache-busting `?v=2`
 
+- **[Session redesign JetBrains]** (branche `redesign`) : refonte complète du front — noir/blanc + surfaces `#19191C`, Inter + JetBrains Mono + Doto, tuiles de catégorie à dégradé, segmented controls, surface de vol pixelisée/tramée dans un cadre, logo blanc, apparition au scroll. Aucune modification de la logique JS.
 - **[Session sécurité / nouvelle base]** `.env` retiré de git, clé Stripe passée en variable d'env, webhook Stripe (plan attribué côté serveur), RLS stricte (`supabase/schema.sql`), plan non modifiable par le client, scores non falsifiables, admin réservé au plan `admin`, photos compressées, doublons (`app.html`, `quizz_engine/scripts/`) supprimés, settings Django via variables d'env.
 
 ### En cours / À faire 🔧
