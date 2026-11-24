@@ -23,12 +23,12 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-3$j5h68tpy5kc*cc#8ipl$s_qbhfe)v(4y&*d4-#pfa7rmh9^w'
+SECRET_KEY = os.environ['DJANGO_SECRET_KEY']
 
 REDIS_HOST = os.environ.get("REDIS_HOST", "127.0.0.1")
 
 # SECURITY WARNING: don't run with debug turned on in production!
-CORS_ALLOW_ALL_ORIGINS = True
+CORS_ALLOW_ALL_ORIGINS = False
 CORS_ALLOW_CREDENTIALS = True
 
 CORS_ALLOW_HEADERS = [
@@ -42,7 +42,7 @@ CORS_ALLOW_HEADERS = [
   
 
 #ALLOWED_HOSTS = config("ALLOWED_HOSTS", default="127.0.0.1,localhost").split(",")
-ALLOWED_HOSTS = ["*"]
+ALLOWED_HOSTS = os.environ.get("DJANGO_ALLOWED_HOSTS", "127.0.0.1,localhost").split(",")
 # Application definition
 
 DJANGO_APPS = [
@@ -189,7 +189,7 @@ LOCAL_APPS = [
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
 
-DEBUG =True
+DEBUG = os.environ.get('DJANGO_DEBUG', 'False') == 'True'
 
 SECURE_BROWSER_XSS_FILTER = True
 SECURE_CONTENT_TYPE_NOSNIFF = True
@@ -224,4 +224,5 @@ CACHES = {
 
 CORS_ALLOWED_ORIGINS = [
     "https://localhost:3000",
+    "http://localhost:8000",
 ]

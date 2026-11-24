@@ -4,7 +4,7 @@ Import questions CSV → Supabase
 Usage:
     python import_questions.py questions.csv
 
-Le CSV doit être séparé par ; avec ce format :
+Le CSV peut être séparé par ; ou , (détecté automatiquement) avec ce format :
 category;theme;title;difficulty;is_premium;text;explanation;
 choice_1;is_correct_1;choice_2;is_correct_2;choice_3;is_correct_3;choice_4;is_correct_4
 
@@ -50,8 +50,8 @@ def sb_post(table, data, upsert_on=None):
     url = f"{SB_URL}/rest/v1/{table}"
     headers = dict(HEADERS)
     if upsert_on:
-        headers['Prefer'] = f'resolution=merge-duplicates,return=representation'
-        headers['on_conflict'] = upsert_on
+        headers['Prefer'] = 'resolution=merge-duplicates,return=representation'
+        url += f'?on_conflict={upsert_on}'
     body = json.dumps(data).encode()
     req = urllib.request.Request(url, data=body, headers=headers, method='POST')
     try:
@@ -81,7 +81,7 @@ def get_or_create_theme(name, slug, category_id, cache):
     key = f"{category_id}:{slug}"
     if key in cache:
         return cache[key]
-    existing = sb_get('quizz_engine_theme', f'slug=eq.{slug}')
+    existing = sb_get('quizz_engine_theme', f'slug=eq.{slug}&category_id=eq.{category_id}')
     if existing:
         cache[key] = existing[0]['id']
         return cache[key]
@@ -113,8 +113,10 @@ def main():
     errors = 0
 
     with open(csv_path, newline='', encoding='utf-8') as f:
-        reader = csv.DictReader(f, delimiter=';')
-        rows = list(reader)
+        header = f.readline()
+        f.seek(0)
+        delimiter = ';' if header.count(';') >= header.count(',') else ','
+        rows = list(csv.DictReader(f, delimiter=delimiter))
 
     print(f"{len(rows)} questions à importer...")
 

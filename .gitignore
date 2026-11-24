@@ -1,1 +1,16 @@
+# Secrets
+.env
+.env.*
+!.env.example
 backend/.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# OS / logs
+.DS_Store
+backend/logs/
+*.log

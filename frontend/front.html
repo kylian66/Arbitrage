@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ARBITRAGE — Finance Quiz Platform</title>
 <link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&display=swap" rel="stylesheet">
-<script src="https://js.stripe.com/v3/"></script>
 <style>
   :root {
     --bg: #03060c;
@@ -1047,7 +1046,7 @@ async function loadQuestions() {
       SB_URL + '/rest/v1/quizz_engine_question?select=id,content,explanation,difficulty,is_premium,' +
       'category:quizz_engine_category(slug),theme:quizz_engine_theme(name),' +
       'choices:quizz_engine_choice(text,is_correct)&limit=1000',
-      { headers: SB_HEADERS }
+      { headers: sbHeaders() }
     );
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const rows = await res.json();
@@ -1176,10 +1175,9 @@ async function doSignup() {
     }
     sbSession = {access_token: data.access_token, refresh_token: data.refresh_token, user_id: data.user.id};
     localStorage.setItem('sb_session', JSON.stringify(sbSession));
-    await upsertProfile(data.user.id, name, 'Free', data.access_token);
     if (selectedPlan === 'Pro') {
       // Ne pas entrer dans l'app avant le paiement.
-      // La session est sauvée en localStorage — checkSession() restaure le compte avec plan='Pro' au retour Stripe (?success=true).
+      // La session est sauvée en localStorage — checkSession() restaure la session au retour Stripe (?checkout=success) et attend que le webhook ait passé le plan à Pro.
       btn.textContent = 'REDIRECTION PAIEMENT...';
       await buyPremium();
       // Si on arrive ici, buyPremium a échoué (pas de redirection) — l'utilisateur reste sur la page login avec son compte Free.
@@ -1202,16 +1200,6 @@ async function fetchProfile(userId, accessToken) {
     const rows = await res.json();
     return rows[0] || {};
   } catch(e) { return {}; }
-}
-
-async function upsertProfile(userId, name, plan, accessToken) {
-  try {
-    await fetch(SB_URL + '/rest/v1/profiles', {
-      method: 'POST',
-      headers: {'apikey': SB_KEY, 'Authorization': 'Bearer ' + accessToken, 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates'},
-      body: JSON.stringify({id: userId, name, plan})
-    });
-  } catch(e) {}
 }
 
 // ── Password reset ──
@@ -1308,24 +1296,26 @@ async function checkSession() {
     return;
   }
 
-  if (window.location.search.includes('success=true')) {
+  if (window.location.search.includes('checkout=success')) {
     window.history.replaceState({}, document.title, window.location.pathname);
     const stored = localStorage.getItem('sb_session');
     if (stored) {
       try {
         sbSession = JSON.parse(stored);
-        const patchRes = await fetch(SB_URL + '/rest/v1/profiles?id=eq.' + sbSession.user_id, {
-          method: 'PATCH',
-          headers: {'apikey': SB_KEY, 'Authorization': 'Bearer ' + sbSession.access_token, 'Content-Type': 'application/json'},
-          body: JSON.stringify({plan: 'Pro'})
-        });
-        if (!patchRes.ok) { const e = await patchRes.json(); console.error('PATCH profiles failed:', e); }
         const userRes = await fetch(SB_URL + '/auth/v1/user', {headers: {'apikey': SB_KEY, 'Authorization': 'Bearer ' + sbSession.access_token}});
         const userData = await userRes.json();
-        const profile = await fetchProfile(sbSession.user_id, sbSession.access_token);
-        currentUser = {email: userData.email, name: profile.name || userData.user_metadata?.name || userData.email, plan: profile.plan || 'Pro'};
+        // Le plan Pro est écrit par le webhook Stripe (serveur) : on attend qu'il soit en base (max ~20 s).
+        let profile = {};
+        for (let i = 0; i < 10; i++) {
+          profile = await fetchProfile(sbSession.user_id, sbSession.access_token);
+          if (profile.plan && profile.plan !== 'Free') break;
+          await new Promise(r => setTimeout(r, 2000));
+        }
+        currentUser = {email: userData.email, name: profile.name || userData.user_metadata?.name || userData.email, plan: profile.plan || 'Free'};
         await finishLogin();
-        setTimeout(() => alert("Merci pour votre achat ! Vous avez débloqué l'accès Premium intégral."), 500);
+        const paid = currentUser.plan !== 'Free';
+        setTimeout(() => alert(paid ? "Merci pour votre achat ! Vous avez débloqué l'accès Premium intégral."
+                                    : "Paiement reçu — l'activation du Premium peut prendre quelques instants. Rechargez la page si besoin."), 500);
         return;
       } catch(e) { console.error('Stripe return error:', e); }
     }
@@ -1345,9 +1335,10 @@ async function checkSession() {
 
 async function buyPremium() {
   try {
-    const response = await fetch('http://localhost:4242/create-checkout-session', {
+    if (!sbSession) { alert('Connecte-toi avant de passer Premium.'); return; }
+    const response = await fetch(CHECKOUT_API + '/create-checkout-session', {
       method: 'POST',
-      headers: {'Content-Type': 'application/json'}
+      headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + sbSession.access_token}
     });
     const data = await response.json();
     if (data.url) { window.location.href = data.url; }
@@ -1768,9 +1759,13 @@ function restartQuiz(){
 }
 
 // ════════════ SUPABASE ════════════
-const SB_URL = 'https://nmidgvujgoeadryzdtcu.supabase.co';
-const SB_KEY = 'sb_publishable_S14ut4sv_eAzFK8-FASWjA_G_JEYq_I';
-const SB_HEADERS = {'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY,'Content-Type':'application/json'};
+// ⚠️ À renseigner avec ton nouveau projet Supabase (Settings → API). Seule la clé PUBLIQUE (anon/publishable) va ici.
+const SB_URL = 'https://ljrdxeuppqagoadhyxwz.supabase.co';
+const SB_KEY = 'sb_publishable_MiMSVRwDt2oBlhNXYtvUKQ_9RlY7lal';
+// URL du serveur de paiement (paywall/strip.py)
+const CHECKOUT_API = 'http://localhost:4242';
+// Toutes les requêtes REST partent avec le jeton de l'utilisateur connecté : c'est lui qui déclenche les RLS (premium, admin, scores).
+function sbHeaders(){return {'apikey':SB_KEY,'Authorization':'Bearer '+(sbSession?.access_token||SB_KEY),'Content-Type':'application/json'};}
 
 // ════════════ ADMIN ════════════
 async function submitNewQuestion(e) {
@@ -1794,20 +1789,20 @@ async function submitNewQuestion(e) {
 
   try {
     // 1. Récupérer l'ID de la catégorie
-    const catRes = await fetch(SB_URL+'/rest/v1/quizz_engine_category?slug=eq.'+catSlug+'&select=id', {headers: SB_HEADERS});
+    const catRes = await fetch(SB_URL+'/rest/v1/quizz_engine_category?slug=eq.'+catSlug+'&select=id', {headers: sbHeaders()});
     const catRows = await catRes.json();
     if (!catRows.length) throw new Error('Catégorie introuvable en base : ' + catSlug);
     const categoryId = catRows[0].id;
 
     // 2. Trouver ou créer le thème
-    const themeRes = await fetch(SB_URL+'/rest/v1/quizz_engine_theme?name=eq.'+encodeURIComponent(themeName)+'&category_id=eq.'+categoryId+'&select=id', {headers: SB_HEADERS});
+    const themeRes = await fetch(SB_URL+'/rest/v1/quizz_engine_theme?name=eq.'+encodeURIComponent(themeName)+'&category_id=eq.'+categoryId+'&select=id', {headers: sbHeaders()});
     const themeRows = await themeRes.json();
     let themeId;
     if (themeRows.length) {
       themeId = themeRows[0].id;
     } else {
       const themeIns = await fetch(SB_URL+'/rest/v1/quizz_engine_theme', {
-        method:'POST', headers:{...SB_HEADERS,'Prefer':'return=representation'},
+        method:'POST', headers:{...sbHeaders(),'Prefer':'return=representation'},
         body: JSON.stringify({name: themeName, slug: themeName, description: '', category_id: categoryId})
       });
       if (!themeIns.ok) { const err = await themeIns.json(); throw new Error(err.message || 'Erreur création thème'); }
@@ -1819,19 +1814,19 @@ async function submitNewQuestion(e) {
       // ── MODE MODIFICATION ──
       // 3a. PATCH la question
       const qPatch = await fetch(SB_URL+'/rest/v1/quizz_engine_question?id=eq.'+admEditingId, {
-        method:'PATCH', headers:{...SB_HEADERS,'Prefer':'return=representation'},
+        method:'PATCH', headers:{...sbHeaders(),'Prefer':'return=representation'},
         body: JSON.stringify({title, content: questionText, explanation, difficulty, is_premium: isPremium, category_id: categoryId, theme_id: themeId, updated_at: new Date().toISOString()})
       });
       if (!qPatch.ok) { const err = await qPatch.json(); throw new Error(err.message || 'Erreur modification question'); }
 
       // 4a. Supprimer les anciens choix puis réinsérer
       const cDel = await fetch(SB_URL+'/rest/v1/quizz_engine_choice?question_id=eq.'+admEditingId, {
-        method:'DELETE', headers: SB_HEADERS
+        method:'DELETE', headers: sbHeaders()
       });
       if (!cDel.ok) { const err = await cDel.json(); throw new Error(err.message || 'Erreur suppression anciens choix'); }
       const choicesPayload = choices.map((text, i) => ({text, is_correct: i === correctIdx, question_id: admEditingId}));
       const cIns = await fetch(SB_URL+'/rest/v1/quizz_engine_choice', {
-        method:'POST', headers:{...SB_HEADERS,'Prefer':'return=representation'},
+        method:'POST', headers:{...sbHeaders(),'Prefer':'return=representation'},
         body: JSON.stringify(choicesPayload)
       });
       if (!cIns.ok) { const err = await cIns.json(); throw new Error(err.message || 'Erreur réinsertion choix'); }
@@ -1844,7 +1839,7 @@ async function submitNewQuestion(e) {
       // ── MODE CRÉATION ──
       // 3. Insérer la question
       const qIns = await fetch(SB_URL+'/rest/v1/quizz_engine_question', {
-        method:'POST', headers:{...SB_HEADERS,'Prefer':'return=representation'},
+        method:'POST', headers:{...sbHeaders(),'Prefer':'return=representation'},
         body: JSON.stringify({id: crypto.randomUUID(), title, content: questionText, explanation, difficulty, is_premium: isPremium, category_id: categoryId, theme_id: themeId, created_at: new Date().toISOString(), updated_at: new Date().toISOString()})
       });
       if (!qIns.ok) { const err = await qIns.json(); throw new Error(err.message || 'Erreur insertion question'); }
@@ -1854,7 +1849,7 @@ async function submitNewQuestion(e) {
       // 4. Insérer les 4 choix
       const choicesPayload = choices.map((text, i) => ({text, is_correct: i === correctIdx, question_id: questionId}));
       const cIns = await fetch(SB_URL+'/rest/v1/quizz_engine_choice', {
-        method:'POST', headers:{...SB_HEADERS,'Prefer':'return=representation'},
+        method:'POST', headers:{...sbHeaders(),'Prefer':'return=representation'},
         body: JSON.stringify(choicesPayload)
       });
       if (!cIns.ok) { const err = await cIns.json(); throw new Error(err.message || 'Erreur insertion choix'); }
@@ -1906,7 +1901,7 @@ async function adminSelectQuestion(id) {
   if (!q) return;
 
   // Récupérer les choix originaux (non shufflés) depuis Supabase
-  const res = await fetch(SB_URL + '/rest/v1/quizz_engine_choice?question_id=eq.' + id + '&select=id,text,is_correct', {headers: SB_HEADERS});
+  const res = await fetch(SB_URL + '/rest/v1/quizz_engine_choice?question_id=eq.' + id + '&select=id,text,is_correct', {headers: sbHeaders()});
   const choices = await res.json();
 
   // Pré-remplir le formulaire
@@ -1949,7 +1944,7 @@ function adminCancelEdit() {
 
 async function submitScore(data){
   try{
-    await fetch(SB_URL+'/rest/v1/scores',{method:'POST',headers:SB_HEADERS,body:JSON.stringify(data)});
+    await fetch(SB_URL+'/rest/v1/scores',{method:'POST',headers:sbHeaders(),body:JSON.stringify(data)});
   }catch(e){console.warn('Score non enregistré:',e);}
 }
 
@@ -1966,7 +1961,7 @@ function lbSetTab(tab){
 async function renderLeaderboard(){
   document.getElementById('lb-content').innerHTML='<div class="lb-loading">CHARGEMENT...</div>';
   try{
-    const res = await fetch(SB_URL+'/rest/v1/scores?select=*&order=created_at.desc&limit=1000',{headers:SB_HEADERS});
+    const res = await fetch(SB_URL+'/rest/v1/scores?select=*&order=created_at.desc&limit=1000',{headers:sbHeaders()});
     if(!res.ok){
       const body = await res.text();
       throw new Error(`HTTP ${res.status} — ${body}`);

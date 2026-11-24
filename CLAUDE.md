@@ -22,6 +22,9 @@ Arbitrage/
 │   ├── quizz_engine/       ← App Django (modèles, API Django Ninja)
 │   └── core/               ← Settings Django
 ├── import_questions.py     ← Script d'import CSV en masse → Supabase (nécessite SUPABASE_SERVICE_KEY)
+├── supabase/schema.sql     ← Schéma + RLS du projet Supabase (à exécuter dans SQL Editor d'un projet vierge)
+├── paywall/strip.py        ← Serveur Flask Stripe : checkout (abonnement) + webhook → profiles.plan
+├── .env.example            ← Modèle des variables d'environnement (le vrai .env n'est PAS versionné)
 ├── logo.png                ← Logo officiel ARBITRAGE (fond transparent, jaune néon)
 ├── .env                    ← Variables d'environnement (SUPABASE_URL, SUPABASE_KEY, SUPABASE_SERVICE_KEY)
 └── docker-compose.yml
@@ -154,30 +157,26 @@ Le fond est rendu par une `<div class="nebula-bg">` placée directement dans `<b
 
 ## Authentification
 
-### Mode démo (hardcodé — à remplacer par Supabase Auth pour le déploiement)
-```js
-const DEMO_USERS = {
-  'demo@arbitrage.io': { password: 'password123', name: 'Demo User', plan: 'Pro' }
-};
-```
+Supabase Auth (REST direct, sans SDK) : `doLogin()`, `doSignup()`, reset mot de passe, `checkSession()` (session dans `localStorage['sb_session']`).
+- Le profil (`profiles`: name, plan, stripe_customer_id) est créé par un **trigger** à l'inscription, plan = `Free`.
+- `plan` ∈ `Free | Pro | admin`. **Le client ne peut pas modifier `plan`** (grant UPDATE limité à `name`) : seul le serveur (service_role) l'écrit.
+- Passer admin : `update public.profiles set plan='admin' where id=(select id from auth.users where email='...');`
+- Toutes les requêtes REST utilisent `sbHeaders()` (jeton de l'utilisateur) pour que les RLS s'appliquent.
 
-### Fonctionnement
-- `doLogin()` — vérifie les credentials, initialise `currentUser`
-- `finishLogin()` — **async** : charge les questions depuis Supabase, puis affiche l'app
-- `logoutUser()` — remet la page login
-- Pas de session persistante (pas de sessionStorage — causait une boucle infinie)
-- `currentUser` est une variable JS en mémoire
+### Paiement (Stripe)
+1. Le front appelle `CHECKOUT_API/create-checkout-session` avec le jeton Supabase → le serveur valide l'utilisateur et crée une session Checkout (`mode=subscription`, `client_reference_id=user_id`).
+2. Le webhook `/stripe-webhook` (signature vérifiée) passe `profiles.plan` à `Pro` (`checkout.session.completed`) ou `Free` (abonnement résilié/inactif). Un `admin` n'est jamais rétrogradé.
+3. Au retour (`?checkout=success`), le front attend que le webhook ait écrit le plan.
+Lancer : `python paywall/strip.py` + `stripe listen --forward-to localhost:4242/stripe-webhook`.
 
 ---
 
 ## Backend — Supabase
 
-### Configuration (.env)
-```
-SUPABASE_URL=https://nmidgvujgoeadryzdtcu.supabase.co
-SUPABASE_KEY=sb_publishable_S14ut4sv_eAzFK8-FASWjA_G_JEYq_I   ← clé anon (frontend, lecture seule)
-SUPABASE_SERVICE_KEY=eyJ...                                      ← clé service_role (scripts admin uniquement)
-```
+### Configuration
+Copier `.env.example` → `.env` (ignoré par git) et renseigner `SUPABASE_URL`, `SUPABASE_KEY` (publique), `SUPABASE_SERVICE_KEY` (secrète, jamais dans le front).
+Dans `front.html`, renseigner `SB_URL` / `SB_KEY` (clé publique uniquement) et `CHECKOUT_API`.
+Création d'un projet : exécuter `supabase/schema.sql` dans SQL Editor, puis `python import_questions.py <csv>`.
 
 ### Tables Supabase
 Les tables questions sont créées par les migrations Django (préfixe `quizz_engine_`) :
@@ -190,14 +189,6 @@ Les tables questions sont créées par les migrations Django (préfixe `quizz_en
 | `quizz_engine_choice` | Choix de réponse (text, is_correct, question_id) |
 | `scores` | Scores du leaderboard (email, name, score, total, category, created_at) |
 
-### IDs des catégories en base
-```
-finance-de-marche → id 52
-macroeconomie     → id 53
-brainteaser       → id 54
-```
-*(python non encore importé)*
-
 ### Mapping catégorie Supabase → clé frontend
 ```js
 const CAT_SLUG_MAP = {
@@ -208,43 +199,14 @@ const CAT_SLUG_MAP = {
 };
 ```
 
-### Permissions tables questions (à exécuter si perdues)
-```sql
-GRANT USAGE ON SCHEMA public TO anon;
-GRANT SELECT ON TABLE public.quizz_engine_question TO anon;
-GRANT SELECT ON TABLE public.quizz_engine_choice TO anon;
-GRANT SELECT ON TABLE public.quizz_engine_category TO anon;
-GRANT SELECT ON TABLE public.quizz_engine_theme TO anon;
-```
-
-### Permissions INSERT / UPDATE / DELETE pour l'écran admin (à exécuter une fois)
-```sql
-GRANT INSERT ON TABLE public.quizz_engine_question TO anon;
-GRANT INSERT ON TABLE public.quizz_engine_choice TO anon;
-GRANT INSERT ON TABLE public.quizz_engine_theme TO anon;
-GRANT UPDATE ON TABLE public.quizz_engine_question TO anon;
-GRANT DELETE ON TABLE public.quizz_engine_choice TO anon;
-
-CREATE POLICY "admin_insert_question" ON quizz_engine_question FOR INSERT WITH CHECK (true);
-CREATE POLICY "admin_insert_choice"   ON quizz_engine_choice   FOR INSERT WITH CHECK (true);
-CREATE POLICY "admin_insert_theme"    ON quizz_engine_theme     FOR INSERT WITH CHECK (true);
-CREATE POLICY "admin_update_question" ON quizz_engine_question FOR UPDATE USING (true);
-CREATE POLICY "admin_delete_choice"   ON quizz_engine_choice   FOR DELETE USING (true);
-```
-
-### Permissions table scores (à exécuter si perdues)
-```sql
-grant usage on schema public to anon;
-grant select, insert on table public.scores to anon;
-
-drop policy if exists "read_scores" on scores;
-drop policy if exists "insert_scores" on scores;
-create policy "read_scores" on scores for select using (true);
-create policy "insert_scores" on scores for insert with check (true);
-```
-
-### Erreur connue
-`{"code":"42501","message":"permission denied"}` → relancer le SQL de permissions ci-dessus.
+### Sécurité (RLS — définie dans supabase/schema.sql)
+| Table | Lecture | Écriture |
+|---|---|---|
+| `profiles` | son propre profil | `name` uniquement (son propre profil) |
+| `category`, `theme` | publique | admin |
+| `question`, `choice` | non-premium : tous ; **premium : Pro/admin seulement** | admin |
+| `scores` | utilisateurs connectés | insert de ses propres scores (`user_id = auth.uid()`, email du JWT) |
+Erreur `42501` → le schéma/les policies n'ont pas été appliqués ou l'utilisateur n'est pas connecté/admin.
 
 ---
 
@@ -275,10 +237,8 @@ const correct = shuffled.findIndex(c => c.is_correct);
 Dans le CSV source, la bonne réponse est toujours en position A — le shuffle empêche que ce soit toujours le cas en jeu.
 
 ### Contrôle premium
-- Toutes les questions sont chargées (libres et premium)
-- Les questions premium sont **verrouillées côté UI** pour les users `plan: 'Free'`
-- Dans l'onglet **Révision**, les questions premium sont **floutées** (`filter: blur(5px)`) pour les users Free — visibles mais illisibles
-- La protection côté serveur (RLS par user) est prévue pour quand Supabase Auth sera intégré
+- Protection **côté serveur** : la RLS ne renvoie les questions premium qu'aux plans Pro/admin. Un compte Free ne reçoit donc que les questions gratuites.
+- Le verrouillage/floutage côté UI (`isLocked`, `buyPremium()`) reste en filet de sécurité mais ne se déclenche plus pour les Free.
 
 ---
 
@@ -299,7 +259,9 @@ python import_questions.py backend/questions.csv
 | Fonction | Rôle |
 |---|---|
 | `loadQuestions()` | **async** — fetch questions+choix depuis Supabase, peuple `QUESTIONS` |
-| `doLogin()` | Vérifie credentials hardcodés |
+| `doLogin()` / `doSignup()` | Supabase Auth, charge le profil (plan) |
+| `sbHeaders()` | En-têtes REST avec le jeton de l'utilisateur (RLS) |
+| `buyPremium()` | Crée la session Stripe Checkout via `CHECKOUT_API` |
 | `finishLogin()` | **async** — attend loadQuestions(), puis affiche l'app |
 | `startQuiz()` | Lance un quiz selon catégorie/difficulté |
 | `renderQuestion()` | Affiche la question courante |
@@ -374,12 +336,15 @@ choice_1;is_correct_1;choice_2;is_correct_2;choice_3;is_correct_3;choice_4;is_co
   - 6 lueurs blanches sporadiques (`mix-blend-mode:screen`, formes organiques liquides, animation sinusoïdale sans scintillement)
   - Logo agrandi à 58px dans le header app, cache-busting `?v=2`
 
+- **[Session sécurité / nouvelle base]** `.env` retiré de git, clé Stripe passée en variable d'env, webhook Stripe (plan attribué côté serveur), RLS stricte (`supabase/schema.sql`), plan non modifiable par le client, scores non falsifiables, admin réservé au plan `admin`, photos compressées, doublons (`app.html`, `quizz_engine/scripts/`) supprimés, settings Django via variables d'env.
+
 ### En cours / À faire 🔧
-- Ajouter la catégorie `python` dans Supabase et importer ses questions
-- Système d'authentification réel (Supabase Auth) pour remplacer le mode démo hardcodé
-- Protection premium côté serveur (RLS par rôle utilisateur, une fois Supabase Auth intégré)
-- Restreindre l'onglet ADMIN aux comptes développeurs (via `currentUser.plan === 'dev'` dans `updateUserUI()`)
-- Déploiement public du site
+- Créer le nouveau projet Supabase, exécuter `supabase/schema.sql`, renseigner `SB_URL`/`SB_KEY` et `.env`, réimporter les questions (le CSV complet de 140 questions est à retrouver ; `backend/questions.csv` n'est qu'un échantillon de 3 lignes)
+- **Régénérer la clé Stripe** (l'ancienne `sk_test_` a été committée) et créer un prix récurrent → `STRIPE_PRICE_ID`
+- Importer les questions `python`
+- Teaser premium pour les comptes Free (RPC `premium_counts()` déjà dans le schéma, pas encore utilisée par le front)
+- Refresh token Supabase (la session expire au bout d'1 h) ; échapper `user_name` dans le leaderboard (innerHTML)
+- Déploiement public (remplacer `CHECKOUT_API`, `FRONTEND_URL`, `ALLOWED_ORIGINS`)
 
 ---
 
@@ -387,6 +352,7 @@ choice_1;is_correct_1;choice_2;is_correct_2;choice_3;is_correct_3;choice_4;is_co
 
 | Problème | Cause | Solution |
 |---|---|---|
+| Plan Pro non attribué après paiement | Webhook non reçu | Vérifier `stripe listen` / `STRIPE_WEBHOOK_SECRET` |
 | Boucle de redirect infinie | `sessionStorage` + redirect entre fichiers | Tout dans un seul fichier, pas de sessionStorage |
 | `{"code":"42501"}` sur les questions | RLS ou permissions manquantes | Relancer le SQL GRANT SELECT sur les tables quizz_engine_* |
 | `{"code":"42501"}` sur scores | RLS manquante | Relancer le SQL de permissions scores |
@@ -394,7 +360,7 @@ choice_1;is_correct_1;choice_2;is_correct_2;choice_3;is_correct_3;choice_4;is_co
 | Questions non chargées (compteurs à `—`) | `loadQuestions()` a échoué | Ouvrir la console navigateur pour voir l'erreur |
 | Quiz Python ne se lance pas | Catégorie Python non importée en base → pool vide | `startQuiz()` garde contre pool vide ; importer les questions Python |
 | Script import → HTTP 401 | Clé anon utilisée à la place de service_role | Ajouter `SUPABASE_SERVICE_KEY` dans `.env` |
-| Thèmes vides en révision | `theme_id` null sur les questions | Lancer `fix_themes.py` ou exécuter `fix_themes.sql` |
+| Thèmes vides en révision | `theme_id` null sur les questions | Ré-importer via `import_questions.py` ou corriger dans l'écran admin |
 | Surbrillance catégorie révision incorrecte | Mismatch classe CSS (`cat-macro` vs `cat-active-macro`) | Corrigé — utilise désormais `cat-{slug}` |
 | Leaderboard "Erreur de chargement :" vide | `res.statusText` vide en HTTP/2 | Lire le body de la réponse d'erreur |
 | Logo avec fond noir | PNG sans transparence | Traitement via Pillow (suppression pixels sombres) |
@@ -410,9 +376,6 @@ choice_1;is_correct_1;choice_2;is_correct_2;choice_3;is_correct_3;choice_4;is_co
 ```bash
 # Importer des questions depuis un CSV
 python import_questions.py backend/questions.csv
-
-# Rattacher les thèmes aux questions existantes
-python fix_themes.py backend/questions.csv
 
 # Retirer le fond noir d'un logo PNG
 python3 -c "
