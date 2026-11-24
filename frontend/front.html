@@ -148,16 +148,17 @@
   .section-label{font-family:var(--mono);font-size:11px;color:var(--text3);letter-spacing:.12em;text-transform:uppercase;margin-bottom:18px;display:flex;align-items:center;gap:12px;font-weight:500;}
   .section-label::after{content:'';flex:1;height:1px;background:var(--border);}
 
-  /* ── TUILES (icônes à dégradé façon produits JetBrains) ── */
-  .tile{--ta:#fff;--tb:#999;position:relative;flex-shrink:0;width:56px;height:56px;border-radius:15px;background:linear-gradient(135deg,var(--ta),var(--tb));display:block;}
-  .tile::before{content:'';position:absolute;left:10px;top:10px;right:10px;bottom:10px;border-radius:4px;background:#000;}
-  .tile b{position:absolute;left:14px;top:13px;z-index:1;font-family:var(--mono);font-size:13px;font-weight:700;line-height:1;color:#fff;letter-spacing:-.02em;}
-  .tile::after{content:'';position:absolute;left:14px;bottom:14px;width:14px;height:3px;background:#fff;z-index:1;}
-  .t-market{--ta:var(--c-market-a);--tb:var(--c-market-b);}
-  .t-macro{--ta:var(--c-macro-a);--tb:var(--c-macro-b);}
-  .t-python{--ta:var(--c-python-a);--tb:var(--c-python-b);}
-  .t-brain{--ta:var(--c-brain-a);--tb:var(--c-brain-b);}
-  .t-white{--ta:#ffffff;--tb:#8a8a94;}
+  /* ── MÉDAILLONS (pictogrammes ARBITRAGE : anneau dégradé + halo + glyphe au trait) ── */
+  .tile{--ta:#fff;--tb:#999;position:relative;flex-shrink:0;width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    border:1.5px solid transparent;
+    background:linear-gradient(#0c0c0e,#0c0c0e) padding-box,linear-gradient(135deg,var(--ta),var(--tb)) border-box;}
+  .tile::before{content:'';position:absolute;inset:-4px;border-radius:50%;background:linear-gradient(135deg,var(--ta),var(--tb));filter:blur(16px);opacity:.28;z-index:-1;transition:opacity .3s ease;}
+  .cat-card:hover .tile::before,.home-feature-card:hover .tile::before,.cat-card.selected .tile::before{opacity:.55;}
+  .tile svg{width:29px;height:29px;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
+  .t-market{--ta:var(--c-market-a);--tb:var(--c-market-b);} .t-market svg{stroke:url(#g-market);}
+  .t-macro{--ta:var(--c-macro-a);--tb:var(--c-macro-b);}   .t-macro svg{stroke:url(#g-macro);}
+  .t-python{--ta:var(--c-python-a);--tb:var(--c-python-b);} .t-python svg{stroke:url(#g-python);}
+  .t-brain{--ta:var(--c-brain-a);--tb:var(--c-brain-b);}   .t-brain svg{stroke:url(#g-brain);}
 
   /* ── FEATURE CARDS (login) ── */
   .home-features-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;margin-bottom:120px;}
@@ -504,6 +505,22 @@
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="g-market" gradientUnits="userSpaceOnUse" x1="2" y1="2" x2="22" y2="22"><stop offset="0" stop-color="#ff8a3d"/><stop offset="1" stop-color="#ff2e88"/></linearGradient>
+    <linearGradient id="g-macro"  gradientUnits="userSpaceOnUse" x1="2" y1="2" x2="22" y2="22"><stop offset="0" stop-color="#2f6bff"/><stop offset="1" stop-color="#19e0ff"/></linearGradient>
+    <linearGradient id="g-python" gradientUnits="userSpaceOnUse" x1="2" y1="2" x2="22" y2="22"><stop offset="0" stop-color="#21d789"/><stop offset="1" stop-color="#fcf84a"/></linearGradient>
+    <linearGradient id="g-brain"  gradientUnits="userSpaceOnUse" x1="2" y1="2" x2="22" y2="22"><stop offset="0" stop-color="#8f5cff"/><stop offset="1" stop-color="#ff4fd8"/></linearGradient>
+  </defs>
+  <symbol id="i-market" viewBox="0 0 24 24"><path d="M6 3.5v3M6 15v4.5M12 7v2.5M12 17v3.5M18 3v3.5M18 13v5"/><rect x="4.5" y="6.5" width="3" height="8.5" rx=".8"/><rect x="10.5" y="9.5" width="3" height="7.5" rx=".8"/><rect x="16.5" y="6.5" width="3" height="6.5" rx=".8"/></symbol>
+  <symbol id="i-macro" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c3 3.2 3 13.8 0 17M12 3.5c-3 3.2-3 13.8 0 17"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5M13.5 5l-3 14"/></symbol>
+  <symbol id="i-cube" viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3zM12 12l8-4.5M12 12v9M12 12L4 7.5"/></symbol>
+  <symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M9.5 3h5M18.5 6.5l1.2-1.2"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5c3-1.2 5.5-1 8 .8 2.5-1.8 5-2 8-.8v13c-3-1.2-5.5-1-8 .8-2.5-1.8-5-2-8-.8v-13zM12 6.3v13"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></symbol>
+  <symbol id="i-bars" viewBox="0 0 24 24"><path d="M4 20h16M6 20v-6h3.5v6M10.25 20V6h3.5v14M14.5 20v-9H18v9"/></symbol>
+</svg>
 <!-- LOGIN PAGE -->
 <div id="page-login">
   <div class="top-banner">
@@ -552,7 +569,7 @@
       </div>
       <div class="home-features-grid">
         <div class="home-feature-card reveal">
-          <span class="tile t-market home-feature-icon"><b>QZ</b></span>
+          <span class="tile t-market home-feature-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-timer"/></svg></span>
           <div>
             <span class="chip">30 s par question</span>
             <div class="home-feature-title">Quiz interactif</div>
@@ -560,7 +577,7 @@
           </div>
         </div>
         <div class="home-feature-card reveal">
-          <span class="tile t-macro home-feature-icon"><b>RV</b></span>
+          <span class="tile t-macro home-feature-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-book"/></svg></span>
           <div>
             <span class="chip">Sans timer</span>
             <div class="home-feature-title">Mode révision</div>
@@ -568,7 +585,7 @@
           </div>
         </div>
         <div class="home-feature-card reveal">
-          <span class="tile t-python home-feature-icon"><b>TH</b></span>
+          <span class="tile t-python home-feature-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-grid"/></svg></span>
           <div>
             <span class="chip">20+ thèmes</span>
             <div class="home-feature-title">Explorateur de thèmes</div>
@@ -576,7 +593,7 @@
           </div>
         </div>
         <div class="home-feature-card reveal">
-          <span class="tile t-brain home-feature-icon"><b>CL</b></span>
+          <span class="tile t-brain home-feature-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-bars"/></svg></span>
           <div>
             <span class="chip">Temps réel</span>
             <div class="home-feature-title">Classement mondial</div>
@@ -751,22 +768,22 @@
       <div class="section-label">01 &#8212; S&#233;lectionner une cat&#233;gorie</div>
       <div class="category-grid">
         <div class="cat-card cat-macro" data-cat="macro" onclick="selectCat(this)">
-          <span class="tile t-macro"><b>MC</b></span><div class="cat-name">Macroéconomie</div>
+          <span class="tile t-macro"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-macro"/></svg></span><div class="cat-name">Macroéconomie</div>
           <div class="cat-desc">Politique monétaire, cycles, banques centrales, indicateurs.</div>
           <div class="cat-count" id="count-macro">&#8212; questions</div>
         </div>
         <div class="cat-card cat-market" data-cat="market" onclick="selectCat(this)">
-          <span class="tile t-market"><b>MK</b></span><div class="cat-name">Finance de marché</div>
+          <span class="tile t-market"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-market"/></svg></span><div class="cat-name">Finance de marché</div>
           <div class="cat-desc">Options, fixed income, produits structurés, dérivés, risk.</div>
           <div class="cat-count" id="count-market">&#8212; questions</div>
         </div>
         <div class="cat-card cat-python" data-cat="python" onclick="selectCat(this)">
-          <span class="tile t-python"><b>PY</b></span><div class="cat-name">Python Finance</div>
+          <span class="tile t-python"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-code"/></svg></span><div class="cat-name">Python Finance</div>
           <div class="cat-desc">Pandas, NumPy, backtesting, métriques quantitatives.</div>
           <div class="cat-count" id="count-python">&#8212; questions</div>
         </div>
         <div class="cat-card cat-brain" data-cat="brain" onclick="selectCat(this)">
-          <span class="tile t-brain"><b>BR</b></span><div class="cat-name">Brain Teasers</div>
+          <span class="tile t-brain"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-cube"/></svg></span><div class="cat-name">Brain Teasers</div>
           <div class="cat-desc">Puzzles logiques et probabilités style hedge fund.</div>
           <div class="cat-count" id="count-brain">&#8212; questions</div>
         </div>

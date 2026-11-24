@@ -83,7 +83,7 @@ Langage visuel inspiré de **jetbrains.com/fr-fr** : noir + blanc, surfaces plei
 ### Composants
 - Boutons principaux : pill **blanche** texte noir, hover → contour blanc ; nav/onglets/difficulté/classement : **segmented control** (pill blanche = actif)
 - Cartes : `#19191C`, bordure 1 px, rayon 16 px, pas de blur
-- **Tuile de catégorie** (`.tile` + `.t-market|macro|python|brain`) : carré à dégradé avec carré noir intérieur, lettres mono et barre blanche (clin d'œil aux logos JetBrains). Lettres : MK, MC, PY, BR (+ QZ, RV, TH, CL sur la landing)
+- **Médaillon de catégorie** (`.tile` + `.t-market|macro|python|brain`) : cercle à anneau dégradé + halo flou + pictogramme au trait en dégradé (sprite SVG `<symbol id="i-…">` en haut du `<body>` : candlesticks, globe, `</>`, cube, timer, livre, grille, barres). Identité propre, volontairement distincte des logos d'IDE JetBrains.
 - Titres de section de la landing : `.sec-kicker` (`{candidats}`) + `.sec-title` géant ; `.reveal` = apparition au scroll (IntersectionObserver)
 - Bandeau violet `.top-banner` (fermable) sur la landing
 
@@ -299,7 +299,7 @@ choice_1;is_correct_1;choice_2;is_correct_2;choice_3;is_correct_3;choice_4;is_co
   - 6 lueurs blanches sporadiques (`mix-blend-mode:screen`, formes organiques liquides, animation sinusoïdale sans scintillement)
   - Logo agrandi à 58px dans le header app, cache-busting `?v=2`
 
-- **[Session redesign JetBrains]** (branche `redesign`) : refonte complète du front — noir/blanc + surfaces `#19191C`, Inter + JetBrains Mono + Doto, tuiles de catégorie à dégradé, segmented controls, surface de vol pixelisée/tramée dans un cadre, logo blanc, apparition au scroll. Aucune modification de la logique JS.
+- **[Session redesign JetBrains]** (branche `redesign`) : refonte complète du front — noir/blanc + surfaces `#19191C`, Inter + JetBrains Mono + Doto, médaillons de catégorie (anneau dégradé + pictogramme au trait), segmented controls, surface de vol pixelisée/tramée dans un cadre, logo blanc, apparition au scroll. Aucune modification de la logique JS.
 - **[Session sécurité / nouvelle base]** `.env` retiré de git, clé Stripe passée en variable d'env, webhook Stripe (plan attribué côté serveur), RLS stricte (`supabase/schema.sql`), plan non modifiable par le client, scores non falsifiables, admin réservé au plan `admin`, photos compressées, doublons (`app.html`, `quizz_engine/scripts/`) supprimés, settings Django via variables d'env.
 
 ### En cours / À faire 🔧
