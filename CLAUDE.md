@@ -100,7 +100,7 @@ Langage visuel inspiré de **jetbrains.com/fr-fr** : noir + blanc, surfaces plei
 ## Architecture visuelle (fond + animations)
 
 - Fond **noir uni** ; `#page-login` ajoute une grille de points très discrète (radial-gradient). Plus de nébuleuse ni de lueurs `.glow-spot`.
-- **Surface de vol WebGL** : `<canvas id="volsurface-canvas">` dans `.hero-visual` (cadre arrondi sous le hero). Rendu en **basse résolution** (`PX = 4` px CSS par pixel, `image-rendering:pixelated`) avec **tramage de Bayer 4×4** et palette noir → bleu → blanc : look pixelisé façon hero JetBrains. Caméra en orbite ; un `MutationObserver` stoppe l'animation quand `#page-login` reçoit `page-out` ; `prefers-reduced-motion` → une seule image.
+- **Surface de vol WebGL** : `<canvas id="volsurface-canvas">` dans `.hero-visual` (cadre arrondi sous le hero). Rendu en **basse résolution** (`PX = 4` px CSS par pixel, `image-rendering:pixelated`) avec **tramage de Bayer 4×4** et palette noir → bleu → blanc : look pixelisé façon hero JetBrains. **Carrousel de 5 vues** (bulles + flèches, auto 9 s, glissement/clavier/molette, pause au survol et hors écran) : surface de vol, Gamma d'un call, courbe des taux (Nelson-Siegel) en WebGL (`uMode`), Monte Carlo et frontière efficiente en canvas 2D `#viz2d` tramé avec la même palette. Caméra en orbite ; un `MutationObserver` stoppe l'animation quand `#page-login` reçoit `page-out` ; `prefers-reduced-motion` → une seule image.
 - `@media (prefers-reduced-motion)` coupe animations et transitions.
 
 ### Structure HTML du body

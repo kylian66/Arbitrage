@@ -130,7 +130,21 @@
 
   /* visuel animé encadré (surface de volatilité pixelisée) */
   .hero-visual{position:relative;height:clamp(280px,42vw,500px);border-radius:28px;overflow:hidden;border:1px solid var(--border);background:#07070a;margin-bottom:96px;}
-  #volsurface-canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;display:block;}
+  .viz-layer{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;display:block;opacity:0;transition:opacity .7s ease;}
+  .viz-layer.on{opacity:1;}
+  .hero-visual:focus-visible{outline-offset:4px;}
+  #viz-label{transition:opacity .25s ease;}
+  .viz-nav{position:absolute;right:20px;bottom:16px;z-index:3;display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:999px;background:rgba(10,10,14,0.62);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid var(--border);}
+  .viz-arrow{width:24px;height:24px;border-radius:50%;border:none;background:transparent;color:var(--text2);cursor:pointer;font-size:18px;line-height:1;transition:color .2s,background .2s;}
+  .viz-arrow:hover{color:#fff;background:rgba(255,255,255,0.1);}
+  .viz-dot{position:relative;width:10px;height:10px;border-radius:999px;border:none;padding:0;overflow:hidden;cursor:pointer;background:rgba(255,255,255,0.28);transition:width .45s cubic-bezier(.2,.7,.2,1),background .3s;}
+  .viz-dot:hover{background:rgba(255,255,255,0.55);}
+  .viz-dot.active{width:38px;background:rgba(255,255,255,0.18);}
+  .viz-dot i{position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,#8f5cff,#ff4fd8,#ff8a3d);transform:scaleX(0);transform-origin:left;}
+  .viz-dot.active i{animation:vizfill 9s linear forwards;}
+  .hero-visual.paused .viz-dot.active i{animation-play-state:paused;}
+  .viz-nav.noauto .viz-dot.active i{animation:none;transform:scaleX(1);}
+  @keyframes vizfill{to{transform:scaleX(1)}}
   .hero-visual::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(7,7,10,0.55) 0%,transparent 28%,transparent 62%,rgba(7,7,10,0.85) 100%);}
   .hero-visual-tag{position:absolute;left:24px;bottom:20px;z-index:2;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,0.7);display:flex;align-items:center;gap:10px;}
   .hero-visual-tag i{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green);animation:pulse 2s infinite;}
@@ -585,6 +599,9 @@
     .login-wrap{padding:0 16px 32px;}
     .home-hero{padding:64px 0 40px;}
     .hero-visual{border-radius:20px;margin-bottom:64px;}
+    .viz-arrow{display:none;}
+    .viz-nav{right:12px;bottom:12px;}
+    .hero-visual-tag{left:14px;bottom:62px;font-size:10px;max-width:70%;}
     .big-statement,.home-features-grid,.home-team-grid{margin-bottom:72px;}
     .home-feature-card{flex-direction:column;gap:18px;padding:24px;}
     .theme-grid{grid-template-columns:1fr;}
@@ -640,9 +657,19 @@
         </div>
       </div>
 
-      <div class="hero-visual">
-        <canvas id="volsurface-canvas"></canvas>
-        <div class="hero-visual-tag"><i></i>Surface de volatilité implicite &middot; simulation</div>
+      <div class="hero-visual" tabindex="0">
+        <canvas id="volsurface-canvas" class="viz-layer on"></canvas>
+        <canvas id="viz2d" class="viz-layer"></canvas>
+        <div class="hero-visual-tag"><i></i><span id="viz-label">Surface de volatilité implicite &middot; simulation</span></div>
+        <div class="viz-nav" role="tablist" aria-label="Graphiques">
+          <button class="viz-arrow" data-dir="-1" aria-label="Graphique précédent">&#8249;</button>
+          <button class="viz-dot active" role="tab" aria-label="Surface de volatilité" title="Surface de volatilité"><i></i></button>
+          <button class="viz-dot" role="tab" aria-label="Gamma d'un call" title="Gamma d'un call"><i></i></button>
+          <button class="viz-dot" role="tab" aria-label="Courbe des taux" title="Courbe des taux"><i></i></button>
+          <button class="viz-dot" role="tab" aria-label="Monte Carlo" title="Monte Carlo"><i></i></button>
+          <button class="viz-dot" role="tab" aria-label="Frontière efficiente" title="Frontière efficiente"><i></i></button>
+          <button class="viz-arrow" data-dir="1" aria-label="Graphique suivant">&#8250;</button>
+        </div>
       </div>
 
       <!-- CHIFFRES -->
@@ -2201,6 +2228,7 @@ updateCatCounts();
     uniform mat4 uProj;
     uniform mat4 uView;
     uniform float uTime;
+    uniform float uMode; // 0 = vol implicite, 1 = Gamma d'un call, 2 = courbe des taux
     varying vec2 vUv;
     varying vec3 vPos;
     varying float vVol;
@@ -2238,9 +2266,38 @@ updateCatCounts();
       return vol;
     }
 
+    // Gamma d'un call (Black-Scholes) : x = spot, y = maturité. Crête qui se resserre quand T → 0.
+    float gammaSurf(vec2 uv, float t){
+      float S  = 70.0 + uv.x * 60.0;
+      float T  = 0.04 + uv.y * 0.96;
+      float K  = 100.0 + 7.0 * sin(t * 0.25);
+      float sg = 0.20 + 0.04 * sin(t * 0.31 + 1.0);
+      float d1 = (log(S / K) + (0.02 + 0.5 * sg * sg) * T) / (sg * sqrt(T));
+      float g  = exp(-0.5 * d1 * d1) * 0.3989423 / (S * sg * sqrt(T));
+      return clamp(g / 0.11, 0.0, 1.0);
+    }
+
+    // Courbe des taux (Nelson-Siegel) : x = maturité, y = temps. Les facteurs varient → pentes et inversions.
+    float ratesSurf(vec2 uv, float t){
+      float m   = 0.25 + uv.x * uv.x * 29.75;
+      float tau = 2.0;
+      float a   = (1.0 - exp(-m / tau)) / (m / tau);
+      float b0  = 0.040 + 0.008 * sin(uv.y * 3.0 + t * 0.10);
+      float b1  = -0.025 * sin(uv.y * 5.5 + t * 0.16);
+      float b2  = 0.030 * sin(uv.y * 3.5 + 1.2 + t * 0.12);
+      float y   = b0 + b1 * a + b2 * (a - exp(-m / tau));
+      return clamp((y - 0.005) / 0.075, 0.0, 1.0);
+    }
+
+    float heightFn(vec2 uv, float t){
+      if(uMode < 0.5) return volSurf(uv, t);
+      float n = (uMode < 1.5) ? gammaSurf(uv, t) : ratesSurf(uv, t);
+      return 0.10 + n * 0.45;
+    }
+
     void main(){
       vUv = aUv;
-      float vol = volSurf(aUv, uTime);
+      float vol = heightFn(aUv, uTime);
       vVol = vol;
       // Y = height from vol, scaled up for visibility
       vec3 p = vec3(aPos.x, (vol - 0.18) * 3.5, aPos.z);
@@ -2360,6 +2417,7 @@ updateCatCounts();
   const uProj=gl.getUniformLocation(prog,'uProj');
   const uView=gl.getUniformLocation(prog,'uView');
   const uTime=gl.getUniformLocation(prog,'uTime');
+  const uMode=gl.getUniformLocation(prog,'uMode');
 
   gl.enable(gl.DEPTH_TEST);
 
@@ -2382,47 +2440,173 @@ updateCatCounts();
     ]);
   }
 
-  let startTime = performance.now();
-  let animId;
   const triCount = indices.length;
 
-  function render(){
-    const t = (performance.now()-startTime)*0.001;
+  // ════════ Carrousel de visualisations (même rendu pixelisé et tramé) ════════
+  const frame   = document.querySelector('.hero-visual');
+  const c2      = document.getElementById('viz2d');
+  const ctx2    = c2.getContext('2d');
+  const labelEl = document.getElementById('viz-label');
+  const nav     = frame.querySelector('.viz-nav');
+  const dots    = [...frame.querySelectorAll('.viz-dot')];
+  if(reduceMotion) nav.classList.add('noauto');
 
+  // Palette identique au shader : noir → bleu profond → bleu → bleu clair → blanc
+  const PAL = [[7,7,10],[9,28,107],[47,107,255],[153,186,255],[255,255,255]];
+  const BAYER = [0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>v/16);
+  let img = null;
+  function present(val,w,h){
+    if(!img || img.width!==w || img.height!==h) img = ctx2.createImageData(w,h);
+    const d = img.data;
+    for(let y=0,i=0;y<h;y++){
+      for(let x=0;x<w;x++,i++){
+        let l = Math.floor(val[i]*4 + BAYER[(y&3)*4+(x&3)]);
+        l = l<0?0:(l>4?4:l);
+        const c = PAL[l], j=i*4;
+        d[j]=c[0]; d[j+1]=c[1]; d[j+2]=c[2]; d[j+3]=255;
+      }
+    }
+    ctx2.putImageData(img,0,0);
+  }
+  const ease = p => 1-Math.pow(1-Math.min(1,Math.max(0,p)),3);
+  function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+  function gauss(r){let u=0,v=0;while(!u)u=r();while(!v)v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+
+  // ── Monte Carlo : carte de densité de 2 600 trajectoires GBM ──
+  function makeMC(w,h){
+    const N=2600, steps=w, mu=0.07, sg=0.30, dt=1/steps, sq=Math.sqrt(dt), r=rng(11);
+    const dens=new Uint16Array(w*h), samples=[], colMax=new Float32Array(w), val=new Float32Array(w*h);
+    const toRow=x=>Math.round(h*0.5 - x*(h*0.42)/0.9);
+    for(let p=0;p<N;p++){
+      let x=0; const keep=p<9?new Int16Array(steps):null;
+      for(let c=0;c<steps;c++){
+        x += (mu-0.5*sg*sg)*dt + sg*sq*gauss(r);
+        const row=toRow(x);
+        if(row>=0&&row<h) dens[c*h+row]++;
+        if(keep) keep[c]=Math.max(-2,Math.min(h+1,row));
+      }
+      if(keep) samples.push(keep);
+    }
+    for(let c=0;c<w;c++){let m=0;for(let y=0;y<h;y++) if(dens[c*h+y]>m) m=dens[c*h+y]; colMax[c]=Math.log1p(m)||1;}
+    return {w,h,update(p){
+      const cols=Math.floor(ease(p)*w); val.fill(0);
+      for(let c=0;c<cols;c++){ const m=colMax[c]; for(let y=0;y<h;y++){ const d=dens[c*h+y]; if(d) val[y*w+c]=Math.pow(Math.log1p(d)/m,0.75)*0.88; } }
+      for(let g=1;g<8;g++){ const y=Math.round(g*h/8); for(let c=0;c<cols;c+=2) if(val[y*w+c]<0.16) val[y*w+c]=0.16; }
+      for(const k of samples){ let prev=null; for(let c=0;c<cols;c++){ const y=k[c]; if(y<0||y>=h){prev=null;continue;} const y0=prev===null?y:prev; for(let yy=Math.min(y0,y);yy<=Math.max(y0,y);yy++) val[yy*w+c]=1; prev=y; } }
+      for(let c=0;c<cols;c++){ const y=toRow((mu-0.5*sg*sg)*(c*dt)); if(y>=0&&y<h) val[y*w+c]=1; }
+      present(val,w,h);
+    }};
+  }
+
+  // ── Frontière efficiente : 9 000 portefeuilles (4 actifs, long-only) ──
+  function makeEF(w,h){
+    const mu=[0.05,0.08,0.11,0.14], sd=[0.08,0.13,0.20,0.28], rf=0.02, r=rng(5);
+    const rho=[[1,.30,.20,.10],[.30,1,.45,.35],[.20,.45,1,.60],[.10,.35,.60,1]];
+    const N=9000, pts=[], val=new Float32Array(w*h);
+    let rMin=1,rMax=-1,vMax=0,sMin=1e9,sMax=-1e9;
+    for(let n=0;n<N;n++){
+      const pw=n%2?1:3; let ws=[],tot=0;
+      for(let i=0;i<4;i++){const e=Math.pow(-Math.log(1-r()),pw);ws.push(e);tot+=e;}
+      ws=ws.map(x=>x/tot);
+      let ret=0,vr=0; for(let i=0;i<4;i++){ret+=ws[i]*mu[i]; for(let j=0;j<4;j++) vr+=ws[i]*ws[j]*rho[i][j]*sd[i]*sd[j];}
+      const vol=Math.sqrt(vr), sh=(ret-rf)/vol;
+      pts.push({vol,ret,sh}); rMin=Math.min(rMin,ret);rMax=Math.max(rMax,ret);vMax=Math.max(vMax,vol);sMin=Math.min(sMin,sh);sMax=Math.max(sMax,sh);
+    }
+    rMin=Math.min(rMin,rf)-0.004; rMax+=0.004; vMax*=1.04;
+    const px=v=>Math.round(8+v/vMax*(w-18)), py=ret=>Math.round(h-8-(ret-rMin)/(rMax-rMin)*(h-16));
+    let best=pts[0]; pts.forEach(q=>{if(q.sh>best.sh)best=q;});
+    const env=new Int16Array(w).fill(h); pts.forEach(q=>{const x=px(q.vol),y=py(q.ret); if(y<env[x]) env[x]=y;});
+    const order=pts.map((_,i)=>i).sort(()=>r()-0.5); let shown=0;
+    function dot(x,y,v){ if(x<0||x>=w||y<0||y>=h) return; const i=y*w+x; if(val[i]<v) val[i]=v; }
+    return {w,h,update(p){
+      const target=Math.floor(ease(p/0.85)*N);
+      while(shown<target){ const q=pts[order[shown++]]; const v=0.2+0.8*Math.pow((q.sh-sMin)/(sMax-sMin),1.4); const x=px(q.vol),y=py(q.ret); dot(x,y,v); dot(x+1,y,v*0.7); }
+      const out=Float32Array.from(val);
+      const o=(x,y,v)=>{ if(x>=0&&x<w&&y>=0&&y<h) out[y*w+x]=v; };
+      for(let g=1;g<6;g++){ const y=Math.round(g*h/6); for(let x=0;x<w;x+=3) if(out[y*w+x]<0.14) out[y*w+x]=0.14; }
+      if(p>0.8){
+        const k=Math.min(1,(p-0.8)/0.15);
+        let lastY=null; for(let x=8;x<Math.floor(8+(w-18)*k);x++){ let m=h; for(let d=-2;d<=2;d++){const e=env[Math.max(0,Math.min(w-1,x+d))]; if(e<m)m=e;} if(m<h){ if(lastY!==null) for(let yy=Math.min(lastY,m);yy<=Math.max(lastY,m);yy++) o(x,yy,1); else o(x,m,1); lastY=m; } }
+        const x0=px(0),y0=py(rf),x1=px(best.vol),y1=py(best.ret);
+        for(let t=0;t<=1.6;t+=0.004){ const x=Math.round(x0+(x1-x0)*t), y=Math.round(y0+(y1-y0)*t); if(Math.round(t*250)%2===0) o(x,y,0.8); }
+        for(let d=-3;d<=3;d++){o(x1+d,y1,1);o(x1,y1+d,1);} o(x0,y0,1);
+      }
+      present(out,w,h);
+    }};
+  }
+
+  const MODES = [
+    {kind:'gl', gl:0, label:'Surface de volatilité implicite · simulation', name:'Surface de volatilité'},
+    {kind:'gl', gl:1, label:'Surface du Gamma d’un call · Black-Scholes', name:'Gamma d’un call'},
+    {kind:'gl', gl:2, label:'Courbe des taux dans le temps · Nelson-Siegel', name:'Courbe des taux'},
+    {kind:'2d', make:makeMC, dur:5.5, label:'Monte Carlo · 2 600 trajectoires GBM', name:'Monte Carlo'},
+    {kind:'2d', make:makeEF, dur:5.5, label:'Frontière efficiente · 9 000 portefeuilles simulés', name:'Frontière efficiente'}
+  ];
+  let cur=0, sim=null, t0=0, animId=0, visible=true, loggedIn=false;
+  const now=()=>performance.now()*0.001;
+
+  function size2d(){ c2.width=canvas.width; c2.height=canvas.height; img=null; sim=null; }
+  size2d();
+  window.addEventListener('resize',()=>{ size2d(); if(reduceMotion) drawOnce(); });
+
+  function show(i){
+    cur=(i+MODES.length)%MODES.length; const m=MODES[cur];
+    canvas.classList.toggle('on',m.kind==='gl'); c2.classList.toggle('on',m.kind==='2d');
+    dots.forEach((d,k)=>{ d.classList.remove('active'); d.setAttribute('aria-selected',String(k===cur)); });
+    void nav.offsetWidth; dots[cur].classList.add('active');
+    labelEl.style.opacity=0; setTimeout(()=>{ labelEl.textContent=m.label; labelEl.style.opacity=1; },180);
+    t0=now(); sim=null;
+    if(reduceMotion) drawOnce();
+  }
+
+  function drawGL(t){
+    gl.useProgram(prog);
     gl.clearColor(0.027,0.027,0.039,1);
     gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-
-    const aspect = canvas.width/canvas.height;
-    gl.uniformMatrix4fv(uProj, false, perspective(0.75, aspect, 0.1, 50.0));
-
-    // Dynamic orbit camera
-    const angle = t * 0.14 + 0.5;
-    const camDist = 4.6 + Math.sin(t * 0.07) * 0.5;
-    const camH = 2.1 + Math.sin(t * 0.11) * 0.55;
-    const eye = [Math.cos(angle)*camDist, camH, Math.sin(angle)*camDist];
-    const center = [0.0, 0.1, 0.0];
-    gl.uniformMatrix4fv(uView, false, lookAt(eye, center, [0,1,0]));
-
-    gl.uniform1f(uTime, t);
-
-    // Re-bind attributes (needed after buffer switches)
-    gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
-    gl.vertexAttribPointer(aPos,3,gl.FLOAT,false,0,0);
-    gl.bindBuffer(gl.ARRAY_BUFFER, uvBuf);
-    gl.vertexAttribPointer(aUv,2,gl.FLOAT,false,0,0);
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, idxBuf);
-
-    gl.drawElements(gl.TRIANGLES, triCount, gl.UNSIGNED_INT, 0);
-    if(!reduceMotion) animId = requestAnimationFrame(render);
+    gl.uniformMatrix4fv(uProj,false,perspective(0.75,canvas.width/canvas.height,0.1,50.0));
+    const angle=t*0.14+0.5, camDist=4.6+Math.sin(t*0.07)*0.5, camH=2.1+Math.sin(t*0.11)*0.55;
+    gl.uniformMatrix4fv(uView,false,lookAt([Math.cos(angle)*camDist,camH,Math.sin(angle)*camDist],[0.0,0.1,0.0],[0,1,0]));
+    gl.uniform1f(uTime,t); gl.uniform1f(uMode,MODES[cur].gl);
+    gl.bindBuffer(gl.ARRAY_BUFFER,posBuf); gl.vertexAttribPointer(aPos,3,gl.FLOAT,false,0,0);
+    gl.bindBuffer(gl.ARRAY_BUFFER,uvBuf);  gl.vertexAttribPointer(aUv,2,gl.FLOAT,false,0,0);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,idxBuf);
+    gl.drawElements(gl.TRIANGLES,triCount,gl.UNSIGNED_INT,0);
   }
-  render();
+  function draw2d(t){
+    const m=MODES[cur];
+    if(!sim) sim=m.make(c2.width,c2.height);
+    sim.update(reduceMotion?1:(t-t0)/m.dur);
+  }
+  function drawOnce(){ const t=now(); MODES[cur].kind==='gl'?drawGL(t):draw2d(t+999); }
+  function loop(){
+    animId=0; if(loggedIn||!visible||document.hidden) return;
+    const t=now(); MODES[cur].kind==='gl'?drawGL(t):draw2d(t);
+    animId=requestAnimationFrame(loop);
+  }
+  function start(){ if(!animId && !reduceMotion && !loggedIn && visible && !document.hidden) animId=requestAnimationFrame(loop); }
 
-  // Arrêter l'animation quand on se connecte (canvas login seulement)
-  const observer = new MutationObserver(()=>{
-    if(document.getElementById('page-login').classList.contains('page-out'))
-      cancelAnimationFrame(animId);
-  });
-  observer.observe(document.getElementById('page-login'),{attributes:true,attributeFilter:['class']});
+  // Navigation : bulles, flèches, glissement, molette horizontale, clavier
+  dots.forEach((d,k)=>d.addEventListener('click',()=>show(k)));
+  frame.querySelectorAll('.viz-arrow').forEach(b=>b.addEventListener('click',()=>show(cur+(+b.dataset.dir))));
+  frame.addEventListener('animationend',e=>{ if(e.target.matches('.viz-dot.active i')) show(cur+1); });
+  const setPaused=v=>frame.classList.toggle('paused',v);
+  frame.addEventListener('mouseenter',()=>setPaused(true));
+  frame.addEventListener('mouseleave',()=>setPaused(false));
+  frame.addEventListener('focusin',()=>setPaused(true));
+  frame.addEventListener('focusout',()=>setPaused(false));
+  let sx=null; frame.addEventListener('pointerdown',e=>{sx=e.clientX;});
+  frame.addEventListener('pointerup',e=>{ if(sx!==null&&Math.abs(e.clientX-sx)>50) show(cur+(e.clientX<sx?1:-1)); sx=null; });
+  let wl=0; frame.addEventListener('wheel',e=>{ if(Math.abs(e.deltaX)>Math.abs(e.deltaY)&&Math.abs(e.deltaX)>18){ e.preventDefault(); const n=performance.now(); if(n-wl>600){wl=n;show(cur+(e.deltaX>0?1:-1));} } },{passive:false});
+  frame.addEventListener('keydown',e=>{ if(e.key==='ArrowRight') show(cur+1); else if(e.key==='ArrowLeft') show(cur-1); });
+
+  // Pause hors écran / onglet masqué / après connexion
+  new IntersectionObserver(es=>{ visible=es[0].isIntersecting; setPaused(!visible); visible?start():0; },{threshold:0.05}).observe(frame);
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden) start(); });
+  new MutationObserver(()=>{ if(document.getElementById('page-login').classList.contains('page-out')){ loggedIn=true; cancelAnimationFrame(animId); animId=0; } })
+    .observe(document.getElementById('page-login'),{attributes:true,attributeFilter:['class']});
+
+  show(0);
+  if(reduceMotion) drawOnce(); else start();
 })();
 </script>
 <script>
