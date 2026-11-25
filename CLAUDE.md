@@ -382,3 +382,12 @@ Remplace Révision + Thèmes. Colonne de filtres à gauche (panneau « Filtres �
 - Étiquettes en base : colonnes `companies`, `jobs`, `desks` (`text[]`) sur `quizz_engine_question` → **exécuter `supabase/add_tags.sql`** sur une base existante. Sans elles, `loadQuestions()` retombe sur l'ancienne requête (pas d'étiquettes) et l'admin affiche un avertissement.
 - CSV d'import : colonnes optionnelles `companies;jobs;desks` (valeurs séparées par `|`).
 - Admin : champs à puces (Entreprises / Métiers / Desks) avec suggestions.
+
+---
+
+## Quiz (`#screen-welcome` → `#screen-quiz` → `#screen-results`)
+- **Réglages** (`qcfg`, `renderQuizSetup()`) : catégories multi-sélection (aucune = toutes), mode (Toutes / Non vues / À revoir), niveau des questions (Mixte / 1 / 2 / 3 = difficulté en base), chrono (45/30/20 s ou sans), longueur (10/20/30/tout). Section **Affiner** (Pro/admin ; verrou Γ pour Free → `buyPremium()`) : thème, desk, entreprise, métier. `qzMatch()` / `qzPool()` construisent le pool (non vues d'abord).
+- **Récap** : `fq_quizmeta_<email>` = `{last:{cfg,score,total,pct,cat,ts}, days:{'YYYY-MM-DD':nb répondues}}` → dernier quiz, série (`quizStreak`), objectif du jour (10 questions), bouton « Reprendre » (`quizResume`).
+- **Moteur** : `quizLaunch(pool,{timer,level,cfg,nav})` ; `state.timer` (0 = sans chrono) et `state.level` remplacent l'ancien `state.difficulty`. `startThemeQuiz` (Bibliothèque / dashboard) = chrono 30 s. Raccourcis clavier 1-4 / A-D / Entrée.
+- **Résultats** : comparaison avec le dernier quiz, réussite par thème, revue dépliable (filtre erreurs), « Refaire les erreurs », « Rejouer », « Erreurs en Bibliothèque ».
+- **Classement** : le score n'est envoyé que si le quiz compte ≥ 10 questions (`QZ_MIN_RANKED`) ; `difficulty` = « niveau|chrono ».
