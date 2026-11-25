@@ -2327,6 +2327,7 @@ function rtCheck(s){   // erreurs de syntaxe LaTeX (liste de messages)
 
 // ════════════ ADMIN ════════════
 const ADM_JOBS=['Quant','Structuration','Trading','Sales','Risk','Recherche','Gestion'];
+const ADM_COMPANIES=['BNP Paribas','Société Générale','Natixis','Crédit Agricole CIB','QRT','Brevan Howard','Schonfeld','Goldman Sachs','JP Morgan','Morgan Stanley','Citi','Jane Street','Citadel','HSBC','Barclays','UBS','Deutsche Bank'];
 const ADM_DESKS=['EQD','Vol','Repo','Swaps / Taux','Inflation','Crédit','FX','Commodities','Flow','Exotiques','XVA'];
 const ADM_CATS={'macroeconomie':'Macroéconomie','finance-de-marche':'Finance de marché','brainteaser':'Brain Teasers','python':'Python Finance'};
 const ADM_ALIAS={macro:'macroeconomie',macroeconomie:'macroeconomie',market:'finance-de-marche','finance-de-marche':'finance-de-marche',finance:'finance-de-marche',brain:'brainteaser',brainteaser:'brainteaser','brain-teasers':'brainteaser',brainteasers:'brainteaser',python:'python'};
@@ -2381,7 +2382,7 @@ function admRenderChips(k){
 const admExtra={companies:[],jobs:[],desks:[]},CB_LABEL={companies:'entreprise',jobs:'métier',desks:'desk'};
 let cbIdx=0,cbOpen=null;
 function admOptions(k){
-  const seed=k==='jobs'?ADM_JOBS:k==='desks'?ADM_DESKS:[];
+  const seed=k==='jobs'?ADM_JOBS:k==='desks'?ADM_DESKS:ADM_COMPANIES;
   const seen=new Map();[...seed,...libAll().flatMap(q=>q[k]||[]),...admExtra[k]].forEach(v=>{const n=libNorm(v);if(n&&!seen.has(n))seen.set(n,v);});
   return [...seen.values()].sort((a,b)=>a.localeCompare(b,'fr'));
 }
