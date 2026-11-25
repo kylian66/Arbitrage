@@ -125,12 +125,12 @@ Langage visuel inspiré de **jetbrains.com/fr-fr** : noir + blanc, surfaces plei
 ---
 
 ## Dashboard marché (`#screen-dashboard`)
-Accueil après connexion (`goHome()`/`finishLogin()` → `showNav('dashboard')`). **Aucune donnée réelle** : tout est en données d'exemple déterministes, étiquetées « Aperçu ».
-- Structure : bande défilante `#tk-track` + 4 KPI fixes, puis barre d'outils (espaces **Marchés / Taux & crédit / Volatilité / Mon espace**, période 1J-1A, Éditer, + Widget, Réinitialiser), puis grille modulable `#dash-grid`.
-- Grille : 12 colonnes, lignes de 72 px, positions `{id,x,y,w,h}` ; mode Éditer = glisser (en-tête), redimensionner (coin), retirer (×) ; compactage vertical ; layout par espace sauvegardé dans `localStorage['arb_dash_'+email]` ; ≤ 900 px = colonne unique.
-- Catalogue `W` (JS) : indices, watchlist, heatmap, movers, yield-curve, spreads, policy-rates, breakevens, swap-ois, bond-calc (calcul réel local), fx, commodities, vix, vol-surface, skew, econ-calendar, news, quiz-shortcut, progress. Chaque widget : `{t,f,w,h,mw,mh,d,r(ctx),m?}`, états loading/empty/error (menu « ··· » pour les prévisualiser).
-- Clic sur le titre/⤢ → vue détail plein cadre (`#dash-detail`) ; `+ Widget` → galerie (`#dash-drawer`).
-- **Branchement des données (à faire)** : appeler `setWidgetData(id, payload)` (stocke dans `dashData[id]` et re-rend) ; il faudra une API de données de marché sous licence, et que `r(ctx)` lise `ctx.data`.
+Accueil après connexion (`goHome()`/`finishLogin()` → `showNav('dashboard')`). Terminal de chiffres : tableaux/matrices denses, **cellules qui clignotent à chaque tick**, courbe seulement au clic. **Données et ticks SIMULÉS** (pastille « Simulation »).
+- Structure : bande défilante + 4 KPI en direct, espaces **Marchés / Taux & crédit / Mon espace**, grille modulable 12 colonnes (Éditer : glisser, redimensionner, retirer ; `+ Widget` = galerie ; layout par espace dans `localStorage['arb_dash_v2_'+email]`). ≤ 900 px : colonne unique.
+- Moteur `Feed` + registre `S` (symboles `IDX.*`, `GOV.<pays>.<mat>`, `X.<base><cotée>` pour les croisements FX dérivés de `FX.<devise>` vs USD, `CMD.*`, `CRD.*`, `VOL.*`, `SWP.*`, `BE.*`, `EQ.*`, `SEC.*`). Couleur vert/rouge = dernier vs ouverture ; flash de fond (WAAPI) vert/rouge selon le sens du tick ; mises à jour batchées par `requestAnimationFrame` ; flux en pause quand l'écran/onglet n'est pas actif.
+- Cellules vivantes : `data-s="SYM" data-f="last|chg|pct|bp|open|hi|lo"` (+ `data-fl` = flash, `data-nc` = pas de couleur) ; `data-open="SYM"` = clic → `openInstrument(sym)` (spot en direct, stats, historique 1J-5A, `+ Superposer`, onglet **Courbe** pour un pays). Drapeaux en dégradés CSS (pas d'emoji).
+- Widgets (`W`) : indices, govies (matrice pays × maturité), fx-matrix, commodities, credit, vol, swap-ois, breakevens, watchlist, movers, heatmap, policy-rates, econ-calendar, news, quiz-shortcut, progress.
+- **Brancher un vrai flux (à faire)** : `Feed.setAdapter({connect(push){ /* WebSocket → push(sym, prix) */ }, disconnect(){}})` à la place de `SimAdapter` ; il faut une API de données de marché sous licence (droits de redistribution pour une offre commerciale). Les historiques (`hist()`) sont aussi simulés et à remplacer par une API.
 
 ---
 
