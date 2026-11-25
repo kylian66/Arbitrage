@@ -2403,6 +2403,7 @@ function cbItems(k){   // lignes du menu : valeurs filtrées + éventuelle créa
   return items;
 }
 function cbRender(k){
+  document.querySelectorAll('.cb-menu.on').forEach(m=>{if(m.parentElement.id!=='chips-'+k){m.classList.remove('on');m.parentElement.querySelector('input').setAttribute('aria-expanded','false');}});
   const box=$a('chips-'+k),menu=box.querySelector('.cb-menu'),items=cbItems(k);
   cbIdx=Math.max(0,Math.min(cbIdx,items.length-1));
   menu.innerHTML=items.length?items.map((it,i)=>`<div class="cb-opt${it.create?' cb-new':''}${i===cbIdx?' on':''}" data-i="${i}">${it.create?`+ Créer ${CB_LABEL[k]} <b>« ${libEsc(it.v)} »</b>`:libEsc(it.v)}</div>`).join(''):'<div class="cb-empty">Tout est déjà sélectionné.</div>';
@@ -2537,6 +2538,7 @@ function admInsert(tpl){
     const k=box.dataset.k,inp=box.querySelector('input'),menu=box.querySelector('.cb-menu');
     box.addEventListener('mousedown',e=>{if(e.target.closest('.lib-chip'))return;if(e.target!==inp)e.preventDefault();inp.focus();if(!menu.classList.contains('on')){cbIdx=0;cbRender(k);}});
     inp.addEventListener('focus',()=>{cbIdx=0;cbRender(k);});
+    inp.addEventListener('blur',()=>{inp.value='';menu.classList.remove('on');inp.setAttribute('aria-expanded','false');if(cbOpen===k)cbOpen=null;});
     inp.addEventListener('input',()=>{cbIdx=0;cbRender(k);});
     inp.addEventListener('keydown',e=>{
       const n=cbItems(k).length;
