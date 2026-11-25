@@ -714,7 +714,10 @@
   .lib-more{display:block;margin:18px auto 0;} .lib-empty{padding:50px 10px;text-align:center;color:var(--text3);font-size:15px;line-height:2;}
   .nav-new{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;margin-left:7px;border-radius:999px;font-size:11px;font-weight:700;color:#000;background:linear-gradient(120deg,#a48bff,#ff4fd8);vertical-align:1px;}
   .chips-in{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:#0e0e10;border:1px solid var(--border-mid);border-radius:12px;padding:7px 10px;}
-  .chips-in:focus-within{border-color:#fff;}
+  .chips-in{position:relative;cursor:text;} .chips-in:focus-within{border-color:#fff;}
+  .cb-menu{display:none;position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:30;background:#19191C;border:1px solid var(--border2);border-radius:12px;padding:5px;max-height:240px;overflow:auto;box-shadow:0 14px 40px rgba(0,0,0,.6);scrollbar-width:thin;} .cb-menu.on{display:block;}
+  .cb-opt{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:8px;font-size:14px;color:var(--text);cursor:pointer;} .cb-opt.on{background:#2a2a30;color:#fff;}
+  .cb-opt.cb-new{color:#fff;font-weight:600;} .cb-opt.cb-new b{color:#a48bff;font-weight:700;} .cb-empty{padding:8px 10px;font-size:13px;color:var(--text3);}
   .chips-in input{flex:1;min-width:120px;background:transparent;border:none;outline:none;color:#fff;font-family:var(--font);font-size:14px;padding:4px;}
   .chips-in .lib-chip{padding:3px 9px;}
   .adm-note{font-size:12.5px;color:var(--text3);line-height:1.5;}
@@ -1413,12 +1416,11 @@ ST = S0 * np.<span class="f">exp</span>((mu - <span class="n">0.5</span>*sigma**
             </div>
             <div class="ad-card"><h3>Correction</h3><textarea class="ad-in ad-mono" id="adm-explanation" rows="4" placeholder="Explication affich&#233;e apr&#232;s la r&#233;ponse (LaTeX accept&#233;)"></textarea></div>
             <div class="ad-card"><h3>&#201;tiquettes <small>facultatif</small></h3>
-              <div class="ad-f"><span>Entreprises (qui a pos&#233; la question)</span><div class="chips-in" id="chips-companies" data-k="companies"><input list="dl-companies" placeholder="ex : Goldman Sachs, puis Entr&#233;e" autocomplete="off"></div></div>
+              <div class="ad-f"><span>Entreprises (qui a pos&#233; la question)</span><div class="chips-in" id="chips-companies" data-k="companies"><input placeholder="Choisir ou cr&#233;er&#8230;" role="combobox" aria-expanded="false" autocomplete="off"><div class="cb-menu"></div></div></div>
               <div class="ad-row">
-                <div class="ad-f"><span>M&#233;tiers</span><div class="chips-in" id="chips-jobs" data-k="jobs"><input list="dl-jobs" placeholder="ex : Quant, Structuration" autocomplete="off"></div></div>
-                <div class="ad-f"><span>Desks</span><div class="chips-in" id="chips-desks" data-k="desks"><input list="dl-desks" placeholder="ex : EQD, Vol, Repo" autocomplete="off"></div></div>
+                <div class="ad-f"><span>M&#233;tiers</span><div class="chips-in" id="chips-jobs" data-k="jobs"><input placeholder="Choisir ou cr&#233;er&#8230;" role="combobox" aria-expanded="false" autocomplete="off"><div class="cb-menu"></div></div></div>
+                <div class="ad-f"><span>Desks</span><div class="chips-in" id="chips-desks" data-k="desks"><input placeholder="Choisir ou cr&#233;er&#8230;" role="combobox" aria-expanded="false" autocomplete="off"><div class="cb-menu"></div></div></div>
               </div>
-              <datalist id="dl-companies"></datalist><datalist id="dl-jobs"></datalist><datalist id="dl-desks"></datalist>
               <div class="adm-note" id="adm-tags-note" style="display:none">Colonnes d&#8217;&#233;tiquettes absentes en base : ex&#233;cute <b>supabase/add_tags.sql</b> dans le SQL Editor pour les activer.</div>
             </div>
             <div class="ad-msg" id="adm-feedback"></div>
@@ -2376,13 +2378,40 @@ function admRenderChips(k){
   const box=$a('chips-'+k);box.querySelectorAll('.lib-chip').forEach(c=>c.remove());const inp=box.querySelector('input');
   admTags[k].forEach(t=>{const c=document.createElement('span');c.className='lib-chip';c.innerHTML=libEsc(t)+' <i>×</i>';c.onclick=()=>{admTags[k]=admTags[k].filter(x=>x!==t);admRenderChips(k);admPreviewSoon();};box.insertBefore(c,inp);});
 }
-function admAddTag(k,v){v=(v||'').trim().replace(/,$/,'').trim();if(!v)return;if(!admTags[k].some(x=>libNorm(x)===libNorm(v)))admTags[k].push(v);admRenderChips(k);admPreviewSoon();}
-function admSetTags(o){['companies','jobs','desks'].forEach(k=>{admTags[k]=[...(o?.[k]||[])];admRenderChips(k);});}
-function admFillSuggestions(){
-  const all=libAll(),uniq=(k,seed=[])=>[...new Set([...seed,...all.flatMap(q=>q[k]||[])])].sort((a,b)=>a.localeCompare(b,'fr'));
-  const fill=(id,arr)=>{const d=$a(id);if(d)d.innerHTML=arr.map(v=>`<option value="${libEsc(v)}">`).join('');};
-  fill('dl-companies',uniq('companies'));fill('dl-jobs',uniq('jobs',ADM_JOBS));fill('dl-desks',uniq('desks',ADM_DESKS));admFillThemes();
+const admExtra={companies:[],jobs:[],desks:[]},CB_LABEL={companies:'entreprise',jobs:'métier',desks:'desk'};
+let cbIdx=0,cbOpen=null;
+function admOptions(k){
+  const seed=k==='jobs'?ADM_JOBS:k==='desks'?ADM_DESKS:[];
+  const seen=new Map();[...seed,...libAll().flatMap(q=>q[k]||[]),...admExtra[k]].forEach(v=>{const n=libNorm(v);if(n&&!seen.has(n))seen.set(n,v);});
+  return [...seen.values()].sort((a,b)=>a.localeCompare(b,'fr'));
 }
+const cbClean=v=>(v||'').trim().replace(/\s+/g,' ');
+function admAddTag(k,v){   // graphie existante si elle existe, sinon création
+  v=cbClean(v);if(!v)return;
+  const known=admOptions(k).find(x=>libNorm(x)===libNorm(v));
+  if(known)v=known;else admExtra[k].push(v);
+  if(!admTags[k].some(x=>libNorm(x)===libNorm(v)))admTags[k].push(v);
+  admRenderChips(k);admPreviewSoon();
+}
+function cbItems(k){   // lignes du menu : valeurs filtrées + éventuelle création
+  const box=$a('chips-'+k),q=cbClean(box.querySelector('input').value),nq=libNorm(q);
+  const taken=new Set(admTags[k].map(libNorm));
+  const items=admOptions(k).filter(v=>!taken.has(libNorm(v))&&(!nq||libNorm(v).includes(nq))).map(v=>({v}));
+  const exists=admOptions(k).some(v=>libNorm(v)===nq);
+  if(q&&!exists)items.push({v:q,create:true});
+  return items;
+}
+function cbRender(k){
+  const box=$a('chips-'+k),menu=box.querySelector('.cb-menu'),items=cbItems(k);
+  cbIdx=Math.max(0,Math.min(cbIdx,items.length-1));
+  menu.innerHTML=items.length?items.map((it,i)=>`<div class="cb-opt${it.create?' cb-new':''}${i===cbIdx?' on':''}" data-i="${i}">${it.create?`+ Créer ${CB_LABEL[k]} <b>« ${libEsc(it.v)} »</b>`:(k==='companies'?libIcon('company',it.v):'')+libEsc(it.v)}</div>`).join(''):'<div class="cb-empty">Tout est déjà sélectionné.</div>';
+  menu.classList.add('on');box.querySelector('input').setAttribute('aria-expanded','true');cbOpen=k;
+  const on=menu.querySelector('.on');if(on)on.scrollIntoView({block:'nearest'});
+}
+function cbClose(){document.querySelectorAll('.cb-menu.on').forEach(m=>{m.classList.remove('on');m.parentElement.querySelector('input').setAttribute('aria-expanded','false');});cbOpen=null;}
+function cbPick(k,i){const it=cbItems(k)[i];if(!it)return;admAddTag(k,it.v);const inp=$a('chips-'+k).querySelector('input');inp.value='';cbIdx=0;cbRender(k);}
+function admSetTags(o){['companies','jobs','desks'].forEach(k=>{admTags[k]=[...(o?.[k]||[])];admRenderChips(k);});}
+function admFillSuggestions(){admFillThemes();}
 function admFillThemes(){
   const slug=$a('adm-cat')?.value,d=$a('dl-themes');if(!d)return;
   const set=new Set(libAll().filter(q=>!slug||q.catSlug===slug).map(q=>q.topic));
@@ -2471,7 +2500,6 @@ async function adminSelectQuestion(id){
 }
 async function adminSubmit(e){
   e.preventDefault();
-  ['companies','jobs','desks'].forEach(k=>{const i=document.querySelector('#chips-'+k+' input');if(i&&i.value.trim()){admAddTag(k,i.value);i.value='';}});
   const d=admRead(),ck=admChecks(d);if(ck.err.length){admPreview();return;}
   const btn=$a('adm-submit'),label=btn.textContent,editing=admEditingId;btn.disabled=true;btn.textContent='Envoi en cours…';
   try{
@@ -2505,11 +2533,22 @@ function admInsert(tpl){
   $a('ad-pv').addEventListener('click',e=>{const b=e.target.closest('button');if(b){admPv=b.dataset.pv;admPreview();}});
   $a('ad-tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)admTab(b.dataset.t);});
   document.querySelectorAll('.chips-in').forEach(box=>{
-    const k=box.dataset.k,inp=box.querySelector('input');
-    inp.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===','){e.preventDefault();admAddTag(k,inp.value);inp.value='';}else if(e.key==='Backspace'&&!inp.value&&admTags[k].length){admTags[k].pop();admRenderChips(k);admPreviewSoon();}});
-    inp.addEventListener('change',()=>{admAddTag(k,inp.value);inp.value='';});
-    inp.addEventListener('blur',()=>{admAddTag(k,inp.value);inp.value='';});
+    const k=box.dataset.k,inp=box.querySelector('input'),menu=box.querySelector('.cb-menu');
+    box.addEventListener('mousedown',e=>{if(e.target.closest('.lib-chip'))return;if(e.target!==inp)e.preventDefault();inp.focus();if(!menu.classList.contains('on')){cbIdx=0;cbRender(k);}});
+    inp.addEventListener('focus',()=>{cbIdx=0;cbRender(k);});
+    inp.addEventListener('input',()=>{cbIdx=0;cbRender(k);});
+    inp.addEventListener('keydown',e=>{
+      const n=cbItems(k).length;
+      if(e.key==='ArrowDown'){e.preventDefault();cbIdx=(cbIdx+1)%Math.max(n,1);cbRender(k);}
+      else if(e.key==='ArrowUp'){e.preventDefault();cbIdx=(cbIdx-1+Math.max(n,1))%Math.max(n,1);cbRender(k);}
+      else if(e.key==='Enter'){e.preventDefault();e.stopPropagation();if(menu.classList.contains('on'))cbPick(k,cbIdx);else cbRender(k);}
+      else if(e.key==='Escape'){cbClose();}
+      else if(e.key==='Tab'){cbClose();}
+      else if(e.key==='Backspace'&&!inp.value&&admTags[k].length){admTags[k].pop();admRenderChips(k);admPreviewSoon();cbRender(k);}
+    });
+    menu.addEventListener('mousedown',e=>{e.preventDefault();const o=e.target.closest('.cb-opt');if(o)cbPick(k,+o.dataset.i);});
   });
+  document.addEventListener('mousedown',e=>{if(cbOpen&&!e.target.closest('.chips-in'))cbClose();});
   window.addEventListener('load',()=>{if($a('screen-admin').classList.contains('active'))admPreview();});
 })();
 
@@ -2543,7 +2582,7 @@ function importParse(text){
     rec.acc=IMP_YES.includes(g(r,'is_premium').toLowerCase())?'premium':'free';
     const ans=[],ok=[];for(let i=1;i<=4;i++){const t=g(r,'choice_'+i);if(t){ans.push(t);ok.push(IMP_YES.includes(g(r,'is_correct_'+i).toLowerCase()));}}
     rec.answers=ans;rec.correct=ok.indexOf(true);
-    const sp=n=>g(r,n).split('|').map(s=>s.trim()).filter(Boolean);rec.companies=sp('companies');rec.jobs=sp('jobs');rec.desks=sp('desks');
+    const sp=n=>g(r,n).split('|').map(s=>s.trim()).filter(Boolean);['companies','jobs','desks'].forEach(k=>{const opts=admOptions(k);rec[k]=sp(k).map(v=>cbClean(v)).map(v=>opts.find(o=>libNorm(o)===libNorm(v))||v);});
     if(!rec.catSlug)rec.errors.push('catégorie inconnue « '+g(r,'category')+' »');
     if(!rec.theme)rec.errors.push('thème vide');
     if(!rec.q)rec.errors.push('énoncé vide');

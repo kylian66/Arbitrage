@@ -381,7 +381,7 @@ Image.fromarray(data,'RGBA').save('logo.png')
 Remplace Révision + Thèmes. Colonne de filtres à gauche (panneau « Filtres » ≤ 900 px), liste à droite : recherche, catégorie, thème, **entreprise** (logo `frontend/logos/<slug>.png` sur pastille blanche si présent), **métier**, **desk**, difficulté, statut (nouvelles / non vues / vues / à revoir). Statut par question depuis `userProgress` (ouvrir une carte = vue ; réponse fausse en quiz = « À revoir »). Balise **Nouveau** + compteur sur l'onglet.
 - Étiquettes en base : colonnes `companies`, `jobs`, `desks` (`text[]`) sur `quizz_engine_question` → **exécuter `supabase/add_tags.sql`** sur une base existante. Sans elles, `loadQuestions()` retombe sur l'ancienne requête (pas d'étiquettes) et l'admin affiche un avertissement.
 - CSV d'import : colonnes optionnelles `companies;jobs;desks` (valeurs séparées par `|`).
-- Admin : champs à puces (Entreprises / Métiers / Desks) avec suggestions.
+- Admin : étiquettes (Entreprises / Métiers / Desks) en **combo box** : on choisit une valeur existante (menu filtrable, ↑↓ Entrée) ou on la crée via « + Créer » ; la graphie existante est toujours réutilisée (`admAddTag`, `cbItems`), rien n'est ajouté sans choix explicite.
 
 ---
 
