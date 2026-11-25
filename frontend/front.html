@@ -756,7 +756,7 @@
   .ad-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
   .ad-f{display:flex;flex-direction:column;gap:7px;} .ad-f>span{font-size:13px;color:var(--text2);font-weight:500;} .ad-f>span em{font-style:normal;color:var(--text3);font-weight:400;margin-left:6px;}
   .ad-in{width:100%;background:#0e0e10;border:1px solid var(--border);border-radius:12px;padding:10px 13px;color:#fff;font-family:var(--font);font-size:14.5px;line-height:1.55;resize:vertical;}
-  .ad-in:focus{outline:none;border-color:#a48bff;} select.ad-in{cursor:pointer;}
+  .ad-in:focus{outline:none;border-color:#a48bff;} select.ad-in{cursor:pointer;-webkit-appearance:none;appearance:none;padding-right:38px;background:#0e0e10 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%23ffffff' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 15px center;}
   textarea.ad-mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:13px;}
   .ad-snips{display:flex;gap:6px;flex-wrap:wrap;} .ad-snips button{background:transparent;border:1px solid var(--border-mid);color:var(--text2);border-radius:8px;padding:3px 9px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;cursor:pointer;} .ad-snips button:hover{border-color:#fff;color:#fff;}
   .ad-ans{display:flex;gap:10px;align-items:flex-start;}
@@ -1396,7 +1396,7 @@ ST = S0 * np.<span class="f">exp</span>((mu - <span class="n">0.5</span>*sigma**
             <div class="ad-card"><h3>Classement</h3>
               <div class="ad-row">
                 <label class="ad-f"><span>Cat&#233;gorie</span><select class="ad-in" id="adm-cat"><option value="">— Choisir —</option><option value="macroeconomie">Macroéconomie</option><option value="finance-de-marche">Finance de marché</option><option value="brainteaser">Brain Teasers</option><option value="python">Python Finance</option></select></label>
-                <label class="ad-f"><span>Th&#232;me</span><input class="ad-in" id="adm-theme" list="dl-themes" placeholder="options, taux, probabilites&#8230;" autocomplete="off"><datalist id="dl-themes"></datalist></label>
+                <div class="ad-f"><span>Th&#232;me</span><div class="chips-in" id="chips-theme" data-k="theme"><input placeholder="Choisir ou cr&#233;er&#8230;" role="combobox" aria-expanded="false" autocomplete="off"><div class="cb-menu"></div></div></div>
               </div>
               <div class="ad-row">
                 <div class="ad-f"><span>Difficult&#233;</span><div class="lib-seg qz-seg" id="adm-diff"><button type="button" data-v="1">Facile</button><button type="button" data-v="2">Moyen</button><button type="button" data-v="3">Difficile</button></div></div>
@@ -2333,7 +2333,7 @@ const ADM_CATS={'macroeconomie':'Macroéconomie','finance-de-marche':'Finance de
 const ADM_ALIAS={macro:'macroeconomie',macroeconomie:'macroeconomie',market:'finance-de-marche','finance-de-marche':'finance-de-marche',finance:'finance-de-marche',brain:'brainteaser',brainteaser:'brainteaser','brain-teasers':'brainteaser',brainteasers:'brainteaser',python:'python'};
 const admCatSlug=v=>ADM_ALIAS[libSlug(v||'')]||'';
 const SNIPS=[['$x$','$|$'],['$$x$$','$$\n|\n$$'],['a/b','\\frac{|}{}'],['√','\\sqrt{|}'],['Σ','\\sum_{i=1}^{n} |'],['∫','\\int_{a}^{b} | \\, dx'],['σ','\\sigma'],['Δ','\\Delta'],['∂','\\partial'],['N(d₁)','N(d_1)'],['E[ ]','\\mathbb{E}[|]'],['P( )','\\mathbb{P}(|)']];
-let admEditingId=null,admCorrect=-1,admDiff='2',admAcc='free',admPv='quiz',admLast='adm-question',admOrigin=null,admKeep=false,admTags={companies:[],jobs:[],desks:[]},admTimer=0;
+let admEditingId=null,admCorrect=-1,admDiff='2',admAcc='free',admPv='quiz',admLast='adm-question',admOrigin=null,admKeep=false,admTags={companies:[],jobs:[],desks:[],theme:[]},admTimer=0;
 const admCache={cat:{},theme:{}};
 const $a=id=>document.getElementById(id);
 
@@ -2379,24 +2379,27 @@ function admRenderChips(k){
   const box=$a('chips-'+k);box.querySelectorAll('.lib-chip').forEach(c=>c.remove());const inp=box.querySelector('input');
   admTags[k].forEach(t=>{const c=document.createElement('span');c.className='lib-chip';c.innerHTML=libEsc(t)+' <i>×</i>';c.onclick=()=>{admTags[k]=admTags[k].filter(x=>x!==t);admRenderChips(k);admPreviewSoon();};box.insertBefore(c,inp);});
 }
-const admExtra={companies:[],jobs:[],desks:[]},CB_LABEL={companies:'entreprise',jobs:'métier',desks:'desk'};
+const admExtra={companies:[],jobs:[],desks:[],theme:[]},CB_LABEL={companies:'entreprise',jobs:'métier',desks:'desk',theme:'thème'};
+const cbSingle=k=>k==='theme';
 let cbIdx=0,cbOpen=null;
 function admOptions(k){
-  const seed=k==='jobs'?ADM_JOBS:k==='desks'?ADM_DESKS:ADM_COMPANIES;
-  const seen=new Map();[...seed,...libAll().flatMap(q=>q[k]||[]),...admExtra[k]].forEach(v=>{const n=libNorm(v);if(n&&!seen.has(n))seen.set(n,v);});
+  const seed=k==='jobs'?ADM_JOBS:k==='desks'?ADM_DESKS:k==='companies'?ADM_COMPANIES:[];
+  const pool=k==='theme'?libAll().filter(q=>!$a('adm-cat').value||q.catSlug===$a('adm-cat').value).map(q=>q.topic):libAll().flatMap(q=>q[k]||[]);
+  const seen=new Map();[...seed,...pool,...admExtra[k]].forEach(v=>{const n=libNorm(v);if(n&&!seen.has(n))seen.set(n,v);});
   return [...seen.values()].sort((a,b)=>a.localeCompare(b,'fr'));
 }
 const cbClean=v=>(v||'').trim().replace(/\s+/g,' ');
 function admAddTag(k,v){   // graphie existante si elle existe, sinon création
   v=cbClean(v);if(!v)return;
+  if(k==='theme')v=v.toLowerCase().replace(/\s+/g,'-');
   const known=admOptions(k).find(x=>libNorm(x)===libNorm(v));
   if(known)v=known;else admExtra[k].push(v);
-  if(!admTags[k].some(x=>libNorm(x)===libNorm(v)))admTags[k].push(v);
+  if(cbSingle(k))admTags[k]=[v];else if(!admTags[k].some(x=>libNorm(x)===libNorm(v)))admTags[k].push(v);
   admRenderChips(k);admPreviewSoon();
 }
 function cbItems(k){   // lignes du menu : valeurs filtrées + éventuelle création
   const box=$a('chips-'+k),q=cbClean(box.querySelector('input').value),nq=libNorm(q);
-  const taken=new Set(admTags[k].map(libNorm));
+  const taken=new Set(cbSingle(k)?[]:admTags[k].map(libNorm));
   const items=admOptions(k).filter(v=>!taken.has(libNorm(v))&&(!nq||libNorm(v).includes(nq))).map(v=>({v}));
   const exists=admOptions(k).some(v=>libNorm(v)===nq);
   if(q&&!exists)items.push({v:q,create:true});
@@ -2411,19 +2414,15 @@ function cbRender(k){
   const on=menu.querySelector('.on');if(on)on.scrollIntoView({block:'nearest'});
 }
 function cbClose(){document.querySelectorAll('.cb-menu.on').forEach(m=>{m.classList.remove('on');m.parentElement.querySelector('input').setAttribute('aria-expanded','false');});cbOpen=null;}
-function cbPick(k,i){const it=cbItems(k)[i];if(!it)return;admAddTag(k,it.v);const inp=$a('chips-'+k).querySelector('input');inp.value='';cbIdx=0;cbRender(k);}
-function admSetTags(o){['companies','jobs','desks'].forEach(k=>{admTags[k]=[...(o?.[k]||[])];admRenderChips(k);});}
+function cbPick(k,i){const it=cbItems(k)[i];if(!it)return;admAddTag(k,it.v);const inp=$a('chips-'+k).querySelector('input');inp.value='';cbIdx=0;if(cbSingle(k)){cbClose();inp.blur();}else cbRender(k);}
+function admSetTags(o){['companies','jobs','desks'].forEach(k=>{admTags[k]=[...(o?.[k]||[])];admRenderChips(k);});admTags.theme=o?.topic?[o.topic]:[];admRenderChips('theme');}
 function admFillSuggestions(){admFillThemes();}
-function admFillThemes(){
-  const slug=$a('adm-cat')?.value,d=$a('dl-themes');if(!d)return;
-  const set=new Set(libAll().filter(q=>!slug||q.catSlug===slug).map(q=>q.topic));
-  d.innerHTML=[...set].sort().map(v=>`<option value="${libEsc(v)}">`).join('');
-}
+function admFillThemes(){}
 
 // Lecture / aperçu / contrôles
 function admRead(){
   const q=$a('adm-question').value.trim();
-  return {catSlug:$a('adm-cat').value,theme:$a('adm-theme').value.trim(),diff:admDiff,acc:admAcc,title:$a('adm-title').value.trim(),q,
+  return {catSlug:$a('adm-cat').value,theme:admTags.theme[0]||'',diff:admDiff,acc:admAcc,title:$a('adm-title').value.trim(),q,
     answers:[0,1,2,3].map(i=>$a('adm-c'+i).value.trim()),correct:admCorrect,explanation:$a('adm-explanation').value.trim(),
     companies:[...admTags.companies],jobs:[...admTags.jobs],desks:[...admTags.desks]};
 }
@@ -2490,7 +2489,7 @@ async function adminSelectQuestion(id){
   let choices=[];
   try{choices=await (await admApi('quizz_engine_choice?question_id=eq.'+id+'&select=id,text,is_correct&order=id.asc')).json();}catch(e){showAdmFeedback('Erreur : '+e.message,false);}
   if(!choices.length)choices=q.answers.map((text,i)=>({text,is_correct:i===q.correct}));
-  $a('adm-cat').value=q.catSlug;admFillThemes();$a('adm-theme').value=q.topic;
+  $a('adm-cat').value=q.catSlug;
   admDiff=String(q.difficulty||2);admAcc=q.isPremium?'premium':'free';
   $a('adm-title').value=q.title||'';$a('adm-question').value=q.q;$a('adm-explanation').value=q.explanation||'';
   admCorrect=-1;[0,1,2,3].forEach(i=>{const c=choices[i];$a('adm-c'+i).value=c?c.text:'';if(c?.is_correct)admCorrect=i;});
