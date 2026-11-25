@@ -2405,7 +2405,7 @@ function cbItems(k){   // lignes du menu : valeurs filtrées + éventuelle créa
 function cbRender(k){
   const box=$a('chips-'+k),menu=box.querySelector('.cb-menu'),items=cbItems(k);
   cbIdx=Math.max(0,Math.min(cbIdx,items.length-1));
-  menu.innerHTML=items.length?items.map((it,i)=>`<div class="cb-opt${it.create?' cb-new':''}${i===cbIdx?' on':''}" data-i="${i}">${it.create?`+ Créer ${CB_LABEL[k]} <b>« ${libEsc(it.v)} »</b>`:(k==='companies'?libIcon('company',it.v):'')+libEsc(it.v)}</div>`).join(''):'<div class="cb-empty">Tout est déjà sélectionné.</div>';
+  menu.innerHTML=items.length?items.map((it,i)=>`<div class="cb-opt${it.create?' cb-new':''}${i===cbIdx?' on':''}" data-i="${i}">${it.create?`+ Créer ${CB_LABEL[k]} <b>« ${libEsc(it.v)} »</b>`:libEsc(it.v)}</div>`).join(''):'<div class="cb-empty">Tout est déjà sélectionné.</div>';
   menu.classList.add('on');box.querySelector('input').setAttribute('aria-expanded','true');cbOpen=k;
   const on=menu.querySelector('.on');if(on)on.scrollIntoView({block:'nearest'});
 }
