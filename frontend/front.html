@@ -3294,7 +3294,7 @@ function load(){let o=null;try{o=JSON.parse(localStorage.getItem(key()));}catch(
     const bk=key()+'_full';
     if(isPro()){let b=null;try{b=JSON.parse(localStorage.getItem(bk));}catch(e){}if(b&&Array.isArray(b.pages)&&b.pages.length){b.pages.forEach(p=>{p.items=(p.items||[]).filter(i=>W[i.type]);});o=b;}localStorage.removeItem(bk);}
     else if(o.pages.length>LIM.pages||o.pages.some(p=>p.items.length>LIM.widgets)){try{if(!localStorage.getItem(bk))localStorage.setItem(bk,JSON.stringify(o));}catch(e){}
-      o.pages=o.pages.slice(0,LIM.pages);o.pages.forEach(p=>{p.items=p.items.slice().sort((a,b)=>a.y-b.y||a.x-b.x).slice(0,LIM.widgets);});}
+      o.pages=[mkPage('start')];}
     if(!o.pages.some(p=>p.id===o.active))o.active=o.pages[0].id;return o;}
   const pages=[mkPage('start')];return {pages,active:pages[0].id};}
 function save(){try{localStorage.setItem(key(),JSON.stringify(st));}catch(e){}}
