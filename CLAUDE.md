@@ -43,7 +43,8 @@ La transition est gérée par les classes CSS `.page-out` et `.page-in`.
 
 ### Écrans dans #page-app
 ```
-#screen-welcome     ← Accueil avec sélection de catégorie
+#screen-dashboard   ← ACCUEIL après connexion : dashboard marché modulable (design + layout, données d'exemple)
+#screen-welcome     ← Onglet QUIZ : sélection de catégorie
 #screen-revision    ← Mode révision (questions dépliables, explication seule — pas de QCM)
 #screen-explorer    ← Explorateur de thèmes
 #screen-quiz        ← Quiz interactif avec timer
@@ -54,7 +55,7 @@ La transition est gérée par les classes CSS `.page-out` et `.page-in`.
 
 ### Navigation (onglets en haut)
 ```
-QUIZ | RÉVISION | THÈMES | CLASSEMENT | + ADMIN
+MARCHÉS | QUIZ | RÉVISION | THÈMES | CLASSEMENT | + ADMIN
 ```
 L'onglet ADMIN est affiché en or. À terme, le masquer pour les non-dev via `updateUserUI()` selon `currentUser.plan`.
 
@@ -119,6 +120,17 @@ Langage visuel inspiré de **jetbrains.com/fr-fr** : noir + blanc, surfaces plei
   </div>
 </body>
 ```
+
+
+---
+
+## Dashboard marché (`#screen-dashboard`)
+Accueil après connexion (`goHome()`/`finishLogin()` → `showNav('dashboard')`). **Aucune donnée réelle** : tout est en données d'exemple déterministes, étiquetées « Aperçu ».
+- Structure : bande défilante `#tk-track` + 4 KPI fixes, puis barre d'outils (espaces **Marchés / Taux & crédit / Volatilité / Mon espace**, période 1J-1A, Éditer, + Widget, Réinitialiser), puis grille modulable `#dash-grid`.
+- Grille : 12 colonnes, lignes de 72 px, positions `{id,x,y,w,h}` ; mode Éditer = glisser (en-tête), redimensionner (coin), retirer (×) ; compactage vertical ; layout par espace sauvegardé dans `localStorage['arb_dash_'+email]` ; ≤ 900 px = colonne unique.
+- Catalogue `W` (JS) : indices, watchlist, heatmap, movers, yield-curve, spreads, policy-rates, breakevens, swap-ois, bond-calc (calcul réel local), fx, commodities, vix, vol-surface, skew, econ-calendar, news, quiz-shortcut, progress. Chaque widget : `{t,f,w,h,mw,mh,d,r(ctx),m?}`, états loading/empty/error (menu « ··· » pour les prévisualiser).
+- Clic sur le titre/⤢ → vue détail plein cadre (`#dash-detail`) ; `+ Widget` → galerie (`#dash-drawer`).
+- **Branchement des données (à faire)** : appeler `setWidgetData(id, payload)` (stocke dans `dashData[id]` et re-rend) ; il faudra une API de données de marché sous licence, et que `r(ctx)` lise `ctx.data`.
 
 ---
 
