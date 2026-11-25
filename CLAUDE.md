@@ -262,10 +262,10 @@ python import_questions.py backend/questions.csv
 | `libInitNew()` / `updateNewBadge()` | Balise « Nouveau » : `fq_known_<email>` (ids connus) et `fq_new_<email>` (ids nouveaux non vus) ; 1re visite = rien de nouveau |
 | `libQuiz(qs)` | Quiz sur la sélection (25 max, non vues d'abord) via `startThemeQuiz` |
 | `loadProgress()` / `saveProgress()` | localStorage par user email |
-| `submitNewQuestion(e)` | **async** — crée (POST) ou modifie (PATCH) une question selon le mode actif |
+| `adminSubmit(e)` / `admSaveQuestion(d,id)` | **async** — crée (POST) ou modifie (PATCH + remplacement des choix) une question |
 | `adminSearch(val)` | Filtre les questions en live par mot-clé (titre, contenu, thème), affiche jusqu'à 10 résultats |
-| `adminSelectQuestion(id)` | Charge une question dans le formulaire et passe en mode édition |
-| `adminCancelEdit()` | Remet le formulaire en mode création |
+| `adminSelectQuestion(id)` / `adminOpen(id,origin)` | Charge une question dans l'éditeur (choix non mélangés depuis la base) ; `adminOpen` vient aussi du crayon / bouton « + Question » de la Bibliothèque |
+| `adminNew()` | Remet l'éditeur en mode création |
 | `showAdmFeedback(msg, ok)` | Affiche un message de succès/erreur dans le formulaire admin |
 
 ---
@@ -391,3 +391,10 @@ Remplace Révision + Thèmes. Colonne de filtres à gauche (panneau « Filtres �
 - **Moteur** : `quizLaunch(pool,{timer,level,cfg,nav})` ; `state.timer` (0 = sans chrono) et `state.level` remplacent l'ancien `state.difficulty`. `startThemeQuiz` (Bibliothèque / dashboard) = chrono 30 s. Raccourcis clavier 1-4 / A-D / Entrée.
 - **Résultats** : comparaison avec le dernier quiz, réussite par thème, revue dépliable (filtre erreurs), « Refaire les erreurs », « Rejouer », « Erreurs en Bibliothèque ».
 - **Classement** : le score n'est envoyé que si le quiz compte ≥ 10 questions (`QZ_MIN_RANKED`) ; `difficulty` = « niveau|chrono ».
+
+---
+
+## Admin et LaTeX
+- **LaTeX** : KaTeX 0.16 chargé depuis jsDelivr (`<head>`). `rt(texte)` → HTML sûr (texte échappé, maths rendues) ; délimiteurs `$…$`, `\(…\)` en ligne, `$$…$$`, `\[…\]` en bloc, `\$` = dollar littéral ; `rtCheck()` renvoie les erreurs de syntaxe. Utilisé pour énoncés, réponses et corrections (quiz, Bibliothèque, revue des résultats, aperçu admin). Sans KaTeX (hors ligne) le texte s'affiche brut.
+- **Éditeur** (`#screen-admin`, onglet « Éditeur ») : deux colonnes, saisie à gauche (classement, énoncé + insertions LaTeX rapides, 4 réponses dont la bonne se choisit en cliquant la lettre, correction, étiquettes), aperçu en direct à droite (vue Quiz / Bibliothèque) et contrôles (champs, LaTeX, doublon) ; `Ctrl/⌘ + Entrée` enregistre. Accessible par le menu avatar, par « + Question » (en-tête de la Bibliothèque) et par le crayon de chaque carte (admin seulement).
+- **Import en masse** (onglet « Import en masse ») : CSV collé ou fichier, même format que `import_questions.py` (+ `companies;jobs;desks` séparés par `|`), parseur CSV avec guillemets, aperçu ligne par ligne (valide / erreur / déjà en base), import par paquets de 50 avec annulation du paquet si l'insertion des choix échoue.
