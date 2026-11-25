@@ -53,11 +53,14 @@ La transition est gérée par les classes CSS `.page-out` et `.page-in`.
 #screen-admin       ← Panneau admin : ajout de questions directement en base
 ```
 
-### Navigation (onglets en haut)
+### Navigation et header (v2, style jetbrains.com)
 ```
-MARCHÉS | QUIZ | RÉVISION | THÈMES | CLASSEMENT | + ADMIN
+Logo | Marchés  Quiz  Révision  Thèmes  Classement          [Rechercher ⌘K] [Passer Pro] (KC)
 ```
-L'onglet ADMIN est affiché en or. À terme, le masquer pour les non-dev via `updateUserUI()` selon `currentUser.plan`.
+- Header **collant** (`#app-header`, fond noir translucide + flou, bordure au défilement via `#page-app` scroll), liens en **Inter 15 px** casse normale (classe `.nav-tab`, ids `nav-…` inchangés, actif = blanc + trait), burger ≤ 980 px (`toggleNavMenu`).
+- **Passer Pro** (`#btn-upgrade`) : pilule sombre à contour dégradé, Free seulement. **Avatar** à initiales (`renderAccount()`) + menu (`#hd-menu` : nom, e-mail, plan, Mon espace, Classement, **Admin** (`#nav-admin`, admin seulement), Passer Pro, Se déconnecter).
+- **Recherche globale** : bouton du header et Ctrl/Cmd K → `window.dashSearch()` (palette du dashboard) depuis n'importe quel écran.
+- `#page-app.page-in` n'a plus de `transform` (sinon les éléments `position:fixed` du dashboard — tiroir, détail, palette — défilent avec la page).
 
 ---
 
