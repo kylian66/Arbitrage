@@ -1314,7 +1314,7 @@ ST = S0 * np.<span class="f">exp</span>((mu - <span class="n">0.5</span>*sigma**
           <div class="lib-side-top"><span>Filtres</span><button class="dbtn ghost" onclick="libFilters(false)">Fermer</button></div>
           <div class="lb-search-w"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input class="lb-search" id="lib-q" placeholder="Rechercher une question…" oninput="libSearch(this.value)" autocomplete="off"></div>
           <div id="lib-facets"></div>
-          <button class="lib-go lib-side-done" onclick="libFilters(false)">Voir les r&#233;sultats</button>
+          <button class="lib-go lib-side-done" id="lib-done" onclick="libFilters(false)">Voir les r&#233;sultats</button>
         </aside>
         <section>
           <div class="lib-bar">
@@ -1945,11 +1945,12 @@ function selectDiff(el){document.querySelectorAll('.diff-btn').forEach(b=>b.clas
 
 // ════════════ BIBLIOTHÈQUE ════════════
 const LIB_CATS=[['macro','Macroéconomie','MC'],['market','Finance de marché','MK'],['python','Python Finance','PY'],['brain','Brain Teasers','BR']];
-const LIB_GROUPS=[['cat','Catégorie'],['theme','Thème'],['company','Entreprise'],['job','Métier'],['desk','Desk'],['diff','Difficulté'],['status','Statut']];
+const LIB_GROUPS=[['cat','Catégorie'],['theme','Thème'],['company','Entreprise'],['job','Métier'],['desk','Desk'],['diff','Difficulté'],['access','Accès'],['status','Statut']];
 const LIB_DIFF={1:'Facile',2:'Moyen',3:'Difficile'};
+const LIB_ACC={free:'Gratuites',premium:'Premium'};
 const LIB_STAT={new:'Nouvelles',unseen:'Non vues',seen:'Vues',wrong:'À revoir'};
-const LIB_FIXED=['cat','diff','status'];
-let lib={q:'',f:{cat:new Set(),theme:new Set(),company:new Set(),job:new Set(),desk:new Set(),diff:new Set(),status:new Set()},sort:'new',view:'q',shown:30,shut:{},_list:[],_themes:[]};
+const LIB_FIXED=['cat','diff','status','access'];
+let lib={q:'',f:{cat:new Set(),theme:new Set(),company:new Set(),job:new Set(),desk:new Set(),diff:new Set(),access:new Set(),status:new Set()},sort:'new',view:'q',shown:30,shut:{},_list:[],_themes:[]};
 let newSet=new Set(), tagCols=false;
 const libEsc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const libNorm=s=>String(s??'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
@@ -1981,6 +1982,7 @@ function libVals(q,g){
   switch(g){
     case 'cat':return [q.cat];case 'theme':return [q.topic];case 'company':return q.companies||[];case 'job':return q.jobs||[];case 'desk':return q.desks||[];
     case 'diff':return [String(q.difficulty||2)];
+    case 'access':return [q.isPremium?'premium':'free'];
     case 'status':{const s=libStatus(q),r=[s.seen?'seen':'unseen'];if(s.wrong)r.push('wrong');if(s.isNew)r.push('new');return r;}
   }return [];
 }
@@ -1989,7 +1991,7 @@ function libMatch(q,skip){
   for(const g in lib.f){if(g===skip)continue;const s=lib.f[g];if(s.size&&!libVals(q,g).some(v=>s.has(v)))return false;}
   return true;
 }
-function libLabel(g,v){return g==='cat'?libCatName(v):g==='diff'?LIB_DIFF[v]:g==='status'?LIB_STAT[v]:v;}
+function libLabel(g,v){return g==='cat'?libCatName(v):g==='diff'?LIB_DIFF[v]:g==='status'?LIB_STAT[v]:g==='access'?LIB_ACC[v]:v;}
 function libIcon(g,k){
   if(g==='company')return `<img src="logos/${libSlug(k)}.png" alt="" onerror="this.remove()">`;
   if(g==='cat')return `<span class="dot" style="background:var(--c-${k})"></span>`;
@@ -2009,12 +2011,13 @@ function libFacetOpts(g){
   const all=libAll(),cnt=new Map();
   all.forEach(q=>{if(libMatch(q,g))libVals(q,g).forEach(v=>cnt.set(v,(cnt.get(v)||0)+1));});
   let keys;
-  if(g==='cat')keys=LIB_CATS.map(c=>c[0]);else if(g==='diff')keys=['1','2','3'];else if(g==='status')keys=['new','unseen','seen','wrong'];
+  if(g==='cat')keys=LIB_CATS.map(c=>c[0]);else if(g==='diff')keys=['1','2','3'];else if(g==='access')keys=['free','premium'];else if(g==='status')keys=['new','unseen','seen','wrong'];
   else{const p=new Set();all.forEach(q=>libVals(q,g).forEach(v=>p.add(v)));keys=[...p].sort((a,b)=>a.localeCompare(b,'fr'));}
   return keys.map(k=>[k,cnt.get(k)||0]);
 }
 function renderLibFacets(){
   document.getElementById('lib-facets').innerHTML=LIB_GROUPS.map(([g,title])=>{
+    if(g==='access'&&currentUser?.plan==='Free')return '';   // un compte Free ne reçoit pas les premium
     let opts=libFacetOpts(g);const dyn=!LIB_FIXED.includes(g);
     if(dyn)opts=opts.filter(([k,n])=>n>0||lib.f[g].has(k));
     if(dyn&&!opts.length){const any=libAll().some(q=>libVals(q,g).length);return `<div class="lf-grp"><div class="lf-h" style="cursor:default">${title}</div><div class="lf-empty">${any?'Aucun choix pour cette sélection.':'Pas encore d’étiquettes.'}</div></div>`;}
@@ -2033,6 +2036,7 @@ function renderLibBar(){
   document.getElementById('lib-count').innerHTML=`<b>${n}</b> question${n>1?'s':''}`;
   const pool=l.filter(q=>!libLocked(q)),k=Math.min(pool.length,25),qb=document.getElementById('lib-quiz');
   qb.textContent=`▶ Quiz · ${k} question${k>1?'s':''}`;qb.disabled=!k;qb.title=pool.length>25?'Tirage de 25 questions dans la sélection (non vues d’abord)':'';
+  document.getElementById('lib-done').textContent=`Voir ${n} résultat${n>1?'s':''}`;
   const ac=libActiveCount();document.getElementById('lib-fbtn').textContent=ac?`Filtres (${ac})`:'Filtres';
   const chips=[];if(lib.q)chips.push(['q','',`« ${lib.q} »`]);
   for(const g in lib.f)lib.f[g].forEach(v=>chips.push([g,v,libLabel(g,v)]));
@@ -2285,6 +2289,27 @@ const SB_KEY = 'sb_publishable_MiMSVRwDt2oBlhNXYtvUKQ_9RlY7lal';
 // URL du serveur de paiement (paywall/strip.py)
 const CHECKOUT_API = 'http://localhost:4242';
 // Toutes les requêtes REST partent avec le jeton de l'utilisateur connecté : c'est lui qui déclenche les RLS (premium, admin, scores).
+// Jeton expiré (1 h) : un 401 sur l'API Supabase déclenche un refresh puis rejoue la requête une fois
+(function(){
+  const of=window.fetch.bind(window);let pending=null;
+  const refresh=()=>pending||(pending=(async()=>{
+    try{
+      if(!sbSession?.refresh_token)return false;
+      const r=await of(SB_URL+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:sbSession.refresh_token})});
+      if(!r.ok)return false;const d=await r.json();
+      sbSession={...sbSession,access_token:d.access_token,refresh_token:d.refresh_token};localStorage.setItem('sb_session',JSON.stringify(sbSession));return true;
+    }catch(e){return false;}finally{setTimeout(()=>{pending=null;},0);}
+  })());
+  window.fetch=async function(url,opts){
+    const res=await of(url,opts);
+    const u=typeof url==='string'?url:'';
+    if(res.status!==401||!(u.startsWith(SB_URL+'/rest/v1')||u.startsWith(SB_URL+'/auth/v1/user')))return res;
+    const sent=(opts?.headers?.Authorization||'').replace('Bearer ','');
+    if(!sent||sent===SB_KEY||!sbSession)return res;
+    if(sent===sbSession.access_token&&!(await refresh()))return res;
+    return of(url,{...opts,headers:{...opts.headers,'Authorization':'Bearer '+sbSession.access_token}});
+  };
+})();
 function sbHeaders(){return {'apikey':SB_KEY,'Authorization':'Bearer '+(sbSession?.access_token||SB_KEY),'Content-Type':'application/json'};}
 
 // ════════════ ADMIN ════════════

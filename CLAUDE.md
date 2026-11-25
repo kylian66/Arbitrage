@@ -329,7 +329,7 @@ choice_1;is_correct_1;choice_2;is_correct_2;choice_3;is_correct_3;choice_4;is_co
 - **Régénérer la clé Stripe** (l'ancienne `sk_test_` a été committée) et créer un prix récurrent → `STRIPE_PRICE_ID`
 - Importer les questions `python`
 - Teaser premium pour les comptes Free (RPC `premium_counts()` déjà dans le schéma, pas encore utilisée par le front)
-- Refresh token Supabase (la session expire au bout d'1 h) ; échapper `user_name` dans le leaderboard (innerHTML)
+- Échapper `user_name` dans le leaderboard (innerHTML)
 - Déploiement public (remplacer `CHECKOUT_API`, `FRONTEND_URL`, `ALLOWED_ORIGINS`)
 
 ---
