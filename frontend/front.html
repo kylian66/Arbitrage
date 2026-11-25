@@ -690,7 +690,16 @@
   .pop>button:disabled{opacity:.35;cursor:not-allowed;} .pop>button.danger{color:var(--red);}
   .pop input,.cmd input{width:100%;background:#0e0e10;border:1px solid var(--border);border-radius:10px;padding:10px 12px;color:#fff;font-family:var(--font);font-size:15px;}
   .pop input:focus,.cmd input:focus{outline:none;border-color:#a48bff;}
-  .pop-l{max-height:280px;overflow:auto;margin-top:8px;} .pop-l span,.cmd-l span{color:var(--text3);font-size:12.5px;white-space:nowrap;}
+  .pop-l{max-height:280px;overflow:auto;margin-top:8px;} .pop-l .sb,.cmd-l .sb{color:var(--text3);font-size:12.5px;white-space:nowrap;font-style:normal;}
+  .pl{display:inline-flex;align-items:center;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .lg{display:inline-block;position:relative;width:22px;height:22px;border-radius:50%;vertical-align:-6px;margin-right:9px;overflow:hidden;background:hsl(var(--h) 50% 36%);flex-shrink:0;}
+  .lg i{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:600 9px var(--font);font-style:normal;color:#fff;letter-spacing:0;}
+  .lg img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;padding:3px;box-sizing:border-box;}
+  .dd-head .lg,.dd-head .flag{width:28px;height:28px;margin-right:0;vertical-align:middle;}
+  .chips{flex-wrap:wrap;padding-top:2px;} .chips .chipx{font-size:13px;gap:6px;} .chips .flag{width:16px;height:16px;margin-right:0;vertical-align:middle;}
+  .cal th:nth-child(2){text-align:left;}
+  .tbl th .flag{width:16px;height:16px;margin-right:6px;vertical-align:-3px;}
+  .pl .lg,.pl .flag{margin-right:9px;}
   .pop-e{padding:12px;color:var(--text3);font-size:14px;}
   #dash-cmd{z-index:80;align-items:flex-start;padding-top:12vh;}
   .cmd{width:min(640px,100%);background:var(--bg2);border:1px solid var(--border2);border-radius:18px;padding:12px;box-shadow:0 30px 80px rgba(0,0,0,.7);}
@@ -2903,29 +2912,30 @@ function hash(s){let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.cha
 const uid=p=>p+'_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 
 // ── Limites Free / Pro (côté interface uniquement) ──
-const LIM={pages:2,widgets:6,added:15};
+const LIM={pages:1,widgets:5,added:15};
 const isPro=()=>{const p=(typeof currentUser!=='undefined'&&currentUser&&currentUser.plan)||'Free';return p==='Pro'||p==='admin';};
 
 // ── Registre de symboles (valeurs fictives) ──
 const S={},DEP={};
 function reg(sym,n,open,dec,vol,kind,grp){const r=rng(hash(sym)),k=kind==='px'?open:1,last=open+gauss(r)*vol*6*k;return S[sym]={sym,n,open,last,hi:Math.max(open,last),lo:Math.min(open,last),dec,vol,kind,grp,next:0,dir:0};}
 function derive(sym,n,legs,fn,dec,kind,grp){const o=fn(...legs.map(l=>S[l].open)),l=fn(...legs.map(l=>S[l].last));S[sym]={sym,n,open:o,last:l,hi:Math.max(o,l),lo:Math.min(o,l),dec,kind,grp,legs,fn,dir:0};legs.forEach(g=>(DEP[g]=DEP[g]||[]).push(sym));}
-const IDX=[['SPX','S&P 500',5234],['NDX','Nasdaq 100',18210],['DJI','Dow Jones',39100],['RUT','Russell 2000',2060],['CAC','CAC 40',8040],['DAX','DAX',17890],['SX5E','Euro Stoxx 50',4980],['SXXP','Stoxx Europe 600',510],['UKX','FTSE 100',7950],['SMI','SMI',11400],['NKY','Nikkei 225',38400],['HSI','Hang Seng',16800],['SHC','Shanghai',3050]];
+const IDX=[['SPX','S&P 500',5234],['NDX','Nasdaq 100',18210],['DJI','Dow Jones',39100],['RUT','Russell 2000',2060],['CAC','CAC 40',8040],['DAX','DAX',17890],['SX5E','Euro Stoxx 50',4980],['SXXP','Stoxx Europe 600',510],['UKX','FTSE 100',7950],['SMI','SMI',11400],['NKY','Nikkei 225',38400],['HSI','Hang Seng',16800],['SHC','Shanghai',3050],['IBEX','IBEX 35',10800],['MIB','FTSE MIB',33500],['AEX','AEX',880],['BEL','BEL 20',3950],['OMX','OMX Stockholm 30',2400],['OBX','OBX Oslo',1380],['KOSPI','KOSPI',2700],['ASX','ASX 200',7700],['TSX','S&P/TSX',21800],['BVSP','Bovespa',128000],['SENSEX','BSE Sensex',73000],['NIFTY','Nifty 50',22100]];
 IDX.forEach(([k,n,o])=>reg('IDX.'+k,n,o,2,.0003,'px','idx'));
 const MATK=['3M','6M','1Y','2Y','3Y','5Y','7Y','10Y','20Y','30Y'],matL=m=>m.replace('Y','A');
 const CTRY=[['US','États-Unis',[5.35,5.28,4.98,4.60,4.40,4.25,4.28,4.31,4.62,4.50]],['DE','Allemagne',[3.70,3.55,3.20,2.90,2.75,2.60,2.55,2.45,2.65,2.55]],['FR','France',[3.70,3.58,3.28,3.02,2.92,2.90,2.98,3.00,3.35,3.45]],['IT','Italie',[3.65,3.60,3.30,3.15,3.20,3.45,3.65,3.85,4.25,4.50]],['ES','Espagne',[3.68,3.57,3.25,3.00,2.95,3.05,3.20,3.30,3.60,3.80]],['GB','Royaume-Uni',[5.20,5.10,4.75,4.35,4.15,4.05,4.10,4.20,4.65,4.55]],['JP','Japon',[-.05,.05,.10,.20,.30,.45,.60,.75,1.40,1.65]],['CH','Suisse',[1.40,1.30,1.15,1.00,.95,.90,.95,.90,1.00,1.05]],['CA','Canada',[4.90,4.80,4.45,4.05,3.85,3.70,3.70,3.60,3.85,3.65]],['AU','Australie',[4.30,4.25,4.05,3.95,3.90,3.95,4.10,4.25,4.65,4.80]],
  ['NL','Pays-Bas',[3.68,3.55,3.20,2.90,2.78,2.65,2.62,2.55,2.75,2.70]],['BE','Belgique',[3.68,3.56,3.24,2.98,2.90,2.88,3.00,3.05,3.35,3.50]],['PT','Portugal',[3.67,3.55,3.22,2.95,2.88,2.85,2.95,3.05,3.40,3.55]],['SE','Suède',[3.80,3.70,3.30,2.90,2.75,2.60,2.60,2.50,2.80,2.85]],['NO','Norvège',[4.20,4.10,3.90,3.70,3.55,3.50,3.55,3.60,3.70,3.75]],['CN','Chine',[1.60,1.70,1.75,1.90,2.00,2.15,2.30,2.45,2.65,2.70]]];
 CTRY.forEach(([c,n,v])=>MATK.forEach((m,i)=>reg(`GOV.${c}.${m}`,`${n} ${matL(m)}`,v[i],3,.004,'yld','gov')));
-const CMD=[['BRENT','Brent',84.2,2],['WTI','WTI',79.6,2],['TTF','Gaz TTF',27.4,2],['HH','Gaz Henry Hub',1.85,3],['GOLD','Or',2180,2],['SILVER','Argent',24.8,3],['PLAT','Platine',910,2],['COPPER','Cuivre',4.05,3],['WHEAT','Blé',560,2],['CORN','Maïs',440,2]];
+const CMD=[['BRENT','Brent',84.2,2],['WTI','WTI',79.6,2],['TTF','Gaz TTF',27.4,2],['HH','Gaz Henry Hub',1.85,3],['GOLD','Or',2180,2],['SILVER','Argent',24.8,3],['PLAT','Platine',910,2],['COPPER','Cuivre',4.05,3],['WHEAT','Blé',560,2],['CORN','Maïs',440,2],['PALL','Palladium',1000,2],['ALU','Aluminium',2300,2],['NICKEL','Nickel',17500,2],['ZINC','Zinc',2500,2],['SOY','Soja',1180,2],['SUGAR','Sucre',22,2],['COFFEE','Café',2.15,3],['COCOA','Cacao',9800,2],['COTTON','Coton',82,2],['CATTLE','Bétail',185,2],['URAN','Uranium',90,2],['CARBON','Carbone UE',65,2]];
 CMD.forEach(([k,n,o,d])=>reg('CMD.'+k,n,o,d,.0008,'px','cmd'));
 [['ITRAXX','iTraxx Main',55],['XOVER','iTraxx Crossover',300],['CDXIG','CDX IG',52],['CDXHY','CDX HY',340]].forEach(([k,n,o])=>reg('CRD.'+k,n,o,1,o*.0012,'spr','crd'));
 derive('CRD.OAT','OAT – Bund 10A',['GOV.FR.10Y','GOV.DE.10Y'],(a,b)=>(a-b)*100,1,'spr','crd');
 derive('CRD.BTP','BTP – Bund 10A',['GOV.IT.10Y','GOV.DE.10Y'],(a,b)=>(a-b)*100,1,'spr','crd');
 derive('CRD.BONO','Bonos – Bund 10A',['GOV.ES.10Y','GOV.DE.10Y'],(a,b)=>(a-b)*100,1,'spr','crd');
-[['VIX','VIX',14.8],['VIX3M','VIX 3 mois',16.6],['VVIX','VVIX',86],['VSTOXX','VSTOXX',15.9],['MOVE','MOVE',98],['SKEW','CBOE SKEW',132]].forEach(([k,n,o])=>reg('VOL.'+k,n,o,2,.003,'px','vol'));
-const SWC=[['EUR','Swap EUR',[3.10,2.85,2.90,2.70]],['USD','Swap USD',[4.50,4.10,4.00,3.90]],['ESTR','OIS €STR',[3.05,2.80,2.83,2.65]],['SOFR','OIS SOFR',[4.45,4.05,3.95,3.80]]],SWT=['2Y','5Y','10Y','30Y'];
-SWC.forEach(([c,n,v])=>SWT.forEach((t,i)=>reg(`SWP.${c}.${t}`,`${n} ${matL(t)}`,v[i],3,.004,'yld','swp')));
-const BEC=[['US','États-Unis',[2.40,2.35,2.40]],['EU','Zone euro',[2.10,2.05,2.15]],['GB','Royaume-Uni',[3.40,3.45,3.50]]],BET=['2Y','5Y','10Y'];
+[['PT','Portugal – Bund 10A'],['BE','Belgique – Bund 10A'],['NL','Pays-Bas – Bund 10A'],['US','UST – Bund 10A']].forEach(([c,n])=>derive('CRD.'+(c==='US'?'UST':c),n,['GOV.'+c+'.10Y','GOV.DE.10Y'],(a,b)=>(a-b)*100,1,'spr','crd'));
+[['VIX','VIX',14.8],['VIX3M','VIX 3 mois',16.6],['VVIX','VVIX',86],['VSTOXX','VSTOXX',15.9],['MOVE','MOVE',98],['SKEW','CBOE SKEW',132],['VXN','VXN (Nasdaq)',17.5],['RVX','RVX (Russell 2000)',20],['VXEEM','VXEEM (émergents)',16],['VDAX','VDAX-NEW',15.5]].forEach(([k,n,o])=>reg('VOL.'+k,n,o,2,.003,'px','vol'));
+const SWC=[['E3M','Swap Euribor 3M','EU',[3.15,2.95,2.85,2.80,2.85,2.90,2.95,2.85,2.65],'Euribor 3M'],['E6M','Swap Euribor 6M','EU',[3.25,3.00,2.90,2.85,2.90,2.95,3.00,2.90,2.70],'Euribor 6M'],['ESTR','OIS €STR','EU',[3.05,2.80,2.70,2.65,2.70,2.75,2.80,2.70,2.50],'€STR'],['SOFR','OIS SOFR','US',[4.85,4.30,4.10,3.95,3.90,3.90,3.95,3.85,3.65],'SOFR'],['SONIA','OIS SONIA','GB',[4.90,4.45,4.20,4.00,3.95,3.95,4.00,3.95,3.80],'SONIA'],['SARON','OIS SARON','CH',[1.40,1.20,1.10,1.05,1.10,1.20,1.30,1.30,1.20],'SARON'],['TONA','OIS TONA','JP',[.10,.25,.35,.55,.70,.90,1.20,1.50,1.75],'TONA'],['CORRA','OIS CORRA','CA',[4.50,4.00,3.80,3.60,3.55,3.55,3.60,3.55,3.40],'CORRA'],['AONIA','OIS AONIA','AU',[4.30,4.05,3.95,3.95,4.05,4.25,4.45,4.55,4.60],'AONIA']],SWT=['1Y','2Y','3Y','5Y','7Y','10Y','15Y','20Y','30Y'];
+SWC.forEach(([c,n,z,v])=>SWT.forEach((t,i)=>reg(`SWP.${c}.${t}`,`${n} ${matL(t)}`,v[i],3,.004,'yld','swp')));
+const BEC=[['US','États-Unis',[2.40,2.35,2.40,2.45]],['EU','Zone euro',[2.10,2.05,2.15,2.30]],['GB','Royaume-Uni',[3.40,3.45,3.50,3.35]],['FR','France',[2.00,2.05,2.15,2.30]],['DE','Allemagne',[2.00,2.00,2.10,2.25]],['IT','Italie',[2.15,2.20,2.35,2.50]],['JP','Japon',[.60,.80,1.00,1.20]]],BET=['2Y','5Y','10Y','30Y'];
 BEC.forEach(([c,n,v])=>BET.forEach((t,i)=>reg(`BE.${c}.${t}`,`${n} ${matL(t)}`,v[i],3,.003,'yld','be')));
 
 // ── Catalogue d'actions (valeurs fictives) : TICKER|Nom|cours|capi (Md)|secteur|région|n = Nasdaq 100 ──
@@ -3150,8 +3160,18 @@ const spanLv=(sym,f,extra)=>`<span class="lv" data-s="${sym}" data-f="${f}" ${ex
 
 // ── Drapeaux (dégradés CSS simples, pas d'emoji) ──
 const FLG={US:'linear-gradient(#3c3b6e,#3c3b6e) 0 0/50% 54% no-repeat,repeating-linear-gradient(180deg,#b22234 0 14%,#fff 14% 28%)',DE:'linear-gradient(180deg,#000 33%,#d00 33% 66%,#ffce00 66%)',FR:'linear-gradient(90deg,#0055a4 33%,#fff 33% 66%,#ef4135 66%)',IT:'linear-gradient(90deg,#009246 33%,#fff 33% 66%,#ce2b37 66%)',ES:'linear-gradient(180deg,#aa151b 25%,#f1bf00 25% 75%,#aa151b 75%)',GB:'linear-gradient(#c8102e,#c8102e) center/100% 18% no-repeat,linear-gradient(#c8102e,#c8102e) center/18% 100% no-repeat,linear-gradient(#fff,#fff) center/100% 36% no-repeat,linear-gradient(#fff,#fff) center/36% 100% no-repeat,#012169',JP:'radial-gradient(circle,#bc002d 0 30%,#fff 32%)',CH:'linear-gradient(#fff,#fff) center/60% 18% no-repeat,linear-gradient(#fff,#fff) center/18% 60% no-repeat,#d52b1e',CA:'radial-gradient(circle,#d52b1e 0 16%,transparent 18%),linear-gradient(90deg,#d52b1e 25%,#fff 25% 75%,#d52b1e 75%)',AU:'radial-gradient(circle at 72% 70%,#fff 0 8%,transparent 10%),linear-gradient(#cf142b,#cf142b) 0 0/45% 45% no-repeat,#00247d',EU:'radial-gradient(circle,#ffcc00 0 22%,transparent 24%),#003399',
- NL:'linear-gradient(180deg,#ae1c28 33%,#fff 33% 66%,#21468b 66%)',BE:'linear-gradient(90deg,#000 33%,#fdda24 33% 66%,#ef3340 66%)',PT:'linear-gradient(90deg,#006600 40%,#ff0000 40%)',SE:'linear-gradient(#fecc00,#fecc00) 32% 0/18% 100% no-repeat,linear-gradient(#fecc00,#fecc00) 0 50%/100% 18% no-repeat,#006aa7',NO:'linear-gradient(#00205b,#00205b) 30% 0/10% 100% no-repeat,linear-gradient(#00205b,#00205b) 0 50%/100% 10% no-repeat,linear-gradient(#fff,#fff) 30% 0/22% 100% no-repeat,linear-gradient(#fff,#fff) 0 50%/100% 22% no-repeat,#ba0c2f',CN:'radial-gradient(circle at 25% 30%,#ffde00 0 12%,transparent 14%),#de2910'};
-const flag=c=>`<span class="flag" style="background:${FLG[c]||'#444'}"></span>`;
+ NL:'linear-gradient(180deg,#ae1c28 33%,#fff 33% 66%,#21468b 66%)',BE:'linear-gradient(90deg,#000 33%,#fdda24 33% 66%,#ef3340 66%)',PT:'linear-gradient(90deg,#006600 40%,#ff0000 40%)',SE:'linear-gradient(#fecc00,#fecc00) 32% 0/18% 100% no-repeat,linear-gradient(#fecc00,#fecc00) 0 50%/100% 18% no-repeat,#006aa7',NO:'linear-gradient(#00205b,#00205b) 30% 0/10% 100% no-repeat,linear-gradient(#00205b,#00205b) 0 50%/100% 10% no-repeat,linear-gradient(#fff,#fff) 30% 0/22% 100% no-repeat,linear-gradient(#fff,#fff) 0 50%/100% 22% no-repeat,#ba0c2f',CN:'radial-gradient(circle at 25% 30%,#ffde00 0 12%,transparent 14%),#de2910',HK:'radial-gradient(circle,#fff 0 20%,transparent 22%),#de2910',KR:'radial-gradient(circle,#cd2e3a 0 22%,#0047a0 24% 34%,transparent 36%),#fff',IN:'radial-gradient(circle,#000080 0 10%,transparent 12%),linear-gradient(180deg,#ff9933 33%,#fff 33% 66%,#138808 66%)',NZ:'radial-gradient(circle at 72% 60%,#cc142b 0 8%,transparent 10%),linear-gradient(#cc142b,#cc142b) 0 0/40% 40% no-repeat,#00247d',MX:'linear-gradient(90deg,#006847 33%,#fff 33% 66%,#ce1126 66%)',BR:'radial-gradient(circle,#002776 0 22%,transparent 24%),linear-gradient(#ffdf00,#ffdf00) center/70% 70% no-repeat,#009c3b',ZA:'linear-gradient(180deg,#de3831 48%,#002395 52%),#007a4d'};
+const flag=c=>FLG[c]?`<span class="flag" style="background:${FLG[c]}"></span>`:'';
+const IDXC={SPX:'US',NDX:'US',DJI:'US',RUT:'US',CAC:'FR',DAX:'DE',SX5E:'EU',SXXP:'EU',UKX:'GB',SMI:'CH',NKY:'JP',HSI:'HK',SHC:'CN',IBEX:'ES',MIB:'IT',AEX:'NL',BEL:'BE',OMX:'SE',OBX:'NO',KOSPI:'KR',ASX:'AU',TSX:'CA',BVSP:'BR',SENSEX:'IN',NIFTY:'IN'};
+const CCYC={EUR:'EU',USD:'US',JPY:'JP',GBP:'GB',CHF:'CH',CAD:'CA',AUD:'AU',NZD:'NZ',SEK:'SE',NOK:'NO',CNY:'CN',MXN:'MX',BRL:'BR',ZAR:'ZA'};
+const CRDC={OAT:'FR',BTP:'IT',BONO:'ES',PT:'PT',BE:'BE',NL:'NL',UST:'US',ITRAXX:'EU',XOVER:'EU',CDXIG:'US',CDXHY:'US'};
+const VOLC={VIX:'US',VIX3M:'US',VVIX:'US',SKEW:'US',MOVE:'US',VXN:'US',RVX:'US',VSTOXX:'EU',VXEEM:'',VDAX:'DE'};
+function ctryOf(sym){const [p,a]=sym.split('.');if(p==='GOV'||p==='BE')return a;if(p==='IDX')return IDXC[a];if(p==='CRD')return CRDC[a];if(p==='VOL')return VOLC[a];if(p==='SWP'){const r=SWC.find(x=>x[0]===a);return r&&r[2];}if(p==='X')return CCYC[a.slice(0,3)];if(p==='FX')return CCYC[a];return '';}
+// Logos d'actions : service en ligne (par défaut favicons, sans clé). Pour la vente : logo.dev / Brandfetch avec clé API publique.
+const LOGO_PROVIDER=d=>`https://www.google.com/s2/favicons?domain=${d}&sz=128`;
+const DOM=Object.fromEntries(`AAPL:apple.com MSFT:microsoft.com NVDA:nvidia.com GOOGL:google.com AMZN:amazon.com META:meta.com TSLA:tesla.com AVGO:broadcom.com LLY:lilly.com JPM:jpmorganchase.com V:visa.com UNH:unitedhealthgroup.com XOM:exxonmobil.com MA:mastercard.com JNJ:jnj.com PG:pg.com HD:homedepot.com COST:costco.com MRK:merck.com ABBV:abbvie.com CVX:chevron.com CRM:salesforce.com AMD:amd.com NFLX:netflix.com KO:coca-cola.com PEP:pepsico.com ADBE:adobe.com WMT:walmart.com BAC:bankofamerica.com TMO:thermofisher.com ORCL:oracle.com CSCO:cisco.com MCD:mcdonalds.com ACN:accenture.com ABT:abbott.com DIS:disney.com INTC:intel.com QCOM:qualcomm.com TXN:ti.com GS:goldmansachs.com MS:morganstanley.com CAT:caterpillar.com BA:boeing.com GE:ge.com HON:honeywell.com NKE:nike.com PFE:pfizer.com VZ:verizon.com T:att.com WFC:wellsfargo.com C:citigroup.com IBM:ibm.com AMGN:amgen.com LOW:lowes.com UPS:ups.com NEE:nexteraenergy.com LIN:linde.com PLD:prologis.com SBUX:starbucks.com BKNG:booking.com INTU:intuit.com ISRG:intuitive.com MU:micron.com PYPL:paypal.com BLK:blackrock.com SPGI:spglobal.com LMT:lockheedmartin.com DE:deere.com UBER:uber.com PANW:paloaltonetworks.com MDLZ:mondelezinternational.com GILD:gilead.com ADP:adp.com MC:lvmh.com OR:loreal.com RMS:hermes.com TTE:totalenergies.com SAN:sanofi.com AIR:airbus.com SU:se.com AI:airliquide.com BNP:bnpparibas.com EL:essilorluxottica.com CS:axa.com KER:kering.com SAF:safran-group.com DG:vinci.com BN:danone.com ACA:credit-agricole.com GLE:societegenerale.com ORA:orange.com CAP:capgemini.com STLAP:stellantis.com RI:pernod-ricard.com HO:thalesgroup.com ML:michelin.com PUB:publicisgroupe.com VIE:veolia.com ENGI:engie.com DSY:3ds.com STM:st.com RNO:renaultgroup.com LR:legrand.com SGO:saint-gobain.com SAP:sap.com SIE:siemens.com ALV:allianz.com DTE:telekom.com MBG:mercedes-benz.com BMW:bmwgroup.com VOW3:volkswagen.com BAS:basf.com BAYN:bayer.com ADS:adidas.com DBK:db.com IFX:infineon.com MUV2:munichre.com DHL:dhl.com EOAN:eon.com RWE:rwe.com HEI:heidelbergmaterials.com BEI:beiersdorf.com SHL:siemens-healthineers.com SHEL:shell.com AZN:astrazeneca.com HSBA:hsbc.com ULVR:unilever.com BP:bp.com GSK:gsk.com RIO:riotinto.com BATS:bat.com DGE:diageo.com LSEG:lseg.com BARC:barclays.com LLOY:lloydsbankinggroup.com GLEN:glencore.com REL:relx.com VOD:vodafone.com ASML:asml.com NESN:nestle.com NOVN:novartis.com ROG:roche.com UBSG:ubs.com NOVO:novonordisk.com SANT:santander.com IBE:iberdrola.com ITX:inditex.com ENI:eni.com ISP:intesasanpaolo.com UCG:unicreditgroup.eu ENEL:enel.com PRX:prosus.com INGA:ing.com ABI:ab-inbev.com ADYEN:adyen.com VOLV:volvogroup.com`.split(' ').map(x=>x.split(':')));
+const logo=sym=>{const tk=sym.slice(3),d=DOM[tk];return `<span class="lg" style="--h:${hash(tk)%360}"><i>${esc(tk.slice(0,2))}</i>${d?`<img src="${LOGO_PROVIDER(d)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</span>`;};
+const iconOf=sym=>sym.startsWith('EQ.')?logo(sym):flag(ctryOf(sym));
 
 // ── Widgets ──
 let govMode='last';
@@ -3162,18 +3182,18 @@ const tableOf=(head,rows)=>`<table class="tbl"><thead><tr>${head.map(h=>`<th>${h
 const rxb=k=>`<button class="rx" data-rm="${k}" title="Retirer">×</button>`;
 const EMPTY='<div class="wd-empty">Rien à afficher. Utilise <b>+</b> pour ajouter des instruments.</div>';
 const fcell=(s,f)=>f==='last'?lvt(s,'last'):(f==='open'||f==='hi'||f==='lo')?`<td class="lv mut" data-s="${s}" data-f="${f}" data-nc></td>`:lv(s,f);
-const nameOf=s=>s.startsWith('EQ.')?`${S[s].n}<span class="tk">${s.slice(3)}</span>`:S[s].n;
+const nameOf=s=>iconOf(s)+(s.startsWith('EQ.')?`${S[s].n}<span class="tk">${s.slice(3)}</span>`:S[s].n);
 function symTable(it,head,fields){
   const L=(it.cfg.syms||[]).filter(s=>S[s]);if(!L.length)return EMPTY;
   return tableOf(head,L.map(s=>`<tr data-open="${s}"><td class="nm">${nameOf(s)}${rxb(s)}</td>${fields.map(f=>fcell(s,f)).join('')}</tr>`).join(''));
 }
 // widgets « liste de symboles » : recherche filtrée par type, ajout / retrait dans cfg.syms
-const symPick=types=>({cands:(it,q)=>search(q,types).filter(s=>!(it.cfg.syms||[]).includes(s.sym)).map(s=>({k:s.sym,label:s.n,sub:(PREFIX_LBL[s.sym.split('.')[0]]||'')+' · '+tkOf(s)})),add:(it,k)=>{(it.cfg.syms=it.cfg.syms||[]).push(k);}});
-const defSyms=pre=>()=>({syms:Object.keys(S).filter(k=>k.startsWith(pre))});
-W.indices=Object.assign({t:'Indices',f:'mk',w:6,h:6,mw:4,mh:3,d:'Indices mondiaux : dernier, variation, ouverture, haut et bas. Ajoutables.',cfg:defSyms('IDX.'),r:it=>symTable(it,['Indice','Dernier','Var.','Var. %','Haut','Bas'],['last','chg','pct','hi','lo'])},symPick(['IDX']));
-W.commodities=Object.assign({t:'Matières premières',f:'fx',w:5,h:5,mw:4,mh:3,d:'Pétrole, gaz, métaux, agricoles. Ajoutables.',cfg:defSyms('CMD.'),r:it=>symTable(it,['Produit','Dernier','Var.','Var. %'],['last','chg','pct'])},symPick(['CMD']));
+const symPick=types=>({cands:(it,q)=>search(q,types).filter(s=>!(it.cfg.syms||[]).includes(s.sym)).map(s=>({k:s.sym,label:s.n,ico:iconOf(s.sym),sub:(PREFIX_LBL[s.sym.split('.')[0]]||'')+' · '+tkOf(s)})),add:(it,k)=>{(it.cfg.syms=it.cfg.syms||[]).push(k);}});
+const defSyms=(pre,n)=>()=>({syms:Object.keys(S).filter(k=>k.startsWith(pre)).slice(0,n)});
+W.indices=Object.assign({t:'Indices',f:'mk',w:6,h:6,mw:4,mh:3,d:'Indices mondiaux : dernier, variation, ouverture, haut et bas. Ajoutables.',cfg:defSyms('IDX.',13),r:it=>symTable(it,['Indice','Dernier','Var.','Var. %','Haut','Bas'],['last','chg','pct','hi','lo'])},symPick(['IDX']));
+W.commodities=Object.assign({t:'Matières premières',f:'fx',w:5,h:5,mw:4,mh:3,d:'Pétrole, gaz, métaux, agricoles. Ajoutables.',cfg:defSyms('CMD.',10),r:it=>symTable(it,['Produit','Dernier','Var.','Var. %'],['last','chg','pct'])},symPick(['CMD']));
 W.credit=Object.assign({t:'Crédit & spreads',f:'fi',w:4,h:4,mw:3,mh:3,d:'iTraxx, CDX et spreads souverains vs Bund (en pb). Ajoutables.',cfg:()=>({syms:['CRD.ITRAXX','CRD.XOVER','CRD.CDXIG','CRD.CDXHY','CRD.OAT','CRD.BTP','CRD.BONO']}),r:it=>symTable(it,['Indice','Niveau (pb)','Var.'],['last','chg'])},symPick(['CRD']));
-W.vol=Object.assign({t:'Volatilité',f:'vo',w:4,h:4,mw:3,mh:3,d:'VIX, VVIX, VSTOXX, MOVE, SKEW. Ajoutables.',cfg:defSyms('VOL.'),r:it=>symTable(it,['Indice','Dernier','Var.','Var. %'],['last','chg','pct'])},symPick(['VOL']));
+W.vol=Object.assign({t:'Volatilité',f:'vo',w:4,h:4,mw:3,mh:3,d:'VIX, VVIX, VSTOXX, MOVE, SKEW. Ajoutables.',cfg:defSyms('VOL.',6),r:it=>symTable(it,['Indice','Dernier','Var.','Var. %'],['last','chg','pct'])},symPick(['VOL']));
 W.watchlist=Object.assign({t:'Watchlist',f:'mk',w:4,h:5,mw:3,mh:3,d:'Ta liste : actions, indices, matières, taux, devises… Tout instrument est ajoutable.',cfg:()=>({syms:['EQ.AAPL','EQ.MSFT','EQ.NVDA','EQ.AIR','EQ.MC','EQ.TTE','EQ.SAN','EQ.BNP']}),r:it=>symTable(it,['Instrument','Dernier','Var.','Var. %'],['last','chg','pct'])},symPick(null));
 W.govies={t:'Taux souverains',f:'fi',w:12,h:6,mw:7,mh:4,d:'Matrice pays × maturité, rendements en direct. Pays et maturités ajoutables.',
   cfg:()=>({ctry:CTRY.slice(0,10).map(c=>c[0]),mats:MATK.slice()}),
@@ -3188,9 +3208,13 @@ W['fx-matrix']={t:'Devises : cours croisés',f:'fx',w:6,h:5,mw:5,mh:4,d:'Matrice
   add:(it,k)=>{it.cfg.ccys=CUR.map(c=>c[0]).filter(c=>it.cfg.ccys.includes(c)||c===k);},
   rm:(it,k)=>{it.cfg.ccys=it.cfg.ccys.filter(c=>c!==k);},
   r:it=>{const cc=CUR.filter(c=>it.cfg.ccys.includes(c[0]));if(cc.length<2)return EMPTY;
-    return `<table class="tbl mx"><thead><tr><th>1 unité =</th>${cc.map(([c])=>`<th>${c}${rxb(c)}</th>`).join('')}</tr></thead><tbody>${cc.map(([b])=>`<tr><td class="nm">${b}</td>${cc.map(([q])=>b===q?'<td class="diag">–</td>':(s=>`<td class="lv" data-s="${s}" data-f="last" data-fl data-open="${s}"></td>`)(fxSym(b,q))).join('')}</tr>`).join('')}</tbody></table>`;}};
-W['swap-ois']={t:'Swaps & OIS',f:'fi',w:5,h:3,mw:4,mh:3,d:'Taux de swap et OIS par maturité (EUR, USD).',r:()=>tableOf(['Maturité',...SWC.map(c=>c[1])],SWT.map(t=>`<tr><td class="nm">${matL(t)}</td>${SWC.map(([c])=>{const s=`SWP.${c}.${t}`;return `<td class="lv" data-s="${s}" data-f="last" data-fl data-open="${s}"></td>`;}).join('')}</tr>`).join('')).replace('class="tbl"','class="tbl mx"')};
-W.breakevens={t:'Inflation (breakevens)',f:'fi',w:4,h:3,mw:3,mh:3,d:'Points morts d\'inflation 2 / 5 / 10 ans.',r:()=>tableOf(['Zone',...BET.map(matL)],BEC.map(([c,n])=>`<tr><td class="nm">${n}</td>${BET.map(t=>{const s=`BE.${c}.${t}`;return `<td class="lv" data-s="${s}" data-f="last" data-fl data-open="${s}"></td>`;}).join('')}</tr>`).join('')).replace('class="tbl"','class="tbl mx"')};
+    return `<table class="tbl mx"><thead><tr><th>1 unité =</th>${cc.map(([c])=>`<th>${flag(CCYC[c])}${c}${rxb(c)}</th>`).join('')}</tr></thead><tbody>${cc.map(([b])=>`<tr><td class="nm">${flag(CCYC[b])}${b}</td>${cc.map(([q])=>b===q?'<td class="diag">–</td>':(s=>`<td class="lv" data-s="${s}" data-f="last" data-fl data-open="${s}"></td>`)(fxSym(b,q))).join('')}</tr>`).join('')}</tbody></table>`;}};
+W['swap-ois']=Object.assign({t:'Swaps & OIS',f:'fi',w:6,h:4,mw:4,mh:3,d:'Taux de swap et OIS par taux de référence (Euribor, €STR, SOFR, SONIA, SARON, TONA…). Références et maturités ajoutables.',cfg:()=>({refs:['E3M','ESTR','SOFR','SONIA'],mats:['2Y','5Y','10Y','30Y']}),
+  r:it=>{const rs=SWC.filter(c=>it.cfg.refs.includes(c[0])),ms=SWT.filter(t=>it.cfg.mats.includes(t));if(!rs.length||!ms.length)return EMPTY;
+    return tableOf(['Maturité',...rs.map(c=>`${flag(c[2])}${c[4]}${rxb('A:'+c[0])}`)],ms.map(t=>`<tr><td class="nm">${matL(t)}${rxb('B:'+t)}</td>${rs.map(([c])=>{const s=`SWP.${c}.${t}`;return `<td class="lv" data-s="${s}" data-f="last" data-fl data-open="${s}"></td>`;}).join('')}</tr>`).join('')).replace('class="tbl"','class="tbl mx"');}},dualPick('refs',SWC,'mats',SWT,'Taux de référence','Maturité'));
+W.breakevens=Object.assign({t:'Inflation (breakevens)',f:'fi',w:5,h:3,mw:3,mh:3,d:'Points morts d\'inflation par zone et maturité. Zones et maturités ajoutables.',cfg:()=>({zones:['US','EU','GB'],mats:['2Y','5Y','10Y']}),
+  r:it=>{const zs=BEC.filter(c=>it.cfg.zones.includes(c[0])),ms=BET.filter(t=>it.cfg.mats.includes(t));if(!zs.length||!ms.length)return EMPTY;
+    return tableOf(['Zone',...ms.map(t=>matL(t)+rxb('B:'+t))],zs.map(([c,n])=>`<tr><td class="nm">${flag(c)}${n}${rxb('A:'+c)}</td>${ms.map(t=>{const s=`BE.${c}.${t}`;return `<td class="lv" data-s="${s}" data-f="last" data-fl data-open="${s}"></td>`;}).join('')}</tr>`).join('')).replace('class="tbl"','class="tbl mx"');}},dualPick('zones',BEC,'mats',BET,'Zone','Maturité'));
 // Heatmap (treemap) : surface = capitalisation, couleur = variation, flash au tick
 function squarify(items,x,y,w,h){const out=[];let rest=items.slice(),rx=x,ry=y,rw=w,rh=h;
   const worst=(row,side,sc)=>{const s=row.reduce((a,b)=>a+b.v,0)*sc,mx=Math.max(...row.map(r=>r.v*sc)),mn=Math.min(...row.map(r=>r.v*sc));return Math.max(side*side*mx/(s*s),s*s/(side*side*mn));};
@@ -3207,17 +3231,36 @@ W.heatmap={t:'Heatmap',f:'mk',w:6,h:6,mw:3,mh:3,sel:IDXSEL,sized:1,d:'Heatmap de
     return `<div class="tmap" style="height:${sz.h}px">${rs.map(r=>{const w=r.w-2,h=r.h-2,big=Math.sqrt(w*h),fs=Math.max(10,Math.min(22,big/5.5)),cl=(w<30||h<20)?' x0':(w<62||h<40)?' x1':'';
       return `<div class="tm${cl}" data-open="EQ.${r.it.e.tk}" data-tile="EQ.${r.it.e.tk}" style="left:${r.x+1}px;top:${r.y+1}px;width:${w}px;height:${h}px;font-size:${fs.toFixed(1)}px"><b>${r.it.e.tk}</b>${spanLv('EQ.'+r.it.e.tk,'pct','data-nc')}</div>`;}).join('')}</div>`;}};
 W.movers={t:'Plus fortes variations',f:'mk',w:3,h:5,mw:3,mh:3,sel:IDXSEL,live:1,d:'Plus fortes hausses et baisses des actions d\'un indice.',cfg:()=>({index:'SP'}),
-  r:it=>{const a=members(it.cfg.index).map(e=>({s:'EQ.'+e.tk,n:e.n,p:S['EQ.'+e.tk].last/S['EQ.'+e.tk].open})).sort((x,y)=>y.p-x.p);const L=l=>l.map(x=>`<tr data-open="${x.s}"><td class="nm">${x.n}</td>${lvt(x.s,'pct')}</tr>`).join('');return tableOf(['Hausses','Var. %'],L(a.slice(0,5)))+tableOf(['Baisses','Var. %'],L(a.slice(-5).reverse()));}};
+  r:it=>{const a=members(it.cfg.index).map(e=>({s:'EQ.'+e.tk,n:e.n,p:S['EQ.'+e.tk].last/S['EQ.'+e.tk].open})).sort((x,y)=>y.p-x.p);const L=l=>l.map(x=>`<tr data-open="${x.s}"><td class="nm">${iconOf(x.s)}${x.n}</td>${lvt(x.s,'pct')}</tr>`).join('');return tableOf(['Hausses','Var. %'],L(a.slice(0,5)))+tableOf(['Baisses','Var. %'],L(a.slice(-5).reverse()));}};
 function corrOf(syms){const rs=syms.map(s=>{const a=hist(s,'1A'),y=S[s].kind!=='px',r=[];for(let i=1;i<a.length;i++)r.push(y?a[i]-a[i-1]:a[i]/a[i-1]-1);return r;});
   const mean=r=>r.reduce((a,b)=>a+b,0)/r.length,m=rs.map(mean),sd=rs.map((r,i)=>Math.sqrt(r.reduce((a,b)=>a+(b-m[i])**2,0)));
   return rs.map((r,i)=>rs.map((q,j)=>i===j?1:r.reduce((a,b,k)=>a+(b-m[i])*(q[k]-m[j]),0)/(sd[i]*sd[j]||1)));}
 W.corr=Object.assign({t:'Corrélations',f:'mk',w:5,h:5,mw:4,mh:4,d:'Matrice de corrélation (rendements journaliers, 1 an, simulés) de tes instruments.',cfg:()=>({syms:['EQ.AAPL','EQ.MSFT','EQ.NVDA','EQ.AIR','EQ.MC','EQ.TTE']}),
   r:it=>{const L=(it.cfg.syms||[]).filter(s=>S[s]);if(L.length<2)return EMPTY;const C=corrOf(L);
-    return `<table class="tbl mx corr"><thead><tr><th></th>${L.map(s=>`<th>${s.startsWith('EQ.')?s.slice(3):S[s].n}</th>`).join('')}</tr></thead><tbody>${L.map((s,i)=>`<tr><td class="nm">${S[s].n}${rxb(s)}</td>${C[i].map((c,j)=>{const a=Math.min(.7,Math.abs(c)*.7).toFixed(2);return `<td style="background:${c>=0?`rgba(77,155,255,${a})`:`rgba(255,138,61,${a})`}${i===j?';color:var(--text3)':''}">${fr(c,2)}</td>`;}).join('')}</tr>`).join('')}</tbody></table>`;}},symPick(['EQ','IDX','CMD','VOL']));
-W['policy-rates']={t:'Taux directeurs',f:'fi',w:5,h:3,mw:4,mh:3,d:'Fed, BCE, BoE : taux et prochaine réunion (non temps réel).',r:()=>tableOf(['Banque centrale','Taux','Prochaine réunion','Statu quo / baisse / hausse'],[['Fed','5,50 %','—','78 / 20 / 2'],['BCE','4,00 %','—','60 / 38 / 2'],['BoE','5,25 %','—','70 / 28 / 2']].map(r=>`<tr><td class="nm">${r[0]}</td><td>${r[1]}</td><td class="mut">${r[2]}</td><td class="mut">${r[3]}</td></tr>`).join(''))};
-const EV=[['08:30','US','Inflation CPI (a/a)',3],['10:00','EU','PMI composite',2],['14:15','EU','Décision de taux BCE',3],['14:30','US','Créations d\'emplois (NFP)',3],['16:00','US','Confiance des consommateurs',1],['20:00','US','Discours d\'un membre de la Fed',2]];
-W['econ-calendar']={t:'Calendrier économique',f:'ma',w:6,h:4,mw:3,mh:3,d:'Agenda macro avec impact attendu (non temps réel).',r:()=>tableOf(['Heure','Évènement','Impact','Préc.','Prév.'],EV.map(([h,p,e,i])=>`<tr><td class="nm">${h}</td><td style="text-align:left;color:var(--text);font-weight:500"><span class="cat" style="color:#a48bff;margin-right:8px">${p}</span>${e}</td><td><span class="imp">${[1,2,3].map(k=>`<i class="${k<=i?'on':''}"></i>`).join('')}</span></td><td class="mut">—</td><td class="mut">—</td></tr>`).join(''))};
-W.news={t:'Actualités',f:'ma',w:6,h:4,mw:4,mh:2,d:'Fil d\'actualités de marché (non temps réel).',r:()=>`<div>${[['Marchés','#ff8a3d'],['Macro','#4d9bff'],['Taux','#b07cff'],['Entreprises','#2ee88f']].map(([k,col])=>`<div class="news-i"><span class="cat" style="color:${col}">${k}</span><div class="t">Titre de l'actualité (à venir)</div><div class="m">Source — · il y a — min</div></div>`).join('')}</div>`};
+    return `<table class="tbl mx corr"><thead><tr><th></th>${L.map(s=>`<th>${s.startsWith('EQ.')?s.slice(3):S[s].n}</th>`).join('')}</tr></thead><tbody>${L.map((s,i)=>`<tr><td class="nm">${nameOf(s)}${rxb(s)}</td>${C[i].map((c,j)=>{const a=Math.min(.7,Math.abs(c)*.7).toFixed(2);return `<td style="background:${c>=0?`rgba(77,155,255,${a})`:`rgba(255,138,61,${a})`}${i===j?';color:var(--text3)':''}">${fr(c,2)}</td>`;}).join('')}</tr>`).join('')}</tbody></table>`;}},symPick(['EQ','IDX','CMD','VOL']));
+W['policy-rates']=Object.assign({t:'Taux directeurs',f:'fi',w:5,h:3,mw:4,mh:3,d:'Banques centrales : taux, prochaine réunion, probabilités (non temps réel). Banques ajoutables.',cfg:()=>({banks:['FED','ECB','BOE']}),
+  r:it=>{const bs=BANKS.filter(b=>it.cfg.banks.includes(b[0]));if(!bs.length)return EMPTY;
+    return tableOf(['Banque centrale','Taux','Prochaine réunion','Statu quo / baisse / hausse'],bs.map(([k,n,z,r])=>{const g=rng(hash(k)+3),dt=new Date(Date.now()+(7+Math.floor(g()*38))*864e5),st_=Math.round(55+g()*30),cut=Math.round((100-st_)*(.3+.6*g()));return `<tr><td class="nm">${flag(z)}${n}${rxb(k)}</td><td>${fr(r,2)} %</td><td class="mut">${dt.toLocaleDateString('fr-FR',{day:'2-digit',month:'short'})}</td><td class="mut">${st_} / ${cut} / ${100-st_-cut}</td></tr>`;}).join(''));},
+  cands:(it,q)=>{q=norm(q||'');return BANKS.filter(b=>!it.cfg.banks.includes(b[0])).map(b=>({k:b[0],label:b[1],ico:flag(b[2]),sub:'Banque centrale'})).filter(c=>!q||norm(c.label).includes(q));},
+  add:(it,k)=>{it.cfg.banks=BANKS.map(b=>b[0]).filter(b=>it.cfg.banks.includes(b)||b===k);},rm:(it,k)=>{it.cfg.banks=it.cfg.banks.filter(b=>b!==k);}});
+const BANKS=[['FED','Fed','US',5.50],['ECB','BCE','EU',4.00],['BOE','BoE','GB',5.25],['BOJ','BoJ','JP',.10],['SNB','BNS (Suisse)','CH',1.75],['BOC','BoC (Canada)','CA',5.00],['RBA','RBA (Australie)','AU',4.35],['RBNZ','RBNZ (Nouvelle-Zélande)','NZ',5.50],['RIKS','Riksbank','SE',4.00],['NORGES','Norges Bank','NO',4.50],['PBOC','PBoC (LPR 1 an)','CN',3.45]];
+const EVS={US:[['08:30','Inflation CPI (a/a)',3],['14:30','Créations d\'emplois (NFP)',3],['16:00','Confiance des consommateurs',1],['20:00','Discours d\'un membre de la Fed',2]],EU:[['10:00','PMI composite',2],['11:00','Inflation zone euro (flash)',3],['14:15','Décision de taux BCE',3]],GB:[['08:00','PIB (t/t)',3],['09:30','Inflation CPI (a/a)',3],['12:00','Décision de taux BoE',3]],JP:[['01:30','Inflation Tokyo',2],['01:50','Balance commerciale',1],['05:00','Décision de taux BoJ',3]],CH:[['09:30','Inflation CPI (a/a)',2],['09:30','Décision de taux BNS',3]],CN:[['03:00','PMI manufacturier',2],['03:30','Inflation CPI (a/a)',2]],FR:[['08:45','Confiance des ménages',1],['08:45','Inflation CPI (a/a)',2]],DE:[['08:00','Ventes au détail',1],['10:00','Indice Ifo',3]],CA:[['14:30','Emploi (variation)',3],['16:00','Décision de taux BoC',3]],AU:[['02:30','Emploi (variation)',2],['04:30','Décision de taux RBA',3]]};
+const TOPICS=[['Marchés','#ff8a3d'],['Macro','#4d9bff'],['Taux','#b07cff'],['Entreprises','#2ee88f'],['Devises','#4dd2ff'],['Matières','#ffd166'],['Crédit','#ff5468'],['Résultats','#a48bff']];
+function dualPick(ak,AL,bk,BL,albl,blbl,bname){return {cands:(it,q)=>{q=norm(q||'');return [...AL.filter(a=>!it.cfg[ak].includes(a[0])).map(a=>({k:'A:'+a[0],label:a[1],ico:flag(a[2]),sub:albl})),...BL.filter(b=>!it.cfg[bk].includes(b)).map(b=>({k:'B:'+b,label:(bname||'Maturité ')+matL(b),sub:blbl}))].filter(c=>!q||norm(c.label).includes(q));},
+  add:(it,k)=>{const v=k.slice(2);if(k[0]==='A')it.cfg[ak]=AL.map(a=>a[0]).filter(c=>it.cfg[ak].includes(c)||c===v);else it.cfg[bk]=BL.filter(b=>it.cfg[bk].includes(b)||b===v);},
+  rm:(it,k)=>{const v=k.slice(2);if(k[0]==='A')it.cfg[ak]=it.cfg[ak].filter(c=>c!==v);else it.cfg[bk]=it.cfg[bk].filter(b=>b!==v);}};}
+const CN2={US:'États-Unis',EU:'Zone euro',GB:'Royaume-Uni',JP:'Japon',CH:'Suisse',CN:'Chine',FR:'France',DE:'Allemagne',CA:'Canada',AU:'Australie'};
+const chips=(arr,lab)=>`<div class="tools chips">${arr.map(k=>`<span class="chipx">${lab(k)}<button data-rm="${k}" title="Retirer">×</button></span>`).join('')}</div>`;
+
+W['econ-calendar']=Object.assign({t:'Calendrier économique',f:'ma',w:6,h:4,mw:3,mh:3,d:'Agenda macro par pays, avec impact attendu (non temps réel). Pays ajoutables.',cfg:()=>({ctry:['US','EU','GB']}),
+  r:it=>{const rows=[];it.cfg.ctry.forEach(c=>(EVS[c]||[]).forEach(([t,e,i])=>rows.push([t,c,e,i])));rows.sort((a,b)=>a[0]<b[0]?-1:1);
+    return chips(it.cfg.ctry,c=>flag(c)+CN2[c])+(rows.length?tableOf(['Heure','Évènement','Impact'],rows.map(([t,c,e,i])=>`<tr><td class="nm">${t}</td><td style="text-align:left;color:var(--text);font-weight:500">${flag(c)}${e}</td><td><span class="imp">${[1,2,3].map(k=>`<i class="${k<=i?'on':''}"></i>`).join('')}</span></td></tr>`).join('')).replace('class="tbl"','class="tbl cal"'):EMPTY);},
+  cands:(it,q)=>{q=norm(q||'');return Object.keys(EVS).filter(c=>!it.cfg.ctry.includes(c)).map(c=>({k:c,label:CN2[c],ico:flag(c),sub:'Pays'})).filter(c=>!q||norm(c.label).includes(q));},
+  add:(it,k)=>{it.cfg.ctry=Object.keys(EVS).filter(c=>it.cfg.ctry.includes(c)||c===k);},rm:(it,k)=>{it.cfg.ctry=it.cfg.ctry.filter(c=>c!==k);}});
+W.news=Object.assign({t:'Actualités',f:'ma',w:6,h:4,mw:4,mh:2,d:'Fil d\'actualités par thème (non temps réel). Thèmes ajoutables.',cfg:()=>({topics:['Marchés','Macro','Taux','Entreprises']}),
+  r:it=>{const ts=TOPICS.filter(t=>it.cfg.topics.includes(t[0]));return chips(it.cfg.topics,k=>esc(k))+(ts.length?`<div>${ts.map(([k,col])=>`<div class="news-i"><span class="cat" style="color:${col}">${k}</span><div class="t">Titre de l'actualité (à venir)</div><div class="m">Source — · il y a — min</div></div>`).join('')}</div>`:EMPTY);},
+  cands:(it,q)=>{q=norm(q||'');return TOPICS.filter(t=>!it.cfg.topics.includes(t[0])).map(t=>({k:t[0],label:t[0],sub:'Thème'})).filter(c=>!q||norm(c.label).includes(q));},
+  add:(it,k)=>{it.cfg.topics=TOPICS.map(t=>t[0]).filter(t=>it.cfg.topics.includes(t)||t===k);},rm:(it,k)=>{it.cfg.topics=it.cfg.topics.filter(t=>t!==k);}});
 // Lien avec les quiz : sujet de marché → questions du thème correspondant
 const QT=[[/^VOL\./,'Volatilité',/volat|option|grec/],[/^(GOV|SWP|BE)\./,'Taux & obligations',/taux|oblig|rate|bond/],[/^CRD\./,'Crédit',/cr[ée]dit|oblig/],[/^(X|FX)\./,'Devises & macro',/chang|devise|politique|monet|macro|taux/],[/^(IDX|EQ|SEC)\./,'Indices & actions',/indice|march|action|option|correl/],[/^CMD\./,'Matières & macro',/mati|march|macro|pib|global/]];
 const topicOf=sym=>QT.find(x=>x[0].test(sym));
@@ -3235,8 +3278,9 @@ Object.values(W).forEach(d=>{if(d.cands)d.pick=1;});
 
 // ── Modèles de pages ──
 const TPL={
+ start:{name:'Mon dashboard',items:[['watchlist',0,0,4,6],['indices',4,0,8,6],['govies',0,6,12,6],['fx-matrix',0,12,6,5],['heatmap',6,12,6,5]]},
  actions:{name:'Actions',items:[['heatmap',0,0,6,6],['indices',6,0,6,6],['watchlist',0,6,4,5],['corr',4,6,5,5],['movers',9,6,3,5],['econ-calendar',0,11,6,4],['news',6,11,6,4]]},
- macro:{name:'Macro',items:[['govies',0,0,12,6],['fx-matrix',0,6,6,5],['commodities',6,6,6,5],['swap-ois',0,11,5,3],['breakevens',5,11,3,3],['credit',8,11,4,4],['vol',0,14,4,4],['policy-rates',4,14,5,3],['quiz-market',9,15,3,3]]}
+ macro:{name:'Macro',items:[['govies',0,0,12,6],['fx-matrix',0,6,6,5],['commodities',6,6,6,5],['swap-ois',0,11,6,4],['breakevens',6,11,6,3],['policy-rates',6,14,6,3],['credit',0,15,4,4],['vol',4,15,4,4],['quiz-market',8,17,4,3]]}
 };
 function mkItem(type,x,y,w,h,cfg){const d=W[type];return {uid:uid(type),type,x:x||0,y:y==null?9999:y,w:w||d.w,h:h||d.h,cfg:Object.assign(d.cfg?d.cfg():{},cfg||{})};}
 function mkPage(tpl,name){const T=TPL[tpl];return {id:uid('pg'),name:name||(T?T.name:'Nouvelle page'),tpl:T?tpl:null,items:T?T.items.map(([t,x,y,w,h,c])=>mkItem(t,x,y,w,h,c)):[]};}
@@ -3247,7 +3291,7 @@ let st=null,editing=false,drag=null,grid,ghost=null,dashData={};
 const key=()=>'arb_dash_v3_'+((typeof currentUser!=='undefined'&&currentUser&&currentUser.email)||'anon');
 function load(){let o=null;try{o=JSON.parse(localStorage.getItem(key()));}catch(e){}
   if(o&&Array.isArray(o.pages)&&o.pages.length){o.pages.forEach(p=>{p.items=(p.items||[]).filter(i=>W[i.type]);p.items.forEach(i=>{i.cfg=Object.assign(W[i.type].cfg?W[i.type].cfg():{},i.cfg||{});});});if(!o.pages.some(p=>p.id===o.active))o.active=o.pages[0].id;return o;}
-  const pages=[mkPage('actions'),mkPage('macro')];return {pages,active:pages[0].id};}
+  const pages=[mkPage('start')];return {pages,active:pages[0].id};}
 function save(){try{localStorage.setItem(key(),JSON.stringify(st));}catch(e){}}
 const curPage=()=>st.pages.find(p=>p.id===st.active)||st.pages[0];
 const cur=()=>curPage().items;
@@ -3300,7 +3344,7 @@ function toast(html,btn){const t=document.createElement('div');t.className='dash
 const upsell=what=>toast(`Le plan gratuit est limité (${what}). Le plan Pro est illimité : pages, widgets et instruments.`);
 function openPicker(it,anchor){
   const d=W[it.type];const el=popAt(anchor,'<input id="pp-in" placeholder="Rechercher (ticker ou nom)…" autocomplete="off"><div class="pop-l" id="pp-l"></div>','picker');
-  const fill=()=>{const q=$('#pp-in').value,L=d.cands(it,q).slice(0,40);$('#pp-l').innerHTML=L.map((c,i)=>`<button data-k="${esc(c.k)}" class="${i?'':'hl'}">${esc(c.label)}<span>${esc(c.sub||'')}</span></button>`).join('')||'<div class="pop-e">Aucun résultat</div>';};
+  const fill=()=>{const q=$('#pp-in').value,L=d.cands(it,q).slice(0,40);$('#pp-l').innerHTML=L.map((c,i)=>`<button data-k="${esc(c.k)}" class="${i?'':'hl'}"><span class="pl">${c.ico||''}${esc(c.label)}</span><em class="sb">${esc(c.sub||'')}</em></button>`).join('')||'<div class="pop-e">Aucun résultat</div>';};
   const choose=k=>{if(!isPro()&&addedTotal()>=LIM.added){closePop();upsell(`${LIM.added} instruments ajoutés`);return;}
     d.add(it,k);it.cfg.added=(it.cfg.added||0)+1;save();const w=$(`.wd[data-id="${it.uid}"]`,grid);if(w)showState(w,'ready');$('#pp-in').value='';fill();$('#pp-in').focus();};
   fill();$('#pp-in').focus();
@@ -3313,7 +3357,7 @@ function openPicker(it,anchor){
 function closeMenus(){$$('.wd-menu').forEach(m=>m.remove());}
 function openMenu(el){closeMenus();const m=document.createElement('div');m.className='wd-menu';m.innerHTML='<button data-act="refresh">Actualiser</button><button data-act="remove">Retirer de la page</button>';el.appendChild(m);}
 function removeW(uidv){curPage().items=cur().filter(i=>i.uid!==uidv);compact(cur());save();renderPage();}
-function addW(type){if(!isPro()&&cur().length>=LIM.widgets){upsell(`${LIM.widgets} widgets par page`);return;}cur().push(mkItem(type));compact(cur());save();renderPage();renderDrawer();}
+function addW(type){if(!isPro()&&cur().length>=LIM.widgets){upsell(`${LIM.widgets} widgets`);return;}cur().push(mkItem(type));compact(cur());save();renderPage();renderDrawer();}
 function renderDrawer(){const d=$('#dash-drawer');
   d.innerHTML=`<div class="dr-head"><h3>Ajouter un widget</h3><button class="dbtn ghost" id="dr-close">Fermer</button></div><div class="dr-body">${Object.keys(FAMNAME).map(f=>{const ids=Object.keys(W).filter(i=>W[i].f===f);if(!ids.length)return '';return `<div class="dr-fam">${FAMNAME[f]}</div>`+ids.map(i=>{const n=cur().filter(x=>x.type===i).length;return `<div class="dr-item"><span class="tile sm ${FAM[f][0]}"><b>${FAM[f][1]}</b></span><div class="tx"><b>${W[i].t}${n?` <em>×${n}</em>`:''}</b><span>${W[i].d}</span></div><button class="dbtn solid" data-add="${i}">Ajouter</button></div>`;}).join('');}).join('')}</div>`;}
 function toggleDrawer(o){const d=$('#dash-drawer');clearTimeout(d._t);
@@ -3322,13 +3366,13 @@ function toggleDrawer(o){const d=$('#dash-drawer');clearTimeout(d._t);
   d.setAttribute('aria-hidden',String(!o));}
 
 // ── Pages : créer, renommer, dupliquer, déplacer, supprimer ──
-function newPage(tpl){if(!isPro()&&st.pages.length>=LIM.pages){upsell(`${LIM.pages} pages`);return;}const p=mkPage(tpl,tpl?undefined:'Page '+(st.pages.length+1));if(tpl&&st.pages.some(x=>x.name===p.name))p.name+=' '+(st.pages.length+1);st.pages.push(p);st.active=p.id;save();renderPage();}
+function newPage(tpl){if(!isPro()&&st.pages.length>=LIM.pages){upsell(`${LIM.pages} page`);return;}const p=mkPage(tpl,tpl?undefined:'Page '+(st.pages.length+1));if(tpl&&st.pages.some(x=>x.name===p.name))p.name+=' '+(st.pages.length+1);st.pages.push(p);st.active=p.id;save();renderPage();}
 function renamePage(id){const b=$(`[data-pg="${id}"]`),p=st.pages.find(x=>x.id===id);if(!b||!p)return;b.innerHTML=`<input class="pg-in" value="${esc(p.name)}" maxlength="24">`;const i=$('input',b);i.focus();i.select();let done=0;const fin=ok=>{if(done)return;done=1;if(ok&&i.value.trim())p.name=i.value.trim();save();renderBar();};i.onblur=()=>fin(true);i.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')fin(true);if(e.key==='Escape')fin(false);};i.onclick=e=>e.stopPropagation();}
 function pageMenu(anchor){const i=st.pages.indexOf(curPage());popAt(anchor,`<button data-pa="rename">Renommer</button><button data-pa="dup">Dupliquer</button><button data-pa="left" ${i===0?'disabled':''}>Déplacer à gauche</button><button data-pa="right" ${i===st.pages.length-1?'disabled':''}>Déplacer à droite</button><button data-pa="del" class="danger" ${st.pages.length<2?'disabled':''}>Supprimer</button>`,'menu').onclick=e=>{const b=e.target.closest('[data-pa]');if(!b||b.disabled)return;const a=b.dataset.pa,p=curPage();
     if(a==='del'&&!b.dataset.c){b.dataset.c=1;b.textContent='Confirmer la suppression';return;}
     closePop();
     if(a==='rename')renamePage(p.id);
-    else if(a==='dup'){if(!isPro()&&st.pages.length>=LIM.pages){upsell(`${LIM.pages} pages`);return;}const c=JSON.parse(JSON.stringify(p));c.id=uid('pg');c.name=p.name+' (copie)';c.items.forEach(x=>x.uid=uid(x.type));st.pages.splice(i+1,0,c);st.active=c.id;save();renderPage();}
+    else if(a==='dup'){if(!isPro()&&st.pages.length>=LIM.pages){upsell(`${LIM.pages} page`);return;}const c=JSON.parse(JSON.stringify(p));c.id=uid('pg');c.name=p.name+' (copie)';c.items.forEach(x=>x.uid=uid(x.type));st.pages.splice(i+1,0,c);st.active=c.id;save();renderPage();}
     else if(a==='left'||a==='right'){const j=i+(a==='left'?-1:1);st.pages.splice(j,0,st.pages.splice(i,1)[0]);save();renderBar();}
     else if(a==='del'){st.pages.splice(i,1);st.active=st.pages[Math.max(0,i-1)].id;save();renderPage();}};}
 
@@ -3369,7 +3413,7 @@ function openInstrument(sym,mode){
   const tabs=cty?`<div class="dseg sm" id="dd-tabs"><button data-m="hist" class="${DD.mode==='hist'?'on':''}">Historique</button><button data-m="curve" class="${DD.mode==='curve'?'on':''}">Courbe</button></div>`:'';
   const title=DD.mode==='curve'?`${CTRY.find(c=>c[0]===cty)[1]} · courbe des taux`:s.n;
   const stat=(l,f)=>`<div>${l}<b class="lv" data-s="${sym}" data-f="${f}" data-nc></b></div>`;
-  box.innerHTML=`<div class="dd-panel"><div class="dd-head">${cty?flag(cty):''}<h3 id="dd-title">${title}</h3>${isEq?`<span class="tk-badge">${sym.slice(3)}</span>`:''}<span class="sim-chip"><i></i>Simulation</span><div class="sp">${tp?`<button class="dbtn" data-quiz="${sym}" title="Questions de quiz sur ce sujet">S'entraîner : ${tp[1]} &rarr;</button>`:''}<button class="dbtn" id="dd-close">Retour</button></div></div>
+  box.innerHTML=`<div class="dd-panel"><div class="dd-head">${iconOf(sym)}<h3 id="dd-title">${title}</h3>${isEq?`<span class="tk-badge">${sym.slice(3)}</span>`:''}<span class="sim-chip"><i></i>Simulation</span><div class="sp">${tp?`<button class="dbtn" data-quiz="${sym}" title="Questions de quiz sur ce sujet">S'entraîner : ${tp[1]} &rarr;</button>`:''}<button class="dbtn" id="dd-close">Retour</button></div></div>
    <div class="dd-info"><span class="dd-spot lv" data-s="${sym}" data-f="last" data-fl data-nc></span><span class="dd-chg">${spanLv(sym,s.kind==='yld'?'bp':'chg')}${s.kind==='px'?spanLv(sym,'pct'):s.kind==='yld'?'<span style="color:var(--text3);font-size:14px;align-self:center">pb vs ouverture</span>':''}</span><div class="dd-stats">${stat('Ouverture','open')}${stat('Plus haut','hi')}${stat('Plus bas','lo')}</div></div>
    ${isEq?fundamentals(sym):''}
    <div class="dd-tools" id="dd-tools">${tabs}<div class="dseg sm" id="dd-per">${PERS.map(p=>`<button data-p="${p}" class="${p===DD.per?'on':''}">${p}</button>`).join('')}</div><button class="dbtn" id="dd-over" style="padding:7px 14px;font-size:13px">+ Superposer</button><div class="legend" id="dd-legend"></div></div>
@@ -3404,10 +3448,10 @@ function openCmd(){
   box.innerHTML='<div class="cmd"><input id="cm-in" placeholder="Rechercher un instrument, un widget, une page…" autocomplete="off"><div class="cmd-l" id="cm-l"></div><div class="cmd-f">↑↓ naviguer · Entrée ouvrir · Échap fermer</div></div>';
   let items=[];
   const fill=()=>{const q=norm($('#cm-in').value).trim();items=[];
-    search(q).slice(0,q?10:6).forEach(s=>items.push({g:'Instruments',label:s.n,sub:(PREFIX_LBL[s.sym.split('.')[0]]||'')+' · '+tkOf(s),run:()=>openInstrument(s.sym)}));
+    search(q).slice(0,q?10:6).forEach(s=>items.push({g:'Instruments',ico:iconOf(s.sym),label:s.n,sub:(PREFIX_LBL[s.sym.split('.')[0]]||'')+' · '+tkOf(s),run:()=>openInstrument(s.sym)}));
     Object.keys(W).filter(k=>!q||norm(W[k].t+W[k].d).includes(q)).slice(0,q?5:4).forEach(k=>items.push({g:'Widgets',label:'Ajouter : '+W[k].t,sub:FAMNAME[W[k].f],run:()=>addW(k)}));
     st.pages.filter(p=>!q||norm(p.name).includes(q)).forEach(p=>items.push({g:'Pages',label:p.name,sub:'Aller à la page',run:()=>{st.active=p.id;save();renderPage();}}));
-    let g='';$('#cm-l').innerHTML=items.map((x,i)=>(x.g!==g?(g=x.g,`<div class="cmd-g">${g}</div>`):'')+`<button data-i="${i}" class="${i?'':'hl'}">${esc(x.label)}<span>${esc(x.sub)}</span></button>`).join('')||'<div class="pop-e">Aucun résultat</div>';};
+    let g='';$('#cm-l').innerHTML=items.map((x,i)=>(x.g!==g?(g=x.g,`<div class="cmd-g">${g}</div>`):'')+`<button data-i="${i}" class="${i?'':'hl'}"><span class="pl">${x.ico||''}${esc(x.label)}</span><em class="sb">${esc(x.sub)}</em></button>`).join('')||'<div class="pop-e">Aucun résultat</div>';};
   const run=i=>{const x=items[i];if(!x)return;closeCmd();x.run();};
   fill();$('#cm-in').focus();$('#cm-in').addEventListener('input',fill);
   $('#cm-in').addEventListener('keydown',e=>{const bs=$$('#cm-l button'),i=bs.findIndex(b=>b.classList.contains('hl'));
@@ -3430,14 +3474,14 @@ function bind(){
   $('#dash-pages').addEventListener('click',e=>{
     const m=e.target.closest('[data-pg-menu]');if(m){if(pop&&pop._anchor===m){closePop();return;}pageMenu(m);e.stopPropagation();return;}
     if(e.target.closest('input'))return;
-    const np=e.target.closest('[data-pg-new]');if(np){if(pop&&pop._anchor===np){closePop();return;}popAt(np,'<button data-n="">Page vide</button><button data-n="actions">Modèle Actions</button><button data-n="macro">Modèle Macro / cross-asset</button>','menu').onclick=ev=>{const b=ev.target.closest('[data-n]');if(!b)return;closePop();newPage(b.dataset.n||null);};return;}
+    const np=e.target.closest('[data-pg-new]');if(np){if(pop&&pop._anchor===np){closePop();return;}if(!isPro()&&st.pages.length>=LIM.pages){upsell(`${LIM.pages} page`);return;}popAt(np,'<button data-n="">Page vide</button><button data-n="start">Modèle de départ (5 widgets)</button><button data-n="actions">Modèle Actions</button><button data-n="macro">Modèle Macro / cross-asset</button>','menu').onclick=ev=>{const b=ev.target.closest('[data-n]');if(!b)return;closePop();newPage(b.dataset.n||null);};return;}
     const b=e.target.closest('[data-pg]');if(b&&b.dataset.pg!==st.active){st.active=b.dataset.pg;save();renderPage();}
   });
   $('#dash-pages').addEventListener('dblclick',e=>{const b=e.target.closest('[data-pg]');if(b&&!e.target.closest('input'))renamePage(b.dataset.pg);});
   $('#dash-edit').addEventListener('click',()=>{editing=!editing;grid.classList.toggle('editing',editing);$('#screen-dashboard').classList.toggle('editing-on',editing);$('#dash-edit').textContent=editing?'Terminer':'Éditer';closeMenus();closePop();layoutAll();});
   $('#dash-add').addEventListener('click',()=>toggleDrawer(true));
   $('#dash-search').addEventListener('click',openCmd);
-  let rt=0;$('#dash-reset').addEventListener('click',e=>{const b=e.currentTarget;if(!rt){b.textContent='Confirmer ?';rt=setTimeout(()=>{rt=0;b.textContent='Réinitialiser';},3000);return;}clearTimeout(rt);rt=0;b.textContent='Réinitialiser';const p=curPage(),f=mkPage(p.tpl);p.items=f.items;save();renderPage();});
+  let rt=0;$('#dash-reset').addEventListener('click',e=>{const b=e.currentTarget;if(!rt){b.textContent='Confirmer ?';rt=setTimeout(()=>{rt=0;b.textContent='Réinitialiser';},3000);return;}clearTimeout(rt);rt=0;b.textContent='Réinitialiser';const p=curPage(),f=mkPage(isPro()?p.tpl:'start');p.items=f.items;save();renderPage();});
   $('#dash-drawer').addEventListener('click',e=>{if(e.target.id==='dr-close')toggleDrawer(false);const a=e.target.closest('[data-add]');if(a)addW(a.dataset.add);});
   document.addEventListener('keydown',e=>{
     if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&active()){e.preventDefault();openCmd();return;}
