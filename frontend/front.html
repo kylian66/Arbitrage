@@ -3530,14 +3530,14 @@ W.vol=Object.assign({t:'Volatilité',f:'vo',w:4,h:4,mw:3,mh:3,d:'VIX, VVIX, VSTO
 W.watchlist=Object.assign({t:'Watchlist',f:'mk',w:4,h:5,mw:3,mh:3,d:'Ta liste : actions, indices, matières, taux, devises… Tout instrument est ajoutable.',cfg:()=>({syms:['EQ.AAPL','EQ.MSFT','EQ.NVDA','EQ.AIR','EQ.MC','EQ.TTE','EQ.SAN','EQ.BNP']}),r:it=>symTable(it,['Instrument','Dernier','Var.','Var. %'],['last','chg','pct'])},symPick(null));
 W.govies={t:'Taux souverains',f:'fi',w:12,h:6,mw:7,mh:4,d:'Matrice pays × maturité, rendements en direct. Pays et maturités ajoutables.',
   cfg:()=>({ctry:CTRY.slice(0,10).map(c=>c[0]),mats:MATK.slice()}),
-  cands:(it,q)=>{q=norm(q||'');return [...CTRY.filter(c=>!it.cfg.ctry.includes(c[0])).map(c=>({k:'C:'+c[0],label:c[1],sub:'Pays'})),...MATK.filter(m=>!it.cfg.mats.includes(m)).map(m=>({k:'M:'+m,label:'Maturité '+matL(m),sub:'Colonne'}))].filter(c=>!q||norm(c.label).includes(q));},
+  cands:(it,q)=>{q=norm(q||'');return [...CTRY.filter(c=>!it.cfg.ctry.includes(c[0])).map(c=>({k:'C:'+c[0],label:c[1],ico:flag(c[0]),sub:'Pays'})),...MATK.filter(m=>!it.cfg.mats.includes(m)).map(m=>({k:'M:'+m,label:'Maturité '+matL(m),sub:'Colonne'}))].filter(c=>!q||norm(c.label).includes(q));},
   add:(it,k)=>{if(k[0]==='C')it.cfg.ctry=CTRY.map(c=>c[0]).filter(c=>it.cfg.ctry.includes(c)||c===k.slice(2));else it.cfg.mats=MATK.filter(m=>it.cfg.mats.includes(m)||m===k.slice(2));},
   rm:(it,k)=>{if(k[0]==='C')it.cfg.ctry=it.cfg.ctry.filter(c=>c!==k.slice(2));else it.cfg.mats=it.cfg.mats.filter(m=>m!==k.slice(2));},
   r:it=>{const yl=govMode==='last',cs=CTRY.filter(c=>it.cfg.ctry.includes(c[0])),ms=MATK.filter(m=>it.cfg.mats.includes(m));if(!cs.length||!ms.length)return EMPTY;
     return `<div class="tools"><div class="dseg sm" data-govseg><button data-gm="last" class="${yl?'on':''}">Rendement %</button><button data-gm="bp" class="${yl?'':'on'}">Variation (pb)</button></div><span>Clique une cellule pour l'historique, un pays pour sa courbe.</span></div>`+`<table class="tbl mx"><thead><tr><th>Pays</th>${ms.map(m=>`<th>${matL(m)}${rxb('M:'+m)}</th>`).join('')}</tr></thead><tbody>${cs.map(([c,n])=>`<tr><td class="nm" data-curve="${c}" style="cursor:pointer">${flag(c)}${n}${rxb('C:'+c)}</td>${ms.map(m=>{const s=`GOV.${c}.${m}`;return `<td class="lv" data-s="${s}" data-f="${yl?'last':'bp'}" data-fl data-open="${s}"></td>`;}).join('')}</tr>`).join('')}</tbody></table>`;}};
 W['fx-matrix']={t:'Devises : cours croisés',f:'fx',w:6,h:5,mw:5,mh:4,d:'Matrice de croisements (ligne = devise de base, colonne = cotée). Devises ajoutables.',
   cfg:()=>({ccys:CUR.slice(0,8).map(c=>c[0])}),
-  cands:(it,q)=>{q=norm(q||'');return CUR.filter(c=>!it.cfg.ccys.includes(c[0])).map(c=>({k:c[0],label:c[1],sub:c[0]})).filter(c=>!q||norm(c.label+c.k).includes(q));},
+  cands:(it,q)=>{q=norm(q||'');return CUR.filter(c=>!it.cfg.ccys.includes(c[0])).map(c=>({k:c[0],label:c[1],ico:flag(CCYC[c[0]]),sub:c[0]})).filter(c=>!q||norm(c.label+c.k).includes(q));},
   add:(it,k)=>{it.cfg.ccys=CUR.map(c=>c[0]).filter(c=>it.cfg.ccys.includes(c)||c===k);},
   rm:(it,k)=>{it.cfg.ccys=it.cfg.ccys.filter(c=>c!==k);},
   r:it=>{const cc=CUR.filter(c=>it.cfg.ccys.includes(c[0]));if(cc.length<2)return EMPTY;
