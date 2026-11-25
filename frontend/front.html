@@ -261,27 +261,6 @@
   .btn-start:hover{background:transparent;color:#fff;transform:translateY(-1px);}
   .btn-start:disabled{background:#19191C;border-color:var(--border);color:var(--text3);cursor:not-allowed;transform:none;}
 
-  /* ── EXPLORER ── */
-  .explorer-header{margin-bottom:40px;}
-  .explorer-title{font-size:clamp(32px,4.4vw,52px);font-weight:600;letter-spacing:-0.03em;line-height:1.05;margin-bottom:14px;color:#fff;}
-  .explorer-sub{font-size:17px;color:var(--text2);line-height:1.6;max-width:560px;}
-  .explorer-filters{display:flex;gap:8px;margin-bottom:28px;flex-wrap:wrap;}
-  .filter-btn,.rev-filter{padding:8px 16px;border:1px solid var(--border);background:transparent;color:var(--text2);font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:all .2s ease;border-radius:var(--r-pill);}
-  .filter-btn:hover,.rev-filter:hover{border-color:var(--border2);color:#fff;}
-  .filter-btn.active,.rev-filter.active,.rev-filter.topic-active{border-color:#fff;color:#000;background:#fff;}
-
-  .theme-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:40px;}
-  .theme-card{border:1px solid var(--border);background:var(--bg2);padding:22px;cursor:pointer;transition:border-color .25s ease,transform .25s ease;border-radius:var(--r-card);}
-  .theme-card:hover{border-color:var(--border2);transform:translateY(-3px);}
-  .theme-card-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px;}
-  .theme-tag{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;padding:4px 10px;border:1px solid;border-radius:var(--r-pill);}
-  .theme-name{font-size:16px;font-weight:600;color:#fff;margin-bottom:6px;line-height:1.3;letter-spacing:-0.01em;}
-  .theme-meta{display:flex;align-items:center;gap:10px;margin-top:16px;}
-  .theme-count{font-family:var(--mono);font-size:11px;color:var(--text3);white-space:nowrap;}
-  .theme-progress-bar{flex:1;height:4px;background:var(--border);border-radius:var(--r-pill);overflow:hidden;}
-  .theme-progress-fill{height:100%;background:#fff;transition:width .5s;border-radius:var(--r-pill);}
-  .theme-pct{font-family:var(--mono);font-size:11px;color:var(--text2);min-width:32px;text-align:right;}
-  .theme-status{font-family:var(--mono);font-size:9px;letter-spacing:.08em;padding:3px 8px;border-radius:var(--r-pill);}
   .status-new{color:var(--text2);border:1px solid var(--border-mid);}
   .status-progress{color:#fff;border:1px solid #fff;background:rgba(255,255,255,0.08);}
   .status-done{color:var(--green);border:1px solid var(--green);background:var(--green-dim);}
@@ -358,38 +337,7 @@
   .badge-macro{border-color:var(--c-macro);color:var(--c-macro);}.badge-market{border-color:var(--c-market);color:var(--c-market);}.badge-python{border-color:var(--c-python);color:var(--c-python);}.badge-brain{border-color:var(--c-brain);color:var(--c-brain);}
 
   /* ── REVISION ── */
-  .revision-cat-filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;}
-  .revision-topic-filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:28px;}
-  .rev-filter.cat-macro{border-color:var(--c-macro);color:#000;background:var(--c-macro);}
-  .rev-filter.cat-market{border-color:var(--c-market);color:#000;background:var(--c-market);}
-  .rev-filter.cat-python{border-color:var(--c-python);color:#000;background:var(--c-python);}
-  .rev-filter.cat-brain{border-color:var(--c-brain);color:#000;background:var(--c-brain);}
-  .revision-stats-bar{display:flex;align-items:center;gap:20px;margin-bottom:24px;padding:14px 18px;border:1px solid var(--border);background:var(--bg2);font-family:var(--mono);font-size:11px;color:var(--text3);letter-spacing:.08em;border-radius:12px;}
-  .revision-cards{display:flex;flex-direction:column;gap:10px;}
 
-  .rev-card{border:1px solid var(--border);background:var(--bg2);overflow:hidden;transition:border-color .2s;border-radius:var(--r-card);}
-  .rev-card:hover{border-color:var(--border2);}
-  .rev-card-header{padding:18px 22px;cursor:pointer;display:flex;align-items:flex-start;gap:14px;}
-  .rev-card-left{display:flex;flex-direction:column;gap:6px;align-items:center;flex-shrink:0;padding-top:6px;}
-  .rev-seen-dot{width:7px;height:7px;border-radius:50%;background:var(--green);}
-  .rev-unseen-dot{width:7px;height:7px;border-radius:50%;background:var(--border2);}
-  .rev-cat-badge{font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;padding:4px 10px;border:1px solid;white-space:nowrap;border-radius:var(--r-pill);}
-  .rev-topic-badge{font-family:var(--mono);font-size:9px;letter-spacing:.08em;padding:4px 10px;border:1px solid var(--border-mid);color:var(--text3);text-transform:uppercase;white-space:nowrap;border-radius:var(--r-pill);}
-  .rev-card-q{font-size:16px;color:#fff;line-height:1.5;flex:1;font-weight:500;letter-spacing:-0.005em;}
-  .rev-card-toggle{flex-shrink:0;font-family:var(--mono);font-size:10px;color:var(--text2);letter-spacing:.08em;border:1px solid var(--border);padding:6px 14px;align-self:flex-start;white-space:nowrap;transition:all .2s ease;border-radius:var(--r-pill);font-weight:500;}
-  .rev-card:hover .rev-card-toggle{border-color:#fff;color:#fff;}
-  .rev-card-body{display:none;border-top:1px solid var(--border);padding:22px 26px;animation:slideIn .25s ease;}
-  .rev-card-body.open{display:block;}
-  .rev-answers-list{display:flex;flex-direction:column;gap:8px;margin-bottom:16px;}
-  .rev-answer{padding:12px 16px;border:1px solid var(--border);font-size:14px;color:var(--text2);display:flex;align-items:flex-start;gap:12px;line-height:1.5;border-radius:10px;}
-  .rev-answer.correct-ans{border-color:var(--green);background:var(--green-dim);color:#fff;}
-  .rev-answer.correct-ans .rev-letter{background:var(--green);color:#000;}
-  .rev-letter{font-family:var(--mono);font-size:10px;font-weight:600;color:var(--text2);background:#2c2c31;min-width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;border-radius:6px;}
-  .rev-explanation{border-left:3px solid #fff;padding:16px 20px;background:#0e0e10;border-radius:4px 10px 10px 4px;}
-  .rev-explanation-tag{font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--text3);margin-bottom:8px;text-transform:uppercase;font-weight:500;}
-  .rev-explanation-text{font-size:14px;color:var(--text);line-height:1.7;}
-  .revision-empty{color:var(--text3);font-family:var(--mono);font-size:12px;padding:40px 0;text-align:center;letter-spacing:.1em;}
-  .rev-card-badges{display:flex;gap:6px;align-items:center;flex-shrink:0;}
 
   /* ── LEADERBOARD ── */
   .lb-tabs{display:flex;gap:4px;margin-bottom:32px;padding:4px;border:1px solid var(--border);border-radius:var(--r-pill);background:#0e0e10;align-items:center;flex-wrap:wrap;}
@@ -745,6 +693,104 @@
   }
   @media(prefers-reduced-motion:reduce){.sk{animation:none;}}
 
+  /* ── BIBLIOTHÈQUE ── */
+  .main.lib{max-width:1360px;}
+  .lib-title{font-size:clamp(32px,4.4vw,52px);font-weight:600;letter-spacing:-.03em;line-height:1.05;color:#fff;margin-bottom:12px;}
+  .lib-sub{font-size:17px;color:var(--text2);max-width:640px;line-height:1.6;}
+  .lib-cats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:26px 0 28px;}
+  .lib-cat{display:flex;align-items:center;gap:14px;padding:16px;background:var(--bg2);border:1px solid var(--border);border-radius:16px;cursor:pointer;text-align:left;font-family:var(--font);color:var(--text);transition:border-color .2s,box-shadow .2s;}
+  .lib-cat:hover{border-color:var(--border2);}
+  .lib-cat.on{border-color:var(--cat-color);box-shadow:0 0 0 1px var(--cat-color);}
+  .lib-cat b{display:block;color:#fff;font-size:15px;font-weight:600;letter-spacing:-.01em;}
+  .lib-cat .s{display:block;color:var(--text3);font-size:13px;margin:2px 0 9px;}
+  .lib-cat .bar{height:4px;border-radius:4px;background:var(--border);overflow:hidden;}
+  .lib-cat .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--cat-a),var(--cat-b));}
+  .lib-layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:28px;align-items:start;}
+  .lib-side{position:sticky;top:84px;max-height:calc(100vh - 104px);overflow:auto;background:var(--bg2);border:1px solid var(--border);border-radius:18px;padding:16px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent;}
+  .lib-side-top{display:none;justify-content:space-between;align-items:center;margin-bottom:12px;color:#fff;font-weight:600;font-size:16px;}
+  .lib-side-done{display:none;width:100%;margin-top:16px;}
+  .lb-search-w{position:relative;margin-bottom:4px;}
+  .lb-search-w svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--text3);}
+  .lb-search{width:100%;background:#0e0e10;border:1px solid var(--border);border-radius:12px;padding:10px 13px 10px 36px;color:#fff;font-family:var(--font);font-size:14.5px;}
+  .lb-search:focus{outline:none;border-color:#a48bff;}
+  .lf-grp{border-top:1px solid var(--border);padding-top:10px;margin-top:12px;}
+  .lf-h{display:flex;align-items:center;justify-content:space-between;cursor:pointer;color:#fff;font-size:14px;font-weight:600;padding:2px 2px 8px;letter-spacing:-.01em;user-select:none;}
+  .lf-h i{display:flex;color:var(--text3);transition:transform .2s;}
+  .lf-grp.shut .lf-h i{transform:rotate(-90deg);} .lf-grp.shut .lf-opts{display:none;}
+  .lf-opts{display:flex;flex-direction:column;gap:1px;max-height:240px;overflow:auto;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent;}
+  .lf-o{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:9px;cursor:pointer;font-size:14px;color:var(--text);}
+  .lf-o:hover{background:rgba(255,255,255,.07);}
+  .lf-o.zero:not(.on){opacity:.4;}
+  .lf-ck{width:16px;height:16px;border:1.5px solid var(--border2);border-radius:5px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#000;}
+  .lf-o.on .lf-ck{background:#fff;border-color:#fff;} .lf-o.on .lf-ck::after{content:'\2713';}
+  .lf-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .lf-o .n{margin-left:auto;color:var(--text3);font-size:12.5px;}
+  .lf-o img,.lq-tag img{height:16px;width:auto;max-width:46px;object-fit:contain;box-sizing:content-box;padding:2px 4px;background:#fff;border-radius:5px;flex-shrink:0;}
+  #lib-sort{min-width:190px;}
+  .lf-o .dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+  .lf-empty{color:var(--text3);font-size:13px;padding:2px 4px 6px;}
+  .lib-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;}
+  .lib-count{color:var(--text2);font-size:14.5px;margin-right:auto;} .lib-count b{color:#fff;font-size:16px;}
+  .lib-seg{display:flex;padding:3px;border:1px solid var(--border-mid);border-radius:999px;}
+  .lib-seg button{border:none;background:transparent;color:var(--text2);font-family:var(--font);font-size:13.5px;font-weight:500;padding:6px 14px;border-radius:999px;cursor:pointer;}
+  .lib-seg button.on{background:#fff;color:#000;}
+  .lib-go{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 18px;border-radius:999px;border:1px solid #fff;background:#fff;color:#000;font-family:var(--font);font-size:14px;font-weight:600;cursor:pointer;transition:all .2s;}
+  .lib-go:hover{background:transparent;color:#fff;} .lib-go:disabled{background:#19191C;border-color:var(--border);color:var(--text3);cursor:not-allowed;}
+  .lib-fbtn{display:none;height:38px;padding:0 16px;align-items:center;gap:8px;border-radius:999px;border:1px solid var(--border2);background:transparent;color:#fff;font-family:var(--font);font-size:14px;font-weight:600;cursor:pointer;}
+  .lib-chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;}
+  .lib-chip{display:inline-flex;align-items:center;gap:8px;padding:5px 11px;border:1px solid var(--border-mid);border-radius:999px;font-size:13px;color:#fff;background:#19191C;cursor:pointer;}
+  .lib-chip:hover{border-color:#fff;} .lib-chip i{font-style:normal;color:var(--text3);}
+  .lib-link{background:none;border:none;color:var(--text2);font-family:var(--font);font-size:13px;text-decoration:underline;cursor:pointer;padding:5px 4px;} .lib-link:hover{color:#fff;}
+  .lq{background:var(--bg2);border:1px solid var(--border);border-radius:16px;margin-bottom:10px;overflow:hidden;transition:border-color .2s;}
+  .lq:hover,.lq.open{border-color:var(--border2);}
+  .lq-h{display:flex;gap:14px;padding:16px 18px;cursor:pointer;align-items:flex-start;}
+  .lq-st{width:22px;height:22px;flex-shrink:0;margin-top:2px;border-radius:50%;border:1.5px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#000;}
+  .lq-st.seen{background:rgba(255,255,255,.16);border-color:transparent;color:#fff;} .lq-st.ok{background:var(--green);border-color:var(--green);} .lq-st.ko{background:var(--red);border-color:var(--red);}
+  .lq-main{flex:1;min-width:0;}
+  .lq-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:9px;align-items:center;}
+  .lq-tag{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;border:1px solid var(--border-mid);font-size:12.5px;color:var(--text2);white-space:nowrap;}
+  .lq-tag.j{color:#c7b6ff;border-color:rgba(176,124,255,.4);} .lq-tag.d{color:#9fd4ff;border-color:rgba(77,155,255,.4);}
+  .lq-q{color:#fff;font-size:16px;line-height:1.5;font-weight:500;letter-spacing:-.005em;white-space:pre-line;}
+  .lq-r{display:flex;flex-direction:column;align-items:flex-end;gap:9px;flex-shrink:0;min-width:70px;}
+  .lq-new{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:700;font-style:normal;color:#000;background:linear-gradient(120deg,#a48bff,#ff4fd8);}
+  .lq-diff{display:inline-flex;gap:3px;} .lq-diff i{width:14px;height:4px;border-radius:2px;background:var(--border2);} .lq-diff i.on{background:#fff;}
+  .lq-chev{color:var(--text3);display:flex;transition:transform .2s;} .lq.open .lq-chev{transform:rotate(180deg);}
+  .lq-b{display:none;border-top:1px solid var(--border);padding:16px 18px 18px 54px;animation:slideIn .25s ease;} .lq.open .lq-b{display:block;}
+  .lq-ans{display:flex;gap:10px;align-items:baseline;padding:11px 14px;border:1px solid rgba(46,232,143,.35);background:rgba(46,232,143,.07);border-radius:12px;color:#fff;font-size:14.5px;margin-bottom:12px;}
+  .lq-ans span{color:var(--green);font-size:12.5px;font-weight:600;white-space:nowrap;}
+  .lq-ex{border-left:3px solid #fff;padding:12px 16px;background:#0e0e10;border-radius:4px 12px 12px 4px;color:var(--text);font-size:14.5px;line-height:1.7;white-space:pre-line;}
+  .lq-act{margin-top:14px;} .lq-act .dbtn{padding:8px 16px;font-size:13px;}
+  .lt{display:flex;align-items:center;gap:16px;padding:16px 18px;background:var(--bg2);border:1px solid var(--border);border-radius:16px;margin-bottom:10px;}
+  .lt-m{flex:1;min-width:0;} .lt-m b{display:flex;align-items:center;gap:10px;color:#fff;font-size:16px;font-weight:600;letter-spacing:-.01em;}
+  .lt-m>span{display:block;color:var(--text3);font-size:13px;margin:3px 0 9px;}
+  .lt-bar{height:4px;border-radius:4px;background:var(--border);overflow:hidden;max-width:360px;} .lt-bar i{display:block;height:100%;background:#fff;}
+  .lt-p{color:var(--text2);font-size:13.5px;white-space:nowrap;} .lt .dbtn{padding:8px 15px;font-size:13px;}
+  .lib-more{display:block;margin:18px auto 0;} .lib-empty{padding:50px 10px;text-align:center;color:var(--text3);font-size:15px;line-height:2;}
+  .nav-new{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;margin-left:7px;border-radius:999px;font-size:11px;font-weight:700;color:#000;background:linear-gradient(120deg,#a48bff,#ff4fd8);vertical-align:1px;}
+  .chips-in{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:#0e0e10;border:1px solid var(--border-mid);border-radius:12px;padding:7px 10px;}
+  .chips-in:focus-within{border-color:#fff;}
+  .chips-in input{flex:1;min-width:120px;background:transparent;border:none;outline:none;color:#fff;font-family:var(--font);font-size:14px;padding:4px;}
+  .chips-in .lib-chip{padding:3px 9px;}
+  .adm-note{font-size:12.5px;color:var(--text3);line-height:1.5;}
+  @media(max-width:900px){
+    .lib-layout{grid-template-columns:1fr;} .lib-cats{grid-template-columns:repeat(2,1fr);} .lib-fbtn{display:inline-flex;}
+    .lib-side{position:fixed;top:12px;right:12px;bottom:12px;max-height:none;width:min(380px,calc(100% - 24px));z-index:75;box-shadow:0 30px 80px rgba(0,0,0,.65);transform:translateX(calc(100% + 24px));visibility:hidden;transition:transform .35s cubic-bezier(.2,.7,.2,1),visibility 0s .35s;border-radius:20px;border-color:var(--border2);}
+    .lib-side.open{transform:none;visibility:visible;transition:transform .35s cubic-bezier(.2,.7,.2,1);}
+    .lib-side-top,.lib-side-done{display:flex;justify-content:center;} .lib-side-top{justify-content:space-between;}
+    .lq-b{padding-left:18px;} .lq-r{min-width:0;} .lt{flex-wrap:wrap;} .lt-m{flex-basis:60%;}
+  }
+  @media(max-width:520px){.lib-cats{grid-template-columns:1fr;}}
+
+  /* ── Passe de cohérence : écrans Quiz / Classement ── */
+  .welcome-tag,.section-label{font-family:var(--font);letter-spacing:0;text-transform:none;font-size:13.5px;color:var(--text2);font-weight:500;}
+  .section-label{margin:0 0 14px;color:#fff;font-size:15px;font-weight:600;letter-spacing:-.01em;}
+  .cat-count{font-family:var(--font);font-size:13px;letter-spacing:0;text-transform:none;}
+  .diff-btn,.lb-tab{font-family:var(--font);font-size:14px;letter-spacing:0;text-transform:none;font-weight:500;}
+  .btn-start{font-family:var(--font);font-size:15px;letter-spacing:0;text-transform:none;}
+  .lb-table th{font-family:var(--font);font-size:12.5px;letter-spacing:0;text-transform:none;}
+  .lb-my-rank-label,.lb-loading,.lb-empty{font-family:var(--font);letter-spacing:0;text-transform:none;font-size:13.5px;}
+  .lb-rank,.lb-pct,.lb-my-rank-num{font-family:var(--font);}
+
   /* ── HEADER v2 (style jetbrains.com) ── */
   .header{position:sticky;top:0;z-index:60;display:flex;align-items:center;justify-content:space-between;gap:20px;height:64px;padding:0 28px;background:rgba(0,0,0,.72);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);border-bottom:1px solid transparent;flex-shrink:0;transition:border-color .25s,background .25s;font-family:var(--font);}
   .header.scrolled{border-bottom-color:var(--border);background:rgba(0,0,0,.84);}
@@ -866,7 +912,6 @@
   /* ── RESPONSIVE ── */
   @media(max-width:900px){
     .home-features-grid,.home-team-grid,.category-grid{grid-template-columns:1fr;}
-    .theme-grid{grid-template-columns:repeat(2,1fr);}
   }
   @media(max-width:768px){
     .top-banner{padding:10px 44px 10px 16px;font-size:13px;}
@@ -882,7 +927,6 @@
     .hero-visual-tag{left:14px;bottom:62px;font-size:10px;max-width:70%;}
     .big-statement,.home-features-grid,.home-team-grid{margin-bottom:72px;}
     .home-feature-card{flex-direction:column;gap:18px;padding:24px;}
-    .theme-grid{grid-template-columns:1fr;}
     .stats-grid{grid-template-columns:repeat(2,1fr);}
     .login-cta-section{max-width:100%;}
     .login-box{padding:24px 20px;}
@@ -956,23 +1000,21 @@
         <div class="sc-list">
           <div class="sc-rail" aria-hidden="true"><i class="sc-rail-fill"></i><i class="sc-thumb"></i></div>
           <div class="sc-item active" data-i="0"><h3>Des quiz qui simulent l'entretien</h3><p>Timer par question, trois niveaux de difficulté et catégories ciblées : marché, macro, Python et brain teasers.</p></div>
-          <div class="sc-item" data-i="1"><h3>Révisez sans pression</h3><p>Dépliez chaque question pour voir la bonne réponse et l'explication détaillée, à votre rythme.</p></div>
-          <div class="sc-item" data-i="2"><h3>Ciblez vos lacunes</h3><p>Options, taux, volatilité, crédit… suivez votre progression thème par thème.</p></div>
-          <div class="sc-item" data-i="3"><h3>Mesurez-vous aux autres</h3><p>Votre rang global et par catégorie, mis à jour après chaque quiz.</p></div>
-          <div class="sc-item" data-i="4"><h3>Codez les modèles avancés</h3><p>Bientôt : GBM, Monte Carlo, pricing… des notebooks Python exécutés directement dans le navigateur.</p></div>
-          <div class="sc-item" data-i="5"><h3>Gardez un œil sur le marché</h3><p>Bientôt : un tableau de bord modulable pour suivre indices, taux, devises et volatilité.</p></div>
+          <div class="sc-item" data-i="1"><h3>Une biblioth&egrave;que qui se filtre</h3><p>Entreprise, m&eacute;tier, desk, th&egrave;me, difficult&eacute; : retrouve les questions pos&eacute;es, rep&egrave;re les nouvelles et lance un quiz sur ta s&eacute;lection.</p></div>
+          <div class="sc-item" data-i="2"><h3>Mesurez-vous aux autres</h3><p>Votre rang global et par catégorie, mis à jour après chaque quiz.</p></div>
+          <div class="sc-item" data-i="3"><h3>Codez les modèles avancés</h3><p>Bientôt : GBM, Monte Carlo, pricing… des notebooks Python exécutés directement dans le navigateur.</p></div>
+          <div class="sc-item" data-i="4"><h3>Gardez un œil sur le marché</h3><p>Bientôt : un tableau de bord modulable pour suivre indices, taux, devises et volatilité.</p></div>
         </div>
         <div class="sc-stage">
           <div class="sc-panel on" data-i="0"><div class="sc-badge t-market"><span class="tile sm t-market"><b>QZ</b></span>Quiz</div><div class="win"><div class="win-bar"><i></i><i></i><i></i><span>quiz — finance de marché</span></div><div class="win-body"><div class="mini-row"><span>QUESTION 4 / 20</span><span class="mini-timer">00:23</span></div><div class="mini-q">Que représente le Gamma d'une option européenne ?</div><div class="mini-ans"><span>A</span>Passage du temps</div><div class="mini-ans ok"><span>B</span>Sensibilité du Delta</div><div class="mini-ans"><span>C</span>Sensibilité à la volatilité</div><div class="mini-ans"><span>D</span>Sensibilité aux taux</div></div></div></div>
-          <div class="sc-panel" data-i="1"><div class="sc-badge t-macro"><span class="tile sm t-macro"><b>RV</b></span>Révision</div><div class="win"><div class="win-bar"><i></i><i></i><i></i><span>révision — toutes les questions</span></div><div class="win-body"><div class="mini-card"><div class="mini-head"><span class="mini-tag" style="color:var(--c-macro);border-color:var(--c-macro)">Macro</span>Quel est le rôle du taux de refinancement de la BCE ?</div></div><div class="mini-card"><div class="mini-head"><span class="mini-tag" style="color:var(--c-market);border-color:var(--c-market)">Marché</span>Pourquoi une courbe de taux s'inverse-t-elle ?</div><div class="mini-expl"><b>// RÉPONSE</b>Les taux courts dépassent les taux longs : le marché anticipe un ralentissement et des baisses de taux futures.</div></div><div class="mini-card"><div class="mini-head"><span class="mini-tag" style="color:var(--c-python);border-color:var(--c-python)">Python</span>Quelle méthode supprime les NaN d'un DataFrame ?</div></div></div></div></div>
-          <div class="sc-panel" data-i="2"><div class="sc-badge t-python"><span class="tile sm t-python"><b>TH</b></span>Thèmes</div><div class="win"><div class="win-bar"><i></i><i></i><i></i><span>thèmes — progression</span></div><div class="win-body"><div class="mini-grid"><div class="mini-theme"><span class="mini-tag" style="color:var(--c-market);border-color:var(--c-market);align-self:flex-start">Marché</span><strong>options</strong><div class="mini-bar"><i style="width:82%"></i></div></div><div class="mini-theme"><span class="mini-tag" style="color:var(--c-market);border-color:var(--c-market);align-self:flex-start">Marché</span><strong>grecques</strong><div class="mini-bar"><i style="width:55%"></i></div></div><div class="mini-theme"><span class="mini-tag" style="color:var(--c-macro);border-color:var(--c-macro);align-self:flex-start">Macro</span><strong>politique-monétaire</strong><div class="mini-bar"><i style="width:100%"></i></div></div><div class="mini-theme"><span class="mini-tag" style="color:var(--c-brain);border-color:var(--c-brain);align-self:flex-start">Brain</span><strong>probabilités</strong><div class="mini-bar"><i style="width:30%"></i></div></div><div class="mini-theme"><span class="mini-tag" style="color:var(--c-python);border-color:var(--c-python);align-self:flex-start">Python</span><strong>pandas</strong><div class="mini-bar"><i style="width:12%"></i></div></div><div class="mini-theme"><span class="mini-tag" style="color:var(--c-market);border-color:var(--c-market);align-self:flex-start">Marché</span><strong>taux</strong><div class="mini-bar"><i style="width:0%"></i></div></div></div></div></div></div>
-          <div class="sc-panel" data-i="3"><div class="sc-badge t-brain"><span class="tile sm t-brain"><b>CL</b></span>Classement</div><div class="win"><div class="win-bar"><i></i><i></i><i></i><span>classement — global</span></div><div class="win-body"><div class="mini-lb"><span class="r">1</span><span>Alice M.</span><span class="bar"><i style="width:92%"></i></span><span class="p">92%</span></div><div class="mini-lb"><span class="r">2</span><span>Toi<span class="mini-me">MOI</span></span><span class="bar"><i style="width:85%"></i></span><span class="p">85%</span></div><div class="mini-lb"><span class="r">3</span><span>Bob D.</span><span class="bar"><i style="width:71%"></i></span><span class="p">71%</span></div><div class="mini-lb"><span class="r">4</span><span>Chloé P.</span><span class="bar"><i style="width:64%"></i></span><span class="p">64%</span></div><div class="mini-lb"><span class="r">5</span><span>Dan R.</span><span class="bar"><i style="width:50%"></i></span><span class="p">50%</span></div></div></div></div>
-          <div class="sc-panel" data-i="4"><div class="sc-badge t-nb"><span class="tile sm t-nb"><b>NB</b></span>Notebooks</div><div class="win"><div class="win-bar"><i></i><i></i><i></i><span>notebook — gbm_monte_carlo.ipynb</span></div><div class="win-body"><div class="code"><span class="k">import</span> numpy <span class="k">as</span> np
+          <div class="sc-panel" data-i="1"><div class="sc-badge t-macro"><span class="tile sm t-macro"><b>BI</b></span>Biblioth&egrave;que</div><div class="win"><div class="win-bar"><i></i><i></i><i></i><span>biblioth&egrave;que &mdash; filtres</span></div><div class="win-body"><div class="mini-row"><span class="mini-tag" style="color:#fff;border-color:rgba(255,255,255,.4)">Goldman Sachs &times;</span><span class="mini-tag" style="color:#9fd4ff;border-color:rgba(77,155,255,.5)">Vol &times;</span><span class="mini-tag" style="color:#c7b6ff;border-color:rgba(176,124,255,.5)">Quant &times;</span></div><div class="mini-card"><div class="mini-head"><span class="mini-tag" style="color:var(--c-market);border-color:var(--c-market)">March&eacute;</span>Pourquoi une courbe de taux s'inverse-t-elle ?<span class="mini-tag" style="margin-left:auto;color:#000;border-color:transparent;background:linear-gradient(120deg,#a48bff,#ff4fd8)">Nouveau</span></div></div><div class="mini-card"><div class="mini-head"><span class="mini-tag" style="color:var(--c-market);border-color:var(--c-market)">March&eacute;</span>Comment se comporte le Gamma pr&egrave;s de l'&eacute;ch&eacute;ance ?</div><div class="mini-expl"><b>R&eacute;ponse</b>Il explose &agrave; la monnaie : le Delta bascule tr&egrave;s vite autour du strike.</div></div></div></div></div>
+          <div class="sc-panel" data-i="2"><div class="sc-badge t-brain"><span class="tile sm t-brain"><b>CL</b></span>Classement</div><div class="win"><div class="win-bar"><i></i><i></i><i></i><span>classement — global</span></div><div class="win-body"><div class="mini-lb"><span class="r">1</span><span>Alice M.</span><span class="bar"><i style="width:92%"></i></span><span class="p">92%</span></div><div class="mini-lb"><span class="r">2</span><span>Toi<span class="mini-me">MOI</span></span><span class="bar"><i style="width:85%"></i></span><span class="p">85%</span></div><div class="mini-lb"><span class="r">3</span><span>Bob D.</span><span class="bar"><i style="width:71%"></i></span><span class="p">71%</span></div><div class="mini-lb"><span class="r">4</span><span>Chloé P.</span><span class="bar"><i style="width:64%"></i></span><span class="p">64%</span></div><div class="mini-lb"><span class="r">5</span><span>Dan R.</span><span class="bar"><i style="width:50%"></i></span><span class="p">50%</span></div></div></div></div>
+          <div class="sc-panel" data-i="3"><div class="sc-badge t-nb"><span class="tile sm t-nb"><b>NB</b></span>Notebooks</div><div class="win"><div class="win-bar"><i></i><i></i><i></i><span>notebook — gbm_monte_carlo.ipynb</span></div><div class="win-body"><div class="code"><span class="k">import</span> numpy <span class="k">as</span> np
 <span class="c"># Mouvement brownien géométrique</span>
 S0, mu, sigma, T = <span class="n">100</span>, <span class="n">0.07</span>, <span class="n">0.28</span>, <span class="n">1.0</span>
 Z  = np.random.<span class="f">randn</span>(<span class="n">10_000</span>)
 ST = S0 * np.<span class="f">exp</span>((mu - <span class="n">0.5</span>*sigma**<span class="n">2</span>)*T + sigma*np.<span class="f">sqrt</span>(T)*Z)</div><div class="mini-chart"><svg viewBox="0 0 300 120" preserveAspectRatio="none"><polyline points="6.0,78.9 12.0,80.0 18.0,77.6 24.0,78.6 30.0,79.9 36.0,83.9 42.0,84.7 48.0,79.8 54.0,77.9 60.0,73.0 66.0,71.8 72.0,69.8 78.0,68.8 84.0,76.6 90.0,72.6 96.0,70.1 102.0,67.6 108.0,75.5 114.0,83.2 120.0,86.9 126.0,88.7 132.0,87.4 138.0,87.6 144.0,85.3 150.0,87.9 156.0,86.6 162.0,84.9 168.0,87.6 174.0,80.2 180.0,77.6 186.0,72.0 192.0,74.8 198.0,78.1 204.0,79.6 210.0,80.0 216.0,77.1 222.0,75.9 228.0,77.9 234.0,82.0 240.0,84.2 246.0,78.8 252.0,82.3 258.0,81.1 264.0,79.2 270.0,85.6 276.0,85.3 282.0,79.6 288.0,88.1 294.0,89.3" fill="none" stroke="#ff8a3d" stroke-width="1.4" stroke-linejoin="round" opacity="0.95"/><polyline points="6.0,78.9 12.0,79.3 18.0,82.8 24.0,80.6 30.0,80.8 36.0,87.0 42.0,83.4 48.0,80.4 54.0,76.1 60.0,69.3 66.0,67.4 72.0,66.8 78.0,73.0 84.0,70.0 90.0,72.8 96.0,74.8 102.0,80.5 108.0,84.6 114.0,86.7 120.0,81.2 126.0,89.6 132.0,95.3 138.0,94.3 144.0,88.5 150.0,86.1 156.0,93.6 162.0,102.8 168.0,101.5 174.0,104.0 180.0,107.7 186.0,104.4 192.0,100.5 198.0,99.9 204.0,98.9 210.0,97.3 216.0,91.1 222.0,88.5 228.0,86.3 234.0,84.0 240.0,90.4 246.0,85.0 252.0,80.9 258.0,78.5 264.0,86.9 270.0,89.4 276.0,85.9 282.0,93.1 288.0,93.8 294.0,89.7" fill="none" stroke="#4d9bff" stroke-width="1.4" stroke-linejoin="round" opacity="0.70"/><polyline points="6.0,78.9 12.0,84.5 18.0,77.4 24.0,74.8 30.0,75.5 36.0,73.9 42.0,70.7 48.0,70.1 54.0,64.4 60.0,67.6 66.0,69.5 72.0,64.3 78.0,64.1 84.0,68.4 90.0,63.6 96.0,55.8 102.0,58.1 108.0,65.2 114.0,65.8 120.0,66.4 126.0,67.8 132.0,60.6 138.0,65.8 144.0,59.2 150.0,65.7 156.0,69.5 162.0,66.3 168.0,60.5 174.0,55.8 180.0,53.9 186.0,53.0 192.0,52.1 198.0,48.8 204.0,49.7 210.0,48.0 216.0,44.6 222.0,44.5 228.0,39.9 234.0,36.3 240.0,23.3 246.0,21.0 252.0,23.7 258.0,26.1 264.0,26.1 270.0,19.8 276.0,22.0 282.0,19.2 288.0,6.0 294.0,23.9" fill="none" stroke="#2ee88f" stroke-width="1.4" stroke-linejoin="round" opacity="0.70"/><polyline points="6.0,78.9 12.0,83.8 18.0,82.6 24.0,80.8 30.0,79.7 36.0,81.5 42.0,78.6 48.0,77.2 54.0,79.5 60.0,68.1 66.0,66.3 72.0,68.9 78.0,69.3 84.0,70.3 90.0,70.6 96.0,82.9 102.0,84.9 108.0,80.5 114.0,85.4 120.0,85.6 126.0,81.5 132.0,77.6 138.0,70.6 144.0,78.4 150.0,79.9 156.0,81.4 162.0,78.5 168.0,73.5 174.0,85.3 180.0,80.6 186.0,86.7 192.0,83.7 198.0,89.8 204.0,89.1 210.0,84.0 216.0,84.6 222.0,83.7 228.0,80.2 234.0,79.5 240.0,79.8 246.0,72.8 252.0,67.7 258.0,69.0 264.0,54.8 270.0,60.8 276.0,55.9 282.0,57.2 288.0,56.5 294.0,52.5" fill="none" stroke="#b07cff" stroke-width="1.4" stroke-linejoin="round" opacity="0.70"/><polyline points="6.0,78.9 12.0,77.9 18.0,74.9 24.0,81.6 30.0,87.9 36.0,85.3 42.0,89.2 48.0,93.2 54.0,98.7 60.0,93.9 66.0,90.9 72.0,84.8 78.0,88.6 84.0,88.6 90.0,93.0 96.0,90.0 102.0,83.3 108.0,87.0 114.0,80.3 120.0,75.7 126.0,76.5 132.0,85.1 138.0,78.9 144.0,79.2 150.0,81.8 156.0,80.0 162.0,78.1 168.0,71.1 174.0,75.8 180.0,70.4 186.0,63.0 192.0,55.2 198.0,56.1 204.0,60.0 210.0,54.5 216.0,53.8 222.0,53.0 228.0,44.8 234.0,46.3 240.0,58.8 246.0,60.8 252.0,70.0 258.0,65.9 264.0,64.2 270.0,67.2 276.0,67.2 282.0,62.9 288.0,62.4 294.0,55.3" fill="none" stroke="#ff4fd8" stroke-width="1.4" stroke-linejoin="round" opacity="0.70"/><polyline points="6.0,78.9 12.0,79.1 18.0,74.3 24.0,67.1 30.0,58.8 36.0,62.2 42.0,57.5 48.0,67.1 54.0,72.2 60.0,81.1 66.0,76.2 72.0,81.7 78.0,81.6 84.0,82.4 90.0,82.5 96.0,84.9 102.0,83.9 108.0,75.9 114.0,75.6 120.0,73.1 126.0,68.2 132.0,69.1 138.0,75.0 144.0,77.4 150.0,72.4 156.0,79.9 162.0,82.4 168.0,77.9 174.0,74.2 180.0,74.1 186.0,70.2 192.0,69.3 198.0,74.8 204.0,81.8 210.0,84.4 216.0,80.4 222.0,82.8 228.0,86.5 234.0,89.6 240.0,95.5 246.0,95.9 252.0,100.2 258.0,98.8 264.0,107.0 270.0,105.8 276.0,107.9 282.0,114.0 288.0,111.7 294.0,112.5" fill="none" stroke="#19e0ff" stroke-width="1.4" stroke-linejoin="round" opacity="0.70"/><polyline points="6.0,78.9 12.0,88.4 18.0,91.8 24.0,90.6 30.0,92.3 36.0,89.2 42.0,86.0 48.0,83.2 54.0,81.7 60.0,75.6 66.0,72.5 72.0,70.3 78.0,79.8 84.0,75.7 90.0,69.5 96.0,70.8 102.0,73.0 108.0,63.4 114.0,72.0 120.0,69.6 126.0,57.2 132.0,62.0 138.0,58.3 144.0,47.9 150.0,48.5 156.0,45.2 162.0,39.7 168.0,45.0 174.0,45.4 180.0,43.6 186.0,38.6 192.0,38.7 198.0,39.8 204.0,45.7 210.0,47.7 216.0,42.4 222.0,41.7 228.0,46.6 234.0,51.3 240.0,35.5 246.0,28.1 252.0,23.8 258.0,40.2 264.0,36.3 270.0,33.2 276.0,22.1 282.0,19.1 288.0,19.4 294.0,15.7" fill="none" stroke="#fcf84a" stroke-width="1.4" stroke-linejoin="round" opacity="0.70"/></svg></div><div class="mini-row"><span>10 000 trajectoires simulées</span><span class="soon-tag">Bientôt</span></div></div></div></div>
-          <div class="sc-panel" data-i="5"><div class="sc-badge t-dash"><span class="tile sm t-dash"><b>DB</b></span>Dashboard</div><div class="win"><div class="win-bar"><i></i><i></i><i></i><span>dashboard — marché (aperçu)</span></div><div class="win-body"><div class="mini-grid"><div class="mini-wid"><span class="l">S&amp;P 500</span><span class="v">5 234,18</span><span class="d up">▲ 0,42%</span><svg viewBox="0 0 100 32" preserveAspectRatio="none"><polyline points="0.0,30.0 4.2,29.0 8.3,23.8 12.5,26.4 16.7,22.2 20.8,22.4 25.0,22.6 29.2,15.2 33.3,13.9 37.5,13.4 41.7,10.1 45.8,5.4 50.0,4.8 54.2,2.0 58.3,4.7 62.5,5.3 66.7,6.2 70.8,10.2 75.0,14.8 79.2,19.9 83.3,20.0 87.5,19.9 91.7,20.3 95.8,19.4 100.0,23.4" fill="none" stroke="#2ee88f" stroke-width="1.6" stroke-linejoin="round"/></svg></div><div class="mini-wid"><span class="l">US 10Y</span><span class="v">4,312%</span><span class="d down">▼ 0,02</span><svg viewBox="0 0 100 32" preserveAspectRatio="none"><polyline points="0.0,2.0 4.2,6.0 8.3,9.8 12.5,8.5 16.7,15.7 20.8,16.6 25.0,23.7 29.2,21.1 33.3,21.1 37.5,17.8 41.7,19.8 45.8,19.2 50.0,20.6 54.2,23.3 58.3,23.5 62.5,27.7 66.7,29.3 70.8,27.8 75.0,28.2 79.2,30.0 83.3,24.3 87.5,24.7 91.7,27.0 95.8,27.1 100.0,29.1" fill="none" stroke="#ff5468" stroke-width="1.6" stroke-linejoin="round"/></svg></div><div class="mini-wid"><span class="l">VIX</span><span class="v">14,8</span><span class="d up">▲ 0,3</span><svg viewBox="0 0 100 32" preserveAspectRatio="none"><polyline points="0.0,30.0 4.2,29.0 8.3,24.2 12.5,21.9 16.7,19.6 20.8,18.1 25.0,17.1 29.2,15.5 33.3,15.2 37.5,16.0 41.7,17.2 45.8,18.8 50.0,17.9 54.2,16.3 58.3,12.9 62.5,11.4 66.7,10.4 70.8,8.7 75.0,8.1 79.2,11.0 83.3,8.5 87.5,8.8 91.7,7.9 95.8,7.8 100.0,2.0" fill="none" stroke="#2ee88f" stroke-width="1.6" stroke-linejoin="round"/></svg></div><div class="mini-wid"><span class="l">EUR/USD</span><span class="v">1,0842</span><span class="d down">▼ 0,11%</span><svg viewBox="0 0 100 32" preserveAspectRatio="none"><polyline points="0.0,2.0 4.2,10.5 8.3,9.4 12.5,4.7 16.7,9.0 20.8,18.1 25.0,19.7 29.2,18.0 33.3,12.6 37.5,21.1 41.7,30.0 45.8,27.0 50.0,25.3 54.2,17.4 58.3,12.7 62.5,14.5 66.7,17.3 70.8,3.2 75.0,6.1 79.2,12.0 83.3,20.0 87.5,20.6 91.7,20.9 95.8,24.2 100.0,25.7" fill="none" stroke="#ff5468" stroke-width="1.6" stroke-linejoin="round"/></svg></div></div><div class="mini-row"><span>Widgets modulables · données d'exemple</span><span class="soon-tag">Bientôt</span></div></div></div></div>
+          <div class="sc-panel" data-i="4"><div class="sc-badge t-dash"><span class="tile sm t-dash"><b>DB</b></span>Dashboard</div><div class="win"><div class="win-bar"><i></i><i></i><i></i><span>dashboard — marché (aperçu)</span></div><div class="win-body"><div class="mini-grid"><div class="mini-wid"><span class="l">S&amp;P 500</span><span class="v">5 234,18</span><span class="d up">▲ 0,42%</span><svg viewBox="0 0 100 32" preserveAspectRatio="none"><polyline points="0.0,30.0 4.2,29.0 8.3,23.8 12.5,26.4 16.7,22.2 20.8,22.4 25.0,22.6 29.2,15.2 33.3,13.9 37.5,13.4 41.7,10.1 45.8,5.4 50.0,4.8 54.2,2.0 58.3,4.7 62.5,5.3 66.7,6.2 70.8,10.2 75.0,14.8 79.2,19.9 83.3,20.0 87.5,19.9 91.7,20.3 95.8,19.4 100.0,23.4" fill="none" stroke="#2ee88f" stroke-width="1.6" stroke-linejoin="round"/></svg></div><div class="mini-wid"><span class="l">US 10Y</span><span class="v">4,312%</span><span class="d down">▼ 0,02</span><svg viewBox="0 0 100 32" preserveAspectRatio="none"><polyline points="0.0,2.0 4.2,6.0 8.3,9.8 12.5,8.5 16.7,15.7 20.8,16.6 25.0,23.7 29.2,21.1 33.3,21.1 37.5,17.8 41.7,19.8 45.8,19.2 50.0,20.6 54.2,23.3 58.3,23.5 62.5,27.7 66.7,29.3 70.8,27.8 75.0,28.2 79.2,30.0 83.3,24.3 87.5,24.7 91.7,27.0 95.8,27.1 100.0,29.1" fill="none" stroke="#ff5468" stroke-width="1.6" stroke-linejoin="round"/></svg></div><div class="mini-wid"><span class="l">VIX</span><span class="v">14,8</span><span class="d up">▲ 0,3</span><svg viewBox="0 0 100 32" preserveAspectRatio="none"><polyline points="0.0,30.0 4.2,29.0 8.3,24.2 12.5,21.9 16.7,19.6 20.8,18.1 25.0,17.1 29.2,15.5 33.3,15.2 37.5,16.0 41.7,17.2 45.8,18.8 50.0,17.9 54.2,16.3 58.3,12.9 62.5,11.4 66.7,10.4 70.8,8.7 75.0,8.1 79.2,11.0 83.3,8.5 87.5,8.8 91.7,7.9 95.8,7.8 100.0,2.0" fill="none" stroke="#2ee88f" stroke-width="1.6" stroke-linejoin="round"/></svg></div><div class="mini-wid"><span class="l">EUR/USD</span><span class="v">1,0842</span><span class="d down">▼ 0,11%</span><svg viewBox="0 0 100 32" preserveAspectRatio="none"><polyline points="0.0,2.0 4.2,10.5 8.3,9.4 12.5,4.7 16.7,9.0 20.8,18.1 25.0,19.7 29.2,18.0 33.3,12.6 37.5,21.1 41.7,30.0 45.8,27.0 50.0,25.3 54.2,17.4 58.3,12.7 62.5,14.5 66.7,17.3 70.8,3.2 75.0,6.1 79.2,12.0 83.3,20.0 87.5,20.6 91.7,20.9 95.8,24.2 100.0,25.7" fill="none" stroke="#ff5468" stroke-width="1.6" stroke-linejoin="round"/></svg></div></div><div class="mini-row"><span>Widgets modulables · données d'exemple</span><span class="soon-tag">Bientôt</span></div></div></div></div>
         </div>
       </div>
 
@@ -1174,8 +1216,7 @@ ST = S0 * np.<span class="f">exp</span>((mu - <span class="n">0.5</span>*sigma**
       <nav class="hd-nav" id="hd-nav">
         <div class="nav-tab active" id="nav-dashboard" onclick="showNav('dashboard')">March&#233;s</div>
         <div class="nav-tab" id="nav-quiz" onclick="showNav('welcome')">Quiz</div>
-        <div class="nav-tab" id="nav-revision" onclick="showNav('revision')">R&#233;vision</div>
-        <div class="nav-tab" id="nav-explorer" onclick="showNav('explorer')">Th&#232;mes</div>
+        <div class="nav-tab" id="nav-library" onclick="showNav('library')">Biblioth&#232;que<span class="nav-new" id="nav-new" style="display:none"></span></div>
         <div class="nav-tab" id="nav-leaderboard" onclick="showNav('leaderboard')">Classement</div>
       </nav>
     </div>
@@ -1261,46 +1302,35 @@ ST = S0 * np.<span class="f">exp</span>((mu - <span class="n">0.5</span>*sigma**
       </div>
       <button class="btn-start" id="btn-start" onclick="startQuiz()" disabled>&#x25B6; LANCER LE QUIZ</button>
     </div>
-    <!-- REVISION -->
-    <div class="screen" id="screen-revision">
-      <div class="welcome-header">
-        <div class="welcome-tag">Révision</div>
-        <h1 class="welcome-title" style="font-size:38px">Toutes les questions</h1>
-        <p class="welcome-desc">Parcourez librement, sans timer. Dépliez chaque carte pour voir la bonne réponse et l'explication détaillée.</p>
+    <!-- BIBLIOTHÈQUE -->
+    <div class="screen" id="screen-library">
+      <div class="lib-head">
+        <h1 class="lib-title">Biblioth&#232;que</h1>
+        <p class="lib-sub">Toutes les questions au m&#234;me endroit : filtre par entreprise, m&#233;tier ou desk, lis les r&#233;ponses, suis ce que tu as d&#233;j&#224; vu et lance un quiz sur ta s&#233;lection.</p>
       </div>
-      <div class="section-label">FILTRER PAR CAT&#201;GORIE</div>
-      <div class="revision-cat-filters" id="rev-cat-filters">
-        <button class="rev-filter active" data-cat="all" onclick="revSetCat(this)">TOUTES</button>
-        <button class="rev-filter" data-cat="macro" onclick="revSetCat(this)">MACRO</button>
-        <button class="rev-filter" data-cat="market" onclick="revSetCat(this)">FINANCE DE MARCH&#201;</button>
-        <button class="rev-filter" data-cat="python" onclick="revSetCat(this)">PYTHON</button>
-        <button class="rev-filter" data-cat="brain" onclick="revSetCat(this)">BRAIN TEASERS</button>
+      <div class="lib-cats" id="lib-cats"></div>
+      <div class="lib-layout">
+        <aside class="lib-side" id="lib-side">
+          <div class="lib-side-top"><span>Filtres</span><button class="dbtn ghost" onclick="libFilters(false)">Fermer</button></div>
+          <div class="lb-search-w"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input class="lb-search" id="lib-q" placeholder="Rechercher une question…" oninput="libSearch(this.value)" autocomplete="off"></div>
+          <div id="lib-facets"></div>
+          <button class="lib-go lib-side-done" onclick="libFilters(false)">Voir les r&#233;sultats</button>
+        </aside>
+        <section>
+          <div class="lib-bar">
+            <span class="lib-count" id="lib-count"></span>
+            <button class="lib-fbtn" id="lib-fbtn" onclick="libFilters(true)">Filtres</button>
+            <select class="dsel" id="lib-sort" onchange="libSetSort(this.value)">
+              <option value="new">Nouvelles d&#8217;abord</option><option value="unseen">Non vues d&#8217;abord</option><option value="diff">Difficult&#233; croissante</option><option value="theme">Par th&#232;me</option>
+            </select>
+            <div class="lib-seg"><button class="on" id="lib-v-q" onclick="libSetView('q')">Questions</button><button id="lib-v-t" onclick="libSetView('t')">Th&#232;mes</button></div>
+            <button class="lib-go" id="lib-quiz" onclick="libQuizSel()">&#9654; Quiz</button>
+          </div>
+          <div class="lib-chips" id="lib-chips"></div>
+          <div id="lib-list"></div>
+        </section>
       </div>
-      <div class="revision-topic-filters" id="rev-topic-filters" style="display:none"></div>
-      <div class="revision-stats-bar">
-        TOTAL&nbsp;<strong id="rev-stat-total" style="color:var(--white);margin-right:16px">0</strong>
-        VUES&nbsp;<strong id="rev-stat-seen" style="color:var(--green);margin-right:16px">0</strong>
-        NON VUES&nbsp;<strong id="rev-stat-unseen" style="color:var(--text3)">0</strong>
-      </div>
-      <div class="revision-cards" id="revision-cards"></div>
-    </div>
-    <!-- EXPLORER -->
-    <div class="screen" id="screen-explorer">
-      <div class="explorer-header">
-        <div class="welcome-tag">// Biblioth&#232;que de th&#232;mes</div>
-        <div class="explorer-title">Choisir un th&#232;me</div>
-        <div class="explorer-sub">Naviguez par th&#232;me, voyez votre progression et ciblez les sujets non travaill&#233;s.</div>
-      </div>
-      <div class="explorer-filters">
-        <button class="filter-btn active" data-filter="all" onclick="filterThemes(this)">TOUS</button>
-        <button class="filter-btn" data-filter="macro" onclick="filterThemes(this)">MACRO</button>
-        <button class="filter-btn" data-filter="market" onclick="filterThemes(this)">MARCH&#201;</button>
-        <button class="filter-btn" data-filter="python" onclick="filterThemes(this)">PYTHON</button>
-        <button class="filter-btn" data-filter="brain" onclick="filterThemes(this)">BRAIN</button>
-        <button class="filter-btn" data-filter="new" onclick="filterThemes(this)">NON COMMENC&#201;S</button>
-        <button class="filter-btn" data-filter="progress" onclick="filterThemes(this)">EN COURS</button>
-      </div>
-      <div class="theme-grid" id="theme-grid"></div>
+      <div class="dash-bg" id="lib-bg" onclick="libFilters(false)"></div>
     </div>
     <!-- QUIZ -->
     <div class="screen" id="screen-quiz">
@@ -1440,6 +1470,22 @@ ST = S0 * np.<span class="f">exp</span>((mu - <span class="n">0.5</span>*sigma**
           </div>
         </div>
         <div class="admin-field">
+          <label class="admin-label">Entreprises (qui a pos&#233; la question)</label>
+          <div class="chips-in" id="chips-companies" data-k="companies"><input list="dl-companies" placeholder="ex: Goldman Sachs, puis Entr&#233;e" autocomplete="off"></div>
+        </div>
+        <div class="admin-row">
+          <div class="admin-field">
+            <label class="admin-label">M&#233;tiers</label>
+            <div class="chips-in" id="chips-jobs" data-k="jobs"><input list="dl-jobs" placeholder="ex: Quant, Structuration" autocomplete="off"></div>
+          </div>
+          <div class="admin-field">
+            <label class="admin-label">Desks</label>
+            <div class="chips-in" id="chips-desks" data-k="desks"><input list="dl-desks" placeholder="ex: EQD, Vol, Repo, Swaps" autocomplete="off"></div>
+          </div>
+        </div>
+        <datalist id="dl-companies"></datalist><datalist id="dl-jobs"></datalist><datalist id="dl-desks"></datalist>
+        <div class="adm-note" id="adm-tags-note" style="display:none">Colonnes d&#8217;&#233;tiquettes absentes en base : ex&#233;cute <b>supabase/add_tags.sql</b> dans le SQL Editor pour les activer.</div>
+        <div class="admin-field">
           <label class="admin-label">Titre court</label>
           <input class="admin-input" id="adm-title" type="text" placeholder="ex: Delta d'un call ATM, Courbe de taux inversée..." required>
         </div>
@@ -1503,14 +1549,15 @@ const CAT_SLUG_MAP = {
 
 async function loadQuestions() {
   try {
-    const res = await fetch(
-      SB_URL + '/rest/v1/quizz_engine_question?select=id,content,explanation,difficulty,is_premium,' +
-      'category:quizz_engine_category(slug),theme:quizz_engine_theme(name),' +
-      'choices:quizz_engine_choice(text,is_correct)&limit=1000',
-      { headers: sbHeaders() }
-    );
+    const base = SB_URL + '/rest/v1/quizz_engine_question?select=id,content,explanation,difficulty,is_premium,';
+    const tail = 'category:quizz_engine_category(slug),theme:quizz_engine_theme(name),' +
+      'choices:quizz_engine_choice(text,is_correct)&limit=1000';
+    let res = await fetch(base + 'title,created_at,companies,jobs,desks,' + tail, { headers: sbHeaders() });
+    tagCols = res.ok;
+    if (!res.ok) res = await fetch(base + tail, { headers: sbHeaders() });   // repli : colonnes d'étiquettes pas encore migrées
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const rows = await res.json();
+    const tags = a => (Array.isArray(a) ? a : []).map(s => String(s).trim()).filter(Boolean);
 
     QUESTIONS = { macro: [], market: [], python: [], brain: [] };
     rows.forEach(q => {
@@ -1523,15 +1570,22 @@ async function loadQuestions() {
       QUESTIONS[catKey].push({
         id: q.id,
         title: q.title || '',
+        cat: catKey,
         catSlug: q.category?.slug || '',
         topic: q.theme?.name || q.category?.slug || '',
         q: q.content,
         answers,
         correct: correct >= 0 ? correct : 0,
         explanation: q.explanation,
-        isPremium: q.is_premium
+        difficulty: q.difficulty || 2,
+        isPremium: q.is_premium,
+        createdAt: q.created_at || '',
+        companies: tags(q.companies), jobs: tags(q.jobs), desks: tags(q.desks)
       });
     });
+    libInitNew();
+    const note = document.getElementById('adm-tags-note'); if (note) note.style.display = tagCols ? 'none' : 'block';
+    admFillSuggestions();
   } catch(e) {
     console.error('Erreur chargement questions depuis Supabase:', e);
   }
@@ -1734,7 +1788,7 @@ async function doResetPassword() {
 async function finishLogin() {
   await loadQuestions();
   userProgress=loadProgress();
-  updateCatCounts();
+  updateCatCounts();updateNewBadge();
   updateUserUI();
   showNav('dashboard');
   document.getElementById('page-login').classList.add('page-out');
@@ -1843,11 +1897,10 @@ function showScreen(id){
 }
 function showNav(target){
   document.getElementById('app-header').classList.remove('nav-open');closeAcc();
-  document.querySelector('.main').classList.toggle('wide',target==='dashboard');
+  document.querySelector('.main').classList.toggle('wide',target==='dashboard');document.querySelector('.main').classList.toggle('lib',target==='library'||target==='explorer'||target==='revision');
   if(target==='dashboard'){showScreen('dashboard');setNavActive('dashboard');if(window.dashShow)dashShow();}
   else if(target==='welcome'){updateCatCounts();showScreen('welcome');setNavActive('quiz');}
-  else if(target==='explorer'){renderThemeExplorer('all');showScreen('explorer');setNavActive('explorer');}
-  else if(target==='revision'){renderRevision();showScreen('revision');setNavActive('revision');}
+  else if(target==='library'||target==='explorer'||target==='revision'){renderLibrary();showScreen('library');setNavActive('library');}
   else if(target==='leaderboard'){renderLeaderboard();showScreen('leaderboard');setNavActive('leaderboard');}
   else if(target==='admin'){if(currentUser?.plan==='admin'){showScreen('admin');setNavActive('admin');}}
 }
@@ -1890,202 +1943,186 @@ function updateCatCounts(){
 function selectCat(el){document.querySelectorAll('.cat-card').forEach(c=>c.classList.remove('selected'));el.classList.add('selected');state.category=el.dataset.cat;document.getElementById('btn-start').disabled=false;}
 function selectDiff(el){document.querySelectorAll('.diff-btn').forEach(b=>b.classList.remove('selected'));el.classList.add('selected');state.difficulty=el.dataset.diff;}
 
-// ════════════ RÉVISION ════════════
-let revState = { cat: 'all', topic: 'all' };
+// ════════════ BIBLIOTHÈQUE ════════════
+const LIB_CATS=[['macro','Macroéconomie','MC'],['market','Finance de marché','MK'],['python','Python Finance','PY'],['brain','Brain Teasers','BR']];
+const LIB_GROUPS=[['cat','Catégorie'],['theme','Thème'],['company','Entreprise'],['job','Métier'],['desk','Desk'],['diff','Difficulté'],['status','Statut']];
+const LIB_DIFF={1:'Facile',2:'Moyen',3:'Difficile'};
+const LIB_STAT={new:'Nouvelles',unseen:'Non vues',seen:'Vues',wrong:'À revoir'};
+const LIB_FIXED=['cat','diff','status'];
+let lib={q:'',f:{cat:new Set(),theme:new Set(),company:new Set(),job:new Set(),desk:new Set(),diff:new Set(),status:new Set()},sort:'new',view:'q',shown:30,shut:{},_list:[],_themes:[]};
+let newSet=new Set(), tagCols=false;
+const libEsc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const libNorm=s=>String(s??'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const libSlug=s=>libNorm(s).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const libAll=()=>Object.values(QUESTIONS).flat();
+const libLocked=q=>q.isPremium&&currentUser?.plan==='Free';
+const libCatName=k=>(LIB_CATS.find(c=>c[0]===k)||[k,k])[1];
+function libStatus(q){const p=userProgress[q.id];return{seen:!!p?.seen,wrong:!!(p?.seen&&p.attempts>0&&p.correct===false),ok:!!(p?.seen&&p.attempts>0&&p.correct),isNew:newSet.has(q.id)&&!p?.seen};}
 
-function getAllTopicsForCat(cat) {
-  const qs = cat === 'all' ? Object.values(QUESTIONS).flat() : QUESTIONS[cat];
-  const topics = [...new Set(qs.map(q => q.topic))];
-  return topics;
+// « Nouveau » : questions apparues depuis la dernière visite et pas encore vues
+function saveNew(){if(currentUser)localStorage.setItem('fq_new_'+currentUser.email,JSON.stringify([...newSet]));}
+function libInitNew(){
+  const em=currentUser?.email,ids=libAll().map(q=>q.id);if(!em||!ids.length)return;
+  const kk='fq_known_'+em,nk='fq_new_'+em;let known=null,nw=[];
+  try{known=JSON.parse(localStorage.getItem(kk));}catch(e){}
+  try{nw=JSON.parse(localStorage.getItem(nk))||[];}catch(e){}
+  if(!Array.isArray(known)){known=ids.slice();nw=[];}            // première visite : rien de nouveau
+  else{const ks=new Set(known);ids.forEach(id=>{if(!ks.has(id)){nw.push(id);known.push(id);}});}
+  const live=new Set(ids);newSet=new Set(nw.filter(id=>live.has(id)));
+  localStorage.setItem(kk,JSON.stringify(known));saveNew();updateNewBadge();
+}
+function updateNewBadge(){
+  const n=libAll().filter(q=>newSet.has(q.id)&&!userProgress[q.id]?.seen&&!libLocked(q)).length;
+  const b=document.getElementById('nav-new');if(b){b.textContent=n;b.style.display=n?'inline-flex':'none';}
 }
 
-function revSetCat(el) {
-  document.querySelectorAll('#rev-cat-filters .rev-filter').forEach(b => b.classList.remove('active','cat-macro','cat-market','cat-python','cat-brain'));
-  const cat = el.dataset.cat;
-  const colorClass = cat !== 'all' ? 'cat-' + cat : 'active';
-  el.classList.add(colorClass);
-  revState.cat = cat;
-  revState.topic = 'all';
-  renderTopicFilters();
-  renderRevisionCards();
+// Filtres
+function libVals(q,g){
+  switch(g){
+    case 'cat':return [q.cat];case 'theme':return [q.topic];case 'company':return q.companies||[];case 'job':return q.jobs||[];case 'desk':return q.desks||[];
+    case 'diff':return [String(q.difficulty||2)];
+    case 'status':{const s=libStatus(q),r=[s.seen?'seen':'unseen'];if(s.wrong)r.push('wrong');if(s.isNew)r.push('new');return r;}
+  }return [];
 }
-
-function revSetTopic(el) {
-  document.querySelectorAll('#rev-topic-filters .rev-filter').forEach(b => b.classList.remove('topic-active'));
-  el.classList.add('topic-active');
-  revState.topic = el.dataset.topic;
-  renderRevisionCards();
+function libMatch(q,skip){
+  if(lib.q){const t=libNorm([q.q,q.topic,q.title,...(q.companies||[]),...(q.jobs||[]),...(q.desks||[])].join(' '));if(!t.includes(libNorm(lib.q)))return false;}
+  for(const g in lib.f){if(g===skip)continue;const s=lib.f[g];if(s.size&&!libVals(q,g).some(v=>s.has(v)))return false;}
+  return true;
 }
-
-function renderTopicFilters() {
-  const container = document.getElementById('rev-topic-filters');
-  if (revState.cat === 'all') {
-    container.style.display = 'none';
-    return;
+function libLabel(g,v){return g==='cat'?libCatName(v):g==='diff'?LIB_DIFF[v]:g==='status'?LIB_STAT[v]:v;}
+function libIcon(g,k){
+  if(g==='company')return `<img src="logos/${libSlug(k)}.png" alt="" onerror="this.remove()">`;
+  if(g==='cat')return `<span class="dot" style="background:var(--c-${k})"></span>`;
+  return '';
+}
+function libActiveCount(){return Object.values(lib.f).reduce((a,s)=>a+s.size,0)+(lib.q?1:0);}
+function libFiltered(){
+  const rank=q=>{const s=libStatus(q);return s.isNew?0:s.seen?2:1;};
+  const a=libAll().filter(q=>libMatch(q));
+  if(lib.sort==='new')a.sort((x,y)=>rank(x)-rank(y));
+  else if(lib.sort==='unseen')a.sort((x,y)=>(libStatus(x).seen?1:0)-(libStatus(y).seen?1:0));
+  else if(lib.sort==='diff')a.sort((x,y)=>(x.difficulty||2)-(y.difficulty||2));
+  else if(lib.sort==='theme')a.sort((x,y)=>x.topic.localeCompare(y.topic,'fr'));
+  return a;
+}
+function libFacetOpts(g){
+  const all=libAll(),cnt=new Map();
+  all.forEach(q=>{if(libMatch(q,g))libVals(q,g).forEach(v=>cnt.set(v,(cnt.get(v)||0)+1));});
+  let keys;
+  if(g==='cat')keys=LIB_CATS.map(c=>c[0]);else if(g==='diff')keys=['1','2','3'];else if(g==='status')keys=['new','unseen','seen','wrong'];
+  else{const p=new Set();all.forEach(q=>libVals(q,g).forEach(v=>p.add(v)));keys=[...p].sort((a,b)=>a.localeCompare(b,'fr'));}
+  return keys.map(k=>[k,cnt.get(k)||0]);
+}
+function renderLibFacets(){
+  document.getElementById('lib-facets').innerHTML=LIB_GROUPS.map(([g,title])=>{
+    let opts=libFacetOpts(g);const dyn=!LIB_FIXED.includes(g);
+    if(dyn)opts=opts.filter(([k,n])=>n>0||lib.f[g].has(k));
+    if(dyn&&!opts.length){const any=libAll().some(q=>libVals(q,g).length);return `<div class="lf-grp"><div class="lf-h" style="cursor:default">${title}</div><div class="lf-empty">${any?'Aucun choix pour cette sélection.':'Pas encore d’étiquettes.'}</div></div>`;}
+    const rows=opts.map(([k,n])=>`<div class="lf-o${lib.f[g].has(k)?' on':''}${n?'':' zero'}" data-g="${g}" data-v="${libEsc(k)}"><span class="lf-ck"></span>${libIcon(g,k)}<span class="lf-t">${libEsc(libLabel(g,k))}</span><span class="n">${n}</span></div>`).join('');
+    return `<div class="lf-grp${lib.shut[g]?' shut':''}"><div class="lf-h" data-h="${g}">${title}<i><svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg></i></div><div class="lf-opts">${rows}</div></div>`;
+  }).join('');
+}
+function renderLibCats(){
+  document.getElementById('lib-cats').innerHTML=LIB_CATS.map(([k,name,ini])=>{
+    const qs=QUESTIONS[k]||[],seen=qs.filter(q=>userProgress[q.id]?.seen).length,nw=qs.filter(q=>libStatus(q).isNew&&!libLocked(q)).length;
+    return `<button class="lib-cat cat-${k}${lib.f.cat.has(k)?' on':''}" data-cat="${k}"><span class="tile sm t-${k}"><b>${ini}</b></span><div style="flex:1;min-width:0"><b>${name}${nw?` <em class="lq-new" style="margin-left:6px">${nw} nouveau${nw>1?'x':''}</em>`:''}</b><span class="s">${seen} / ${qs.length} vues</span><div class="bar"><i style="width:${qs.length?seen/qs.length*100:0}%"></i></div></div></button>`;
+  }).join('');
+}
+function renderLibBar(){
+  const l=lib._list=libFiltered(),n=l.length;
+  document.getElementById('lib-count').innerHTML=`<b>${n}</b> question${n>1?'s':''}`;
+  const pool=l.filter(q=>!libLocked(q)),k=Math.min(pool.length,25),qb=document.getElementById('lib-quiz');
+  qb.textContent=`▶ Quiz · ${k} question${k>1?'s':''}`;qb.disabled=!k;qb.title=pool.length>25?'Tirage de 25 questions dans la sélection (non vues d’abord)':'';
+  const ac=libActiveCount();document.getElementById('lib-fbtn').textContent=ac?`Filtres (${ac})`:'Filtres';
+  const chips=[];if(lib.q)chips.push(['q','',`« ${lib.q} »`]);
+  for(const g in lib.f)lib.f[g].forEach(v=>chips.push([g,v,libLabel(g,v)]));
+  document.getElementById('lib-chips').innerHTML=chips.length?chips.map(([g,v,t])=>`<span class="lib-chip" data-cg="${g}" data-cv="${libEsc(v)}">${libEsc(t)} <i>×</i></span>`).join('')+'<button class="lib-link" data-clear="1">Tout effacer</button>':'';
+  document.getElementById('lib-v-q').classList.toggle('on',lib.view==='q');document.getElementById('lib-v-t').classList.toggle('on',lib.view==='t');
+}
+function libCard(q){
+  const s=libStatus(q),lock=libLocked(q);
+  const st=lock?'':s.wrong?'ko':s.ok?'ok':s.seen?'seen':'';
+  const tip=lock?'Premium':s.wrong?'À revoir':s.ok?'Maîtrisée':s.seen?'Vue':'Non vue';
+  const mark=lock?'<span class="pmark" style="margin:0;width:20px;height:20px;font-size:11px">&Gamma;</span>':s.wrong?'✕':(s.ok||s.seen)?'✓':'';
+  const tags=`<span class="lq-tag tag-${q.cat}">${libEsc(libCatName(q.cat))}</span><span class="lq-tag">${libEsc(q.topic)}</span>`+
+    (q.companies||[]).map(c=>`<span class="lq-tag">${libIcon('company',c)}${libEsc(c)}</span>`).join('')+
+    (q.jobs||[]).map(c=>`<span class="lq-tag j">${libEsc(c)}</span>`).join('')+(q.desks||[]).map(c=>`<span class="lq-tag d">${libEsc(c)}</span>`).join('');
+  const d=q.difficulty||2;
+  return `<div class="lq" data-id="${libEsc(q.id)}"><div class="lq-h"><span class="lq-st ${st}" title="${tip}">${mark}</span><div class="lq-main"><div class="lq-tags">${tags}</div><div class="lq-q"${lock?' style="filter:blur(5px);user-select:none"':''}>${libEsc(q.q)}</div></div><div class="lq-r">${s.isNew?'<span class="lq-new">Nouveau</span>':''}<span class="lq-diff" title="${LIB_DIFF[d]}">${[1,2,3].map(i=>`<i class="${i<=d?'on':''}"></i>`).join('')}</span><span class="lq-chev"><svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg></span></div></div>`+
+    `<div class="lq-b"><div class="lq-ans"><span>Bonne réponse</span>${libEsc(q.answers[q.correct]||'')}</div><div class="lq-ex">${libEsc(q.explanation||'')}</div><div class="lq-act"><button class="dbtn" data-act="theme">▶ Quiz sur ce thème</button></div></div></div>`;
+}
+function renderLibThemes(box,l){
+  const m=new Map();
+  l.forEach(q=>{const k=q.cat+'|'+q.topic;if(!m.has(k))m.set(k,{cat:q.cat,topic:q.topic,qs:[]});m.get(k).qs.push(q);});
+  const order=LIB_CATS.map(c=>c[0]);
+  const arr=lib._themes=[...m.values()].sort((a,b)=>order.indexOf(a.cat)-order.indexOf(b.cat)||a.topic.localeCompare(b.topic,'fr'));
+  box.innerHTML=arr.map((t,i)=>{
+    const seen=t.qs.filter(q=>userProgress[q.id]?.seen).length,nw=t.qs.filter(q=>libStatus(q).isNew).length,ini=LIB_CATS.find(c=>c[0]===t.cat)[2];
+    return `<div class="lt"><span class="tile sm t-${t.cat}"><b>${ini}</b></span><div class="lt-m"><b>${libEsc(t.topic)}${nw?'<span class="lq-new">Nouveau</span>':''}</b><span>${libCatName(t.cat)} · ${t.qs.length} question${t.qs.length>1?'s':''}</span><div class="lt-bar"><i style="width:${Math.round(seen/t.qs.length*100)}%"></i></div></div><span class="lt-p">${seen} / ${t.qs.length} vues</span><button class="dbtn" data-ti="${i}" data-do="view">Voir</button><button class="dbtn solid" data-ti="${i}" data-do="quiz">▶ Quiz</button></div>`;
+  }).join('');
+}
+function renderLibList(){
+  const box=document.getElementById('lib-list'),l=lib._list;
+  if(!l.length){box.innerHTML='<div class="lib-empty">Aucune question ne correspond à ces filtres.<br><button class="lib-link" data-clear="1">Tout effacer</button></div>';return;}
+  if(lib.view==='t'){renderLibThemes(box,l);return;}
+  const part=l.slice(0,lib.shown);
+  box.innerHTML=part.map(libCard).join('')+(l.length>part.length?`<button class="dbtn lib-more" data-more="1">Afficher plus (${l.length-part.length})</button>`:'');
+}
+function libRender(){renderLibCats();renderLibFacets();renderLibBar();renderLibList();}
+function renderLibrary(){libRender();}
+function libToggle(g,v){const s=lib.f[g];s.has(v)?s.delete(v):s.add(v);lib.shown=30;libRender();}
+function libSearch(v){lib.q=v.trim();lib.shown=30;libRender();}
+function libSetSort(v){lib.sort=v;lib.shown=30;libRender();}
+function libSetView(v){lib.view=v;libRender();}
+function libClear(){for(const g in lib.f)lib.f[g].clear();lib.q='';const i=document.getElementById('lib-q');if(i)i.value='';lib.shown=30;libRender();}
+function libFilters(o){document.getElementById('lib-side').classList.toggle('open',o);const bg=document.getElementById('lib-bg');if(o){bg.classList.add('show');void bg.offsetWidth;bg.classList.add('open');}else{bg.classList.remove('open');setTimeout(()=>{if(!document.getElementById('lib-side').classList.contains('open'))bg.classList.remove('show');},300);}}
+function libFind(id){return libAll().find(q=>q.id===id);}
+function libMarkSeen(q,card){
+  const p=userProgress[q.id],wasNew=newSet.has(q.id);
+  if(!p?.seen){userProgress[q.id]={seen:true,correct:p?.correct||false,attempts:p?.attempts||0};saveProgress();}
+  if(wasNew){newSet.delete(q.id);saveNew();}
+  if(!p?.seen||wasNew){
+    const st=card.querySelector('.lq-st');if(st&&!st.classList.contains('ok')&&!st.classList.contains('ko')){st.classList.add('seen');st.textContent='✓';st.title='Vue';}
+    card.querySelector('.lq-new')?.remove();
+    updateNewBadge();updateCatCounts();renderLibCats();renderLibFacets();
   }
-  const topics = getAllTopicsForCat(revState.cat);
-  container.style.display = 'flex';
-  container.innerHTML = '';
-  const allBtn = document.createElement('button');
-  allBtn.className = 'rev-filter topic-active';
-  allBtn.dataset.topic = 'all';
-  allBtn.textContent = 'TOUS LES THÈMES';
-  allBtn.onclick = () => revSetTopic(allBtn);
-  container.appendChild(allBtn);
-  topics.forEach(topic => {
-    const btn = document.createElement('button');
-    btn.className = 'rev-filter';
-    btn.dataset.topic = topic;
-    btn.textContent = topic.toUpperCase();
-    btn.onclick = () => revSetTopic(btn);
-    container.appendChild(btn);
+}
+function libQuiz(qs){
+  let pool=qs.filter(q=>!libLocked(q));
+  if(!pool.length){alert('Aucune question disponible dans cette sélection.');return;}
+  const sh=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+  pool=[...sh(pool.filter(q=>!userProgress[q.id]?.seen)),...sh(pool.filter(q=>userProgress[q.id]?.seen))].slice(0,25);
+  const cnt={};pool.forEach(q=>cnt[q.cat]=(cnt[q.cat]||0)+1);
+  startThemeQuiz({cat:Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0],questions:pool});
+}
+function libQuizSel(){libQuiz(lib._list);}
+(function(){
+  const $=s=>document.querySelector(s);
+  $('#lib-facets').addEventListener('click',e=>{
+    const o=e.target.closest('.lf-o');if(o){libToggle(o.dataset.g,o.dataset.v);return;}
+    const hd=e.target.closest('.lf-h[data-h]');if(hd){lib.shut[hd.dataset.h]=!lib.shut[hd.dataset.h];renderLibFacets();}
   });
-}
-
-function renderRevisionCards() {
-  const container = document.getElementById('revision-cards');
-  container.innerHTML = '';
-  let qs = revState.cat === 'all' ? Object.entries(QUESTIONS).flatMap(([cat,arr]) => arr.map(q => ({...q, cat}))) : QUESTIONS[revState.cat].map(q => ({...q, cat: revState.cat}));
-  if (revState.topic !== 'all') qs = qs.filter(q => q.topic === revState.topic);
-
-  const total = qs.length;
-  const seen = qs.filter(q => userProgress[q.id]?.seen).length;
-  document.getElementById('rev-stat-total').textContent = total;
-  document.getElementById('rev-stat-seen').textContent = seen;
-  document.getElementById('rev-stat-unseen').textContent = total - seen;
-
-  if (!qs.length) {
-    container.innerHTML = '<div class="revision-empty">AUCUNE QUESTION TROUVÉE</div>';
-    return;
-  }
-
-  const catColors = {macro:'tag-macro',market:'tag-market',python:'tag-python',brain:'tag-brain'};
-  const catLabels = {macro:'MACRO',market:'MARCHÉ',python:'PYTHON',brain:'BRAIN'};
-  const letters = ['A','B','C','D'];
-
-  qs.forEach((q, idx) => {
-    const wasSeen = userProgress[q.id]?.seen;
-    const isLocked = q.isPremium && currentUser?.plan === 'Free';
-    const card = document.createElement('div');
-    card.className = 'rev-card';
-    const bodyId = 'rev-body-' + idx;
-
-    card.innerHTML = `
-      <div class="rev-card-header" onclick="${isLocked ? 'buyPremium()' : `toggleRevCard('${bodyId}', this)`}">
-        <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;padding-top:3px">
-          ${isLocked ? '<div title="Premium" style="font-size:10px">🔒</div>' : `<div class="${wasSeen ? 'rev-seen-dot' : 'rev-unseen-dot'}" title="${wasSeen ? 'Déjà vue' : 'Non vue'}"></div>`}
-        </div>
-        <div class="rev-card-badges">
-          <span class="rev-cat-badge ${catColors[q.cat]}">${catLabels[q.cat]}</span>
-          <span class="rev-topic-badge">${q.topic.toUpperCase()}</span>
-        </div>
-        <div class="rev-card-q" ${isLocked ? 'style="filter:blur(5px);user-select:none;pointer-events:none;"' : ''}>${q.q}</div>
-        <div class="rev-card-toggle" id="toggle-${bodyId}">${isLocked ? '<span class="pmark">&Gamma;</span> DÉBLOQUER' : '▶ RÉPONSE'}</div>
-      </div>
-      <div class="rev-card-body" id="${bodyId}">
-        <div class="rev-explanation">
-          <div class="rev-explanation-tag">// RÉPONSE</div>
-          <div class="rev-explanation-text">${isLocked ? "Contenu Premium exclusif." : q.explanation}</div>
-        </div>
-      </div>`;
-
-    container.appendChild(card);
+  $('#lib-cats').addEventListener('click',e=>{const c=e.target.closest('.lib-cat');if(c)libToggle('cat',c.dataset.cat);});
+  $('#lib-chips').addEventListener('click',e=>{
+    if(e.target.closest('[data-clear]')){libClear();return;}
+    const c=e.target.closest('.lib-chip');if(!c)return;
+    if(c.dataset.cg==='q'){lib.q='';$('#lib-q').value='';lib.shown=30;libRender();}else libToggle(c.dataset.cg,c.dataset.cv);
   });
-}
-
-function toggleRevCard(bodyId, headerEl) {
-  const body = document.getElementById(bodyId);
-  const toggle = document.getElementById('toggle-' + bodyId);
-  const isOpen = body.classList.contains('open');
-  body.classList.toggle('open', !isOpen);
-  toggle.textContent = isOpen ? '▶ RÉPONSE' : '▼ MASQUER';
-
-  // mark as seen
-  const card = headerEl.closest('.rev-card');
-  const dot = card.querySelector('.rev-unseen-dot');
-  if (!isOpen && dot) {
-    // find question id by matching question text
-    const qText = card.querySelector('.rev-card-q').textContent;
-    const allQs = Object.values(QUESTIONS).flat();
-    const match = allQs.find(q => q.q === qText);
-    if (match && !userProgress[match.id]?.seen) {
-      userProgress[match.id] = { seen: true, correct: userProgress[match.id]?.correct || false, attempts: (userProgress[match.id]?.attempts || 0) };
-      saveProgress();
-      dot.className = 'rev-seen-dot';
-      updateCatCounts();
-    }
-  }
-}
-
-function renderRevision() {
-  revState = { cat: 'all', topic: 'all' };
-  document.querySelectorAll('#rev-cat-filters .rev-filter').forEach(b => b.classList.remove('active','cat-active-macro','cat-active-market','cat-active-python','cat-active-brain'));
-  document.querySelector('#rev-cat-filters [data-cat="all"]').classList.add('active');
-  document.getElementById('rev-topic-filters').style.display = 'none';
-  renderRevisionCards();
-}
-
-// ════════════ THEME EXPLORER ════════════
-function getAllThemes(){
-  const themes=[];
-  Object.entries(QUESTIONS).forEach(([cat,qs])=>{
-    const topicMap={};
-    qs.forEach(q=>{if(!topicMap[q.topic])topicMap[q.topic]=[];topicMap[q.topic].push(q);});
-    Object.entries(topicMap).forEach(([topic,questions])=>{
-      const seen=questions.filter(q=>userProgress[q.id]?.seen).length;
-      const pct=Math.round(seen/questions.length*100);
-      let status='new';
-      if(seen===questions.length)status='done';
-      else if(seen>0)status='progress';
-      themes.push({cat,topic,questions,seen,total:questions.length,pct,status});
-    });
+  $('#lib-list').addEventListener('click',e=>{
+    if(e.target.closest('[data-clear]')){libClear();return;}
+    if(e.target.closest('[data-more]')){lib.shown+=30;renderLibList();return;}
+    const tb=e.target.closest('[data-ti]');
+    if(tb){const t=lib._themes[+tb.dataset.ti];if(!t)return;
+      if(tb.dataset.do==='quiz'){libQuiz(t.qs);}
+      else{lib.f.theme=new Set([t.topic]);lib.f.cat=new Set([t.cat]);lib.view='q';lib.shown=30;libRender();window.scrollTo({top:0});document.getElementById('page-app').scrollTo({top:0,behavior:'smooth'});}
+      return;}
+    const card=e.target.closest('.lq');if(!card)return;const q=libFind(card.dataset.id);if(!q)return;
+    if(e.target.closest('[data-act="theme"]')){libQuiz(libAll().filter(x=>x.cat===q.cat&&x.topic===q.topic));return;}
+    if(!e.target.closest('.lq-h'))return;
+    if(libLocked(q)){buyPremium();return;}
+    const open=card.classList.toggle('open');if(open)libMarkSeen(q,card);
   });
-  return themes;
-}
-
-let currentFilter='all';
-function renderThemeExplorer(filter){
-  currentFilter=filter||'all';
-  const themes=getAllThemes();
-  const grid=document.getElementById('theme-grid');
-  grid.innerHTML='';
-  const filtered=themes.filter(t=>{
-    if(currentFilter==='all')return true;
-    if(currentFilter==='new')return t.status==='new';
-    if(currentFilter==='progress')return t.status==='progress';
-    return t.cat===currentFilter;
-  });
-  if(!filtered.length){grid.innerHTML='<div style="color:var(--text3);font-size:12px;grid-column:1/-1;padding:20px 0;letter-spacing:2px">AUCUN THÈME TROUVÉ</div>';return;}
-  filtered.forEach(t=>{
-    const statusLabel={new:'NEW',progress:'EN COURS',done:'COMPLÉTÉ'}[t.status];
-    const statusClass={new:'status-new',progress:'status-progress',done:'status-done'}[t.status];
-    const tagClass={macro:'tag-macro',market:'tag-market',python:'tag-python',brain:'tag-brain'}[t.cat];
-    const catLabel={macro:'MACRO',market:'MARCHÉ',python:'PYTHON',brain:'BRAIN'}[t.cat];
-    const unseen=t.total-t.seen;
-    const card=document.createElement('div');
-    card.className='theme-card';
-    card.innerHTML=`
-      <div class="theme-card-top">
-        <span class="theme-tag ${tagClass}">${catLabel}</span>
-        <span class="theme-status ${statusClass}">${statusLabel}</span>
-      </div>
-      <div class="theme-name">${t.topic}</div>
-      ${unseen>0?`<div class="unseen-badge">↳ ${unseen} question${unseen>1?'s':''} non vue${unseen>1?'s':''}</div>`:''}
-      <div class="theme-meta">
-        <span class="theme-count">${t.seen}/${t.total}</span>
-        <div class="theme-progress-bar"><div class="theme-progress-fill" style="width:${t.pct}%"></div></div>
-        <span class="theme-pct">${t.pct}%</span>
-      </div>`;
-    card.onclick=()=>startThemeQuiz(t);
-    grid.appendChild(card);
-  });
-}
-
-function filterThemes(el){
-  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
-  el.classList.add('active');
-  renderThemeExplorer(el.dataset.filter);
-}
+})();
 
 function startThemeQuiz(theme){
   const unseen=theme.questions.filter(q=>!userProgress[q.id]?.seen);
@@ -2095,7 +2132,7 @@ function startThemeQuiz(theme){
   state.difficulty='confirmed';
   state.questions=pool;
   state.current=0;state.score=0;state.answers=[];state.timings=[];
-  showScreen('quiz');setNavActive('explorer');
+  showScreen('quiz');setNavActive('library');
   renderQuestion();
 }
 
@@ -2114,7 +2151,7 @@ function startQuiz(){
 function renderQuestion(){
   const q=state.questions[state.current];
   const n=state.current+1,total=state.questions.length;
-  const meta=CAT_META[state.category];
+  const meta=CAT_META[q.cat||state.category];
   document.getElementById('quiz-progress-info').textContent=`QUESTION ${n} / ${total}`;
   const badge=document.getElementById('quiz-cat-badge');
   badge.textContent=meta.label;badge.className='quiz-cat-badge '+meta.badgeClass;
@@ -2157,7 +2194,7 @@ function updateTimer(){const el=document.getElementById('quiz-timer');el.textCon
 
 function recordAnswer(q,isCorrect,elapsed){
   userProgress[q.id]={seen:true,correct:isCorrect,attempts:(userProgress[q.id]?.attempts||0)+1};
-  saveProgress();updateCatCounts();
+  saveProgress();updateCatCounts();if(newSet.delete(q.id)){saveNew();}updateNewBadge();
   state.answers.push({q:q.q,topic:q.topic,correct:isCorrect});
   state.timings.push(elapsed);
   document.getElementById('explanation-text').textContent=q.explanation;
@@ -2251,6 +2288,30 @@ const CHECKOUT_API = 'http://localhost:4242';
 function sbHeaders(){return {'apikey':SB_KEY,'Authorization':'Bearer '+(sbSession?.access_token||SB_KEY),'Content-Type':'application/json'};}
 
 // ════════════ ADMIN ════════════
+
+// ── Admin : puces entreprises / métiers / desks ──
+const ADM_JOBS=['Quant','Structuration','Trading','Sales','Risk','Recherche','Gestion'];
+const ADM_DESKS=['EQD','Vol','Repo','Swaps / Taux','Inflation','Crédit','FX','Commodities','Flow','Exotiques','XVA'];
+let admTags={companies:[],jobs:[],desks:[]};
+function admRenderChips(k){
+  const box=document.getElementById('chips-'+k);box.querySelectorAll('.lib-chip').forEach(c=>c.remove());
+  const inp=box.querySelector('input');
+  admTags[k].forEach(t=>{const c=document.createElement('span');c.className='lib-chip';c.innerHTML=libEsc(t)+' <i>×</i>';c.onclick=()=>{admTags[k]=admTags[k].filter(x=>x!==t);admRenderChips(k);};box.insertBefore(c,inp);});
+}
+function admAddTag(k,v){v=(v||'').trim().replace(/,$/,'').trim();if(!v)return;if(!admTags[k].some(x=>libNorm(x)===libNorm(v)))admTags[k].push(v);admRenderChips(k);}
+function admSetTags(o){['companies','jobs','desks'].forEach(k=>{admTags[k]=[...(o?.[k]||[])];admRenderChips(k);});}
+function admFillSuggestions(){
+  const all=libAll(),uniq=(k,seed=[])=>[...new Set([...seed,...all.flatMap(q=>q[k]||[])])].sort((a,b)=>a.localeCompare(b,'fr'));
+  const fill=(id,arr)=>{const d=document.getElementById(id);if(d)d.innerHTML=arr.map(v=>`<option value="${libEsc(v)}">`).join('');};
+  fill('dl-companies',uniq('companies'));fill('dl-jobs',uniq('jobs',ADM_JOBS));fill('dl-desks',uniq('desks',ADM_DESKS));
+}
+document.querySelectorAll('.chips-in').forEach(box=>{
+  const k=box.dataset.k,inp=box.querySelector('input');
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===','){e.preventDefault();admAddTag(k,inp.value);inp.value='';}else if(e.key==='Backspace'&&!inp.value&&admTags[k].length){admTags[k].pop();admRenderChips(k);}});
+  inp.addEventListener('change',()=>{admAddTag(k,inp.value);inp.value='';});
+  inp.addEventListener('blur',()=>{admAddTag(k,inp.value);inp.value='';});
+});
+
 async function submitNewQuestion(e) {
   e.preventDefault();
   const btn = document.getElementById('adm-submit');
@@ -2262,6 +2323,8 @@ async function submitNewQuestion(e) {
   const title = document.getElementById('adm-title').value.trim();
   const questionText = document.getElementById('adm-question').value.trim();
   const explanation = document.getElementById('adm-explanation').value.trim();
+  ['companies','jobs','desks'].forEach(k=>{const i=document.querySelector('#chips-'+k+' input');if(i&&i.value.trim()){admAddTag(k,i.value);i.value='';}});
+  const tagPayload = tagCols ? {companies: admTags.companies, jobs: admTags.jobs, desks: admTags.desks} : {};
   const choices = [0,1,2,3].map(i => document.getElementById('adm-c'+i).value.trim());
   const correctIdx = parseInt(document.querySelector('input[name="adm-correct"]:checked')?.value ?? '-1');
 
@@ -2298,7 +2361,7 @@ async function submitNewQuestion(e) {
       // 3a. PATCH la question
       const qPatch = await fetch(SB_URL+'/rest/v1/quizz_engine_question?id=eq.'+admEditingId, {
         method:'PATCH', headers:{...sbHeaders(),'Prefer':'return=representation'},
-        body: JSON.stringify({title, content: questionText, explanation, difficulty, is_premium: isPremium, category_id: categoryId, theme_id: themeId, updated_at: new Date().toISOString()})
+        body: JSON.stringify({title, content: questionText, explanation, difficulty, is_premium: isPremium, category_id: categoryId, theme_id: themeId, updated_at: new Date().toISOString(), ...tagPayload})
       });
       if (!qPatch.ok) { const err = await qPatch.json(); throw new Error(err.message || 'Erreur modification question'); }
 
@@ -2323,7 +2386,7 @@ async function submitNewQuestion(e) {
       // 3. Insérer la question
       const qIns = await fetch(SB_URL+'/rest/v1/quizz_engine_question', {
         method:'POST', headers:{...sbHeaders(),'Prefer':'return=representation'},
-        body: JSON.stringify({id: crypto.randomUUID(), title, content: questionText, explanation, difficulty, is_premium: isPremium, category_id: categoryId, theme_id: themeId, created_at: new Date().toISOString(), updated_at: new Date().toISOString()})
+        body: JSON.stringify({id: crypto.randomUUID(), title, content: questionText, explanation, difficulty, is_premium: isPremium, category_id: categoryId, theme_id: themeId, created_at: new Date().toISOString(), updated_at: new Date().toISOString(), ...tagPayload})
       });
       if (!qIns.ok) { const err = await qIns.json(); throw new Error(err.message || 'Erreur insertion question'); }
       const qData = await qIns.json();
@@ -2339,7 +2402,7 @@ async function submitNewQuestion(e) {
 
       await loadQuestions(); updateCatCounts();
       showAdmFeedback('Question ajoutée avec succès !', true);
-      e.target.reset();
+      e.target.reset();admSetTags();
     }
   } catch(err) {
     showAdmFeedback('Erreur : ' + err.message, false);
@@ -2392,6 +2455,7 @@ async function adminSelectQuestion(id) {
   document.getElementById('adm-theme').value = q.topic;
   document.getElementById('adm-diff').value = q.difficulty || '2';
   document.getElementById('adm-premium').checked = q.isPremium;
+  admSetTags(q);
   document.getElementById('adm-title').value = q.title || '';
   document.getElementById('adm-question').value = q.q;
   document.getElementById('adm-explanation').value = q.explanation;
@@ -2422,7 +2486,7 @@ function adminCancelEdit() {
   document.getElementById('adm-cancel-form').style.display = 'none';
   document.getElementById('adm-form-label').textContent = 'NOUVELLE QUESTION';
   document.getElementById('adm-feedback').style.display = 'none';
-  document.querySelector('.admin-form').reset();
+  document.querySelector('.admin-form').reset();admSetTags();
 }
 
 async function submitScore(data){

@@ -37,7 +37,10 @@ create table public.quizz_engine_question (
   is_premium boolean not null default true,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
-  created_by uuid references auth.users(id) on delete set null
+  created_by uuid references auth.users(id) on delete set null,
+  companies text[] not null default '{}',   -- entreprises ayant posé la question
+  jobs text[] not null default '{}',        -- métiers : quant, structuration, trading, sales...
+  desks text[] not null default '{}'        -- desks : EQD, vol, repo, swaps, inflation...
 );
 create index idx_ques_cat_diff on public.quizz_engine_question(category_id, theme_id, difficulty);
 

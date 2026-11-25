@@ -45,8 +45,7 @@ La transition est gérée par les classes CSS `.page-out` et `.page-in`.
 ```
 #screen-dashboard   ← ACCUEIL après connexion : dashboard marché modulable (design + layout, données d'exemple)
 #screen-welcome     ← Onglet QUIZ : sélection de catégorie
-#screen-revision    ← Mode révision (questions dépliables, explication seule — pas de QCM)
-#screen-explorer    ← Explorateur de thèmes
+#screen-library     ← BIBLIOTHÈQUE (ex-Révision + Thèmes) : filtres, questions dépliables, vue Thèmes, quiz sur sélection
 #screen-quiz        ← Quiz interactif avec timer
 #screen-results     ← Résultats après quiz
 #screen-leaderboard ← Classement global + par catégorie
@@ -55,7 +54,7 @@ La transition est gérée par les classes CSS `.page-out` et `.page-in`.
 
 ### Navigation et header (v2, style jetbrains.com)
 ```
-Logo | Marchés  Quiz  Révision  Thèmes  Classement          [Rechercher ⌘K] [Passer Pro] (KC)
+Logo | Marchés  Quiz  Bibliothèque  Classement          [Rechercher ⌘K] [Passer Pro] (KC)
 ```
 - Header **collant** (`#app-header`, fond noir translucide + flou, bordure au défilement via `#page-app` scroll), liens en **Inter 15 px** casse normale (classe `.nav-tab`, ids `nav-…` inchangés, actif = blanc + trait), burger ≤ 980 px (`toggleNavMenu`).
 - **Passer Pro** (`#btn-upgrade`) : pilule sombre à contour dégradé, Free seulement. **Avatar** à initiales (`renderAccount()`) + menu (`#hd-menu` : nom, e-mail, plan, Mon espace, Classement, **Admin** (`#nav-admin`, admin seulement), Passer Pro, Se déconnecter).
@@ -88,7 +87,7 @@ Langage visuel inspiré de **jetbrains.com/fr-fr** : noir + blanc, surfaces plei
 - Boutons principaux : pill **blanche** texte noir, hover → contour blanc ; nav/onglets/difficulté/classement : **segmented control** (pill blanche = actif)
 - Cartes : `#19191C`, bordure 1 px, rayon 16 px, pas de blur
 - **Médaillon rond** (`.tile` + `.t-market|macro|python|brain|nb|dash`) : disque à dégradé, disque noir intérieur, 2 lettres mono (MK, MC, PY, BR, QZ, RV, TH, CL, NB, DB) et petite barre blanche. Variante `.tile.sm` (30 px) pour les badges.
-- **Section scroll** `#showcase` (`.sc-item` à gauche avec un **rail continu** `.sc-rail` — remplissage dégradé + pastille qui suivent la position de scroll via `--p` —, `.sc-panel` à droite en sticky avec badge lumineux + fausse fenêtre `.win`) : un `IntersectionObserver` (rootMargin -45 %) active l'item centré et son panneau. Panneaux : Quiz, Révision, Thèmes, Classement, Notebooks (GBM simulé, « Bientôt »), Dashboard (données d'exemple, « Bientôt »).
+- **Section scroll** `#showcase` (`.sc-item` à gauche avec un **rail continu** `.sc-rail` — remplissage dégradé + pastille qui suivent la position de scroll via `--p` —, `.sc-panel` à droite en sticky avec badge lumineux + fausse fenêtre `.win`) : un `IntersectionObserver` (rootMargin -45 %) active l'item centré et son panneau. Panneaux : Quiz, Bibliothèque, Classement, Notebooks (GBM simulé, « Bientôt »), Dashboard (données d'exemple, « Bientôt »).
 - **Bandeau `.firms`** « Prépare tes entretiens chez » : défilement CSS infini (`@keyframes marquee`, pause au survol), généré en JS : logo `frontend/logos/<slug>.png` (affiché en blanc) s'il existe, sinon nom en texte ; mention « aucune affiliation ».
 - **Marque Premium** `.pmark` : petit disque dégradé avec un **Γ** (gamma : lettre des options et glyphe du logo). Remplace tout emoji (⭐) dans l'UI.
 - **Touches de couleur** : `.hl` (texte dégradé violet→rose→orange), chiffres `.big-num.n1-n4` aux dégradés de catégories, accolades `{ }` violettes, étincelles `.spark` (dégradé `#g-spark`), pastilles de couleur dans les `.chip`.
@@ -259,11 +258,9 @@ python import_questions.py backend/questions.csv
 | `aggregateScores(rows, filterCat)` | Groupe les scores par user, calcule best/avg/count |
 | `renderMyRank(rows)` | Affiche le rang du user courant |
 | `lbSetTab(tab)` | Switche entre onglets Global/Macro/Marché/Python/Brain |
-| `renderRevision()` | Mode révision avec filtres par thème |
-| `revSetCat(el)` | Sélectionne une catégorie (surbrillance couleur par catégorie) |
-| `renderRevisionCards()` | Génère les cards dépliables (affiche explication seule, pas de QCM) |
-| `toggleRevCard()` | Déplie/replie une réponse |
-| `renderThemeExplorer()` | Explorateur de thèmes |
+| `renderLibrary()` / `libRender()` | Bibliothèque : cartes catégories, colonne de filtres (`lib.f` = Sets par groupe : cat, theme, company, job, desk, diff, status ; OU dans un groupe, ET entre groupes, compteurs par facette), liste/Thèmes |
+| `libInitNew()` / `updateNewBadge()` | Balise « Nouveau » : `fq_known_<email>` (ids connus) et `fq_new_<email>` (ids nouveaux non vus) ; 1re visite = rien de nouveau |
+| `libQuiz(qs)` | Quiz sur la sélection (25 max, non vues d'abord) via `startThemeQuiz` |
 | `loadProgress()` / `saveProgress()` | localStorage par user email |
 | `submitNewQuestion(e)` | **async** — crée (POST) ou modifie (PATCH) une question selon le mode actif |
 | `adminSearch(val)` | Filtre les questions en live par mot-clé (titre, contenu, thème), affiche jusqu'à 10 résultats |
@@ -377,3 +374,11 @@ data[:,:,3] = np.where(mask, 0, data[:,:,3])
 Image.fromarray(data,'RGBA').save('logo.png')
 "
 ```
+
+---
+
+## Bibliothèque (`#screen-library`)
+Remplace Révision + Thèmes. Colonne de filtres à gauche (panneau « Filtres » ≤ 900 px), liste à droite : recherche, catégorie, thème, **entreprise** (logo `frontend/logos/<slug>.png` sur pastille blanche si présent), **métier**, **desk**, difficulté, statut (nouvelles / non vues / vues / à revoir). Statut par question depuis `userProgress` (ouvrir une carte = vue ; réponse fausse en quiz = « À revoir »). Balise **Nouveau** + compteur sur l'onglet.
+- Étiquettes en base : colonnes `companies`, `jobs`, `desks` (`text[]`) sur `quizz_engine_question` → **exécuter `supabase/add_tags.sql`** sur une base existante. Sans elles, `loadQuestions()` retombe sur l'ancienne requête (pas d'étiquettes) et l'admin affiche un avertissement.
+- CSV d'import : colonnes optionnelles `companies;jobs;desks` (valeurs séparées par `|`).
+- Admin : champs à puces (Entreprises / Métiers / Desks) avec suggestions.
