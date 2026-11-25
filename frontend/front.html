@@ -707,6 +707,38 @@
   .cmd-l{max-height:46vh;overflow:auto;margin-top:8px;}
   .cmd-g{font-size:12.5px;font-weight:600;color:var(--text3);padding:10px 11px 4px;}
   .cmd-f{padding:10px 11px 2px;font-size:12.5px;color:var(--text3);}
+  /* v5 : bandeau d'en-tête (news, marchés, événement, humeur) */
+  .mk-strip{margin-bottom:16px;display:flex;flex-direction:column;gap:12px;}
+  .nw-bar{display:flex;align-items:center;gap:10px;background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:0 16px 0 6px;height:54px;overflow:hidden;}
+  .nw-lab{display:flex;align-items:center;gap:9px;padding:0 8px 0 12px;font-size:16px;font-weight:600;color:#fff;white-space:nowrap;flex-shrink:0;letter-spacing:-.02em;}
+  .nw-lab i{width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 10px var(--red);animation:pulse 2s infinite;}
+  .nw-mode{flex-shrink:0;font-size:12.5px;color:var(--text2);border:1px solid var(--border2);border-radius:999px;padding:3px 10px;white-space:nowrap;}
+  .nw-mode:empty{display:none;}
+  .nw-wrap{flex:1;min-width:0;overflow:hidden;height:100%;display:flex;align-items:center;-webkit-mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent);mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent);}
+  .nw-track{display:flex;width:max-content;animation:nwmove 120s linear infinite;}
+  .nw-wrap:hover .nw-track{animation-play-state:paused;}
+  @keyframes nwmove{to{transform:translateX(-50%)}}
+  .nw-i{display:inline-flex;align-items:center;gap:9px;margin-right:46px;white-space:nowrap;font-size:15px;color:var(--text);}
+  .nw-i[data-open]{cursor:pointer;} .nw-i[data-open]:hover b{text-decoration:underline;}
+  .nw-i b{font-weight:500;color:#fff;} .nw-i time{color:var(--text3);font-size:13px;}
+  .nw-t{font-style:normal;font-size:12px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:1px 8px;}
+  .nw-f{width:7px;height:7px;border-radius:50%;background:var(--red);flex-shrink:0;}
+  .nw-i .flag,.nw-i .lg{width:18px;height:18px;margin:0;vertical-align:middle;}
+  .mk-cards{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:12px;}
+  .mk-card{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:14px 18px;min-width:0;}
+  .mk-h{font-size:14px;color:var(--text3);font-weight:500;margin-bottom:8px;display:flex;justify-content:space-between;gap:10px;}
+  .mk-row{display:flex;align-items:center;gap:10px;height:27px;font-size:14.5px;}
+  .mk-row b{color:#fff;font-weight:600;min-width:86px;} .mk-row .flag{margin:0;width:18px;height:18px;}
+  .mk-time{color:var(--text2);width:46px;} .mk-st{color:var(--text3);font-size:13px;margin-left:auto;white-space:nowrap;}
+  .mk-dot{width:8px;height:8px;border-radius:50%;background:var(--red);flex-shrink:0;} .mk-dot.on{background:var(--green);box-shadow:0 0 8px var(--green);}
+  .mk-big{font-size:21px;color:#fff;font-weight:600;letter-spacing:-.03em;line-height:1.25;display:flex;align-items:center;gap:10px;}
+  .mk-big .flag{margin:0;} .mk-sub{font-size:14px;color:var(--text2);margin-top:4px;}
+  .mk-ev{cursor:pointer;} .mk-ev:hover{border-color:var(--border2);}
+  .mk-g{position:relative;height:10px;border-radius:10px;background:linear-gradient(90deg,#ff5468,#5a5a64 50%,#2ee88f);margin:16px 0 10px;}
+  .mk-g i{position:absolute;top:-4px;width:6px;height:18px;border-radius:4px;background:#fff;transform:translateX(-3px);transition:left .8s;}
+  .mk-gl{display:flex;justify-content:space-between;font-size:12.5px;color:var(--text3);}
+  @media(max-width:900px){.mk-cards{grid-template-columns:1fr;} .nw-lab{font-size:14px;} #nw-sim{display:none;}}
+  @media(prefers-reduced-motion:reduce){.nw-track{animation:none;} .nw-wrap{overflow-x:auto;}}
   @media(max-width:900px){
     .dash-grid .wd{position:relative;left:auto!important;top:auto!important;width:auto!important;margin-bottom:14px;}
     .dash-grid{height:auto!important;}
@@ -1121,6 +1153,10 @@ ST = S0 * np.<span class="f">exp</span>((mu - <span class="n">0.5</span>*sigma**
   <div class="main">
     <!-- DASHBOARD -->
     <div class="screen active" id="screen-dashboard">
+      <div class="mk-strip" id="mk-strip">
+        <div class="nw-bar"><div class="nw-lab"><i></i>&Agrave; la une</div><span class="nw-mode" id="nw-sim">Simulation</span><span class="nw-mode" id="nw-mode"></span><div class="nw-wrap"><div class="nw-track" id="nw-track"></div></div></div>
+        <div class="mk-cards"><div class="mk-card" id="mk-mkts"></div><div class="mk-card" id="mk-ev"></div><div class="mk-card" id="mk-mood"></div></div>
+      </div>
       <div class="dash-bar">
         <div class="dseg dash-pages" id="dash-pages" role="tablist"></div>
         <div class="dash-bar-r">
@@ -3257,8 +3293,8 @@ W['econ-calendar']=Object.assign({t:'Calendrier économique',f:'ma',w:6,h:4,mw:3
     return chips(it.cfg.ctry,c=>flag(c)+CN2[c])+(rows.length?tableOf(['Heure','Évènement','Impact'],rows.map(([t,c,e,i])=>`<tr><td class="nm">${t}</td><td style="text-align:left;color:var(--text);font-weight:500">${flag(c)}${e}</td><td><span class="imp">${[1,2,3].map(k=>`<i class="${k<=i?'on':''}"></i>`).join('')}</span></td></tr>`).join('')).replace('class="tbl"','class="tbl cal"'):EMPTY);},
   cands:(it,q)=>{q=norm(q||'');return Object.keys(EVS).filter(c=>!it.cfg.ctry.includes(c)).map(c=>({k:c,label:CN2[c],ico:flag(c),sub:'Pays'})).filter(c=>!q||norm(c.label).includes(q));},
   add:(it,k)=>{it.cfg.ctry=Object.keys(EVS).filter(c=>it.cfg.ctry.includes(c)||c===k);},rm:(it,k)=>{it.cfg.ctry=it.cfg.ctry.filter(c=>c!==k);}});
-W.news=Object.assign({t:'Actualités',f:'ma',w:6,h:4,mw:4,mh:2,d:'Fil d\'actualités par thème (non temps réel). Thèmes ajoutables.',cfg:()=>({topics:['Marchés','Macro','Taux','Entreprises']}),
-  r:it=>{const ts=TOPICS.filter(t=>it.cfg.topics.includes(t[0]));return chips(it.cfg.topics,k=>esc(k))+(ts.length?`<div>${ts.map(([k,col])=>`<div class="news-i"><span class="cat" style="color:${col}">${k}</span><div class="t">Titre de l'actualité (à venir)</div><div class="m">Source — · il y a — min</div></div>`).join('')}</div>`:EMPTY);},
+W.news=Object.assign({t:'Actualités',f:'ma',w:6,h:4,mw:4,mh:2,live:1,d:'Titres récents par thème (simulation). Thèmes ajoutables.',cfg:()=>({topics:['Marchés','Macro','Taux','Entreprises']}),
+  r:it=>{const L=visNews().filter(n=>it.cfg.topics.includes(n.tag)).slice(0,10),col=Object.fromEntries(TOPICS);return chips(it.cfg.topics,k=>esc(k))+(L.length?`<div>${L.map(n=>`<div class="news-i" ${n.sym?`data-open="${n.sym}"`:''}><span class="cat" style="color:${col[n.tag]}">${n.tag}</span><div class="t">${esc(n.title)}</div><div class="m">${n.src} · ${ago(n.ts)}</div></div>`).join('')}</div>`:EMPTY);},
   cands:(it,q)=>{q=norm(q||'');return TOPICS.filter(t=>!it.cfg.topics.includes(t[0])).map(t=>({k:t[0],label:t[0],sub:'Thème'})).filter(c=>!q||norm(c.label).includes(q));},
   add:(it,k)=>{it.cfg.topics=TOPICS.map(t=>t[0]).filter(t=>it.cfg.topics.includes(t)||t===k);},rm:(it,k)=>{it.cfg.topics=it.cfg.topics.filter(t=>t!==k);}});
 // Lien avec les quiz : sujet de marché → questions du thème correspondant
@@ -3466,12 +3502,67 @@ function openCmd(){
 }
 function closeCmd(){const b=$('#dash-cmd');b.hidden=true;b.innerHTML='';}
 
+// ── Flux de news (simulé) : NewsFeed.setAdapter({connect(push){ push({id,ts,title,tag,imp,sym,src}) }, disconnect(){}}) pour une source sous licence ──
+const NEWS_T=[['Taux',3,'GOV.US.10Y','La Fed maintient ses taux et reste attentive à l\'inflation'],['Taux',3,'GOV.DE.10Y','La BCE évoque un assouplissement progressif de sa politique monétaire'],['Taux',2,'GOV.GB.10Y','La Banque d\'Angleterre divisée sur le rythme des baisses de taux'],['Taux',2,'GOV.JP.10Y','La Banque du Japon surveille de près la faiblesse du yen'],['Taux',2,'GOV.CH.10Y','La BNS juge le franc suisse toujours fort'],['Taux',1,'GOV.FR.10Y','Le Trésor français réussit son adjudication d\'OAT à 10 ans'],['Taux',2,'GOV.IT.10Y','L\'écart BTP-Bund se resserre en début de séance'],
+ ['Macro',3,'IDX.SPX','Les créations d\'emplois américaines dépassent les attentes'],['Macro',3,'X.EURUSD','L\'inflation de la zone euro ralentit plus que prévu'],['Macro',2,'IDX.DAX','L\'indice Ifo allemand rebondit en début d\'année'],['Macro',2,'GOV.US.10Y','Les ventes au détail américaines surprennent à la hausse'],['Macro',1,'IDX.SHC','La Chine publie un PMI manufacturier proche de 50'],
+ ['Devises',2,'X.EURUSD','L\'euro reste stable face au dollar avant les chiffres de l\'emploi'],['Devises',2,'X.USDJPY','Le yen touche un plus bas face au dollar'],['Devises',1,'X.GBPUSD','La livre sterling progresse après des données d\'activité solides'],
+ ['Matières',3,'CMD.BRENT','Le Brent bondit sur fond de tensions et de stocks en baisse'],['Matières',2,'CMD.GOLD','L\'or proche de ses records, soutenu par les anticipations de baisse de taux'],['Matières',2,'CMD.TTF','Le gaz européen recule avec des stocks bien remplis'],['Matières',1,'CMD.COPPER','Le cuivre grimpe, porté par la demande attendue en Chine'],
+ ['Crédit',2,'CRD.XOVER','Les spreads de crédit high yield se resserrent'],['Crédit',1,'CRD.BTP','Les émissions d\'obligations d\'entreprises européennes s\'accélèrent'],
+ ['Résultats',3,'EQ.NVDA','Nvidia : les investisseurs attendent des résultats portés par l\'IA'],['Résultats',2,'EQ.MC','LVMH : la demande de produits de luxe reste contrastée'],['Résultats',2,'EQ.AIR','Airbus : le rythme des livraisons reste scruté par le marché'],['Résultats',2,'EQ.MSFT','Microsoft : le cloud continue de tirer la croissance'],
+ ['Entreprises',2,'EQ.AAPL','Apple prépare de nouveaux produits avant la saison des fêtes'],['Entreprises',1,'EQ.TTE','TotalEnergies avance sur un nouveau projet gazier'],['Entreprises',2,'EQ.BNP','BNP Paribas : les analystes relèvent leurs attentes de rentabilité'],['Entreprises',1,'EQ.SAN','Sanofi progresse dans son portefeuille de médicaments'],
+ ['Marchés',2,'VOL.VIX','La volatilité reste contenue malgré les incertitudes macro'],['Marchés',2,'IDX.CAC','Le CAC 40 évolue à proximité de ses niveaux récents']];
+const NEWS=[],newsCbs=new Set();
+const NewsFeed={items:NEWS,adapter:null,
+  push(it){NEWS.push(it);NEWS.sort((a,b)=>b.ts-a.ts);if(NEWS.length>60)NEWS.length=60;newsCbs.forEach(f=>f());},
+  onChange(f){newsCbs.add(f);return()=>newsCbs.delete(f);},
+  setAdapter(a){if(this.adapter&&this.adapter.disconnect)this.adapter.disconnect();this.adapter=a;a.connect(it=>this.push(it));}};
+const mkNews=(t,ts)=>({id:uid('n'),ts,tag:t[0],imp:t[1],sym:t[2],title:t[3],src:'Simulation'});
+const SimNews={timer:0,connect(push){
+  [...NEWS_T.keys()].sort(()=>Math.random()-.5).slice(0,14).forEach((k,i)=>push(mkNews(NEWS_T[k],Date.now()-(i*24+3+Math.random()*20)*60000)));
+  const next=()=>{this.timer=setTimeout(()=>{if(active()){const recent=NEWS.slice(0,10).map(n=>n.title),pool=NEWS_T.filter(t=>!recent.includes(t[3]));push(mkNews(pool[Math.floor(Math.random()*pool.length)],Date.now()));}next();},45000+Math.random()*45000);};next();},
+  disconnect(){clearTimeout(this.timer);}};
+const DELAY=15*60000;
+const visNews=()=>NEWS.filter(n=>isPro()||Date.now()-n.ts>=DELAY);
+function ago(ts){const m=Math.max(0,Math.round((Date.now()-ts)/60000));return m<1?'à l\'instant':m<60?`il y a ${m} min`:`il y a ${Math.floor(m/60)} h${m%60?' '+String(m%60).padStart(2,'0'):''}`;}
+const agoS=ts=>{const m=Math.max(0,Math.round((Date.now()-ts)/60000));return m<1?'maintenant':m<60?`${m} min`:`${Math.floor(m/60)} h`;};
+
+// ── Bandeau d'en-tête ──
+let nwSig='';
+function renderNews(force){
+  const L=visNews().slice(0,16),sig=L.map(n=>n.id).join(),tr=$('#nw-track');if(!tr)return;
+  $('#nw-mode').textContent=isPro()?'Temps réel':'Retard 15 min';
+  if(sig===nwSig&&!force)return;nwSig=sig;
+  const a=tr.getAnimations()[0],dur=a?parseFloat(getComputedStyle(tr).animationDuration)*1000:0,frac=a&&dur?(a.currentTime%dur)/dur:0;
+  const one=L.map(n=>`<span class="nw-i" ${n.sym?`data-open="${n.sym}"`:''}>${n.imp>=3&&Date.now()-n.ts<3*3600e3?'<i class="nw-f" title="À la une"></i>':''}<time>${agoS(n.ts)}</time>${n.sym?iconOf(n.sym):''}<b>${esc(n.title)}</b><em class="nw-t">${n.tag}</em></span>`).join('');
+  tr.innerHTML=one?one+one:'<span class="nw-i"><b style="color:var(--text3)">Aucune actualité pour le moment</b></span>';
+  const nd=Math.max(30,tr.scrollWidth/2/55);tr.style.animationDuration=nd+'s';
+  const na=tr.getAnimations()[0];if(na&&frac)na.currentTime=frac*nd*1000;
+}
+const PLACES=[['Paris','Europe/Paris',[9,0],[17,30],'FR'],['Londres','Europe/London',[8,0],[16,30],'GB'],['New York','America/New_York',[9,30],[16,0],'US'],['Tokyo','Asia/Tokyo',[9,0],[15,0],'JP'],['Hong Kong','Asia/Hong_Kong',[9,30],[16,0],'HK']];
+const DOWS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+function tzNow(tz){const p=new Intl.DateTimeFormat('en-GB',{timeZone:tz,weekday:'short',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date()),g=t=>p.find(x=>x.type===t).value;return {dow:DOWS.indexOf(g('weekday')),h:+g('hour')%24,m:+g('minute')};}
+const fmtDur=m=>m>=1440?`${Math.floor(m/1440)} j ${Math.floor(m%1440/60)} h`:m>=60?`${Math.floor(m/60)} h ${String(m%60).padStart(2,'0')}`:`${m} min`;
+const pad2=n=>String(n).padStart(2,'0');
+function renderMarkets(){const el=$('#mk-mkts');if(!el)return;
+  el.innerHTML=`<div class="mk-h"><span>Marchés</span><span>horaires indicatifs</span></div>`+PLACES.map(([n,tz,o,c,z])=>{const t=tzNow(tz),now=t.h*60+t.m,op=o[0]*60+o[1],cl=c[0]*60+c[1],wk=t.dow>=5,open=!wk&&now>=op&&now<cl;let st;
+    if(open)st=`Ouvert · ferme dans ${fmtDur(cl-now)}`;else{let d=wk?(t.dow===5?2:1):(now<op?0:(t.dow===4?3:1));st=`Fermé · ouvre dans ${fmtDur(d*1440-now+op)}`;}
+    return `<div class="mk-row"><i class="mk-dot ${open?'on':''}"></i>${flag(z)}<b>${n}</b><span class="mk-time">${pad2(t.h)}:${pad2(t.m)}</span><span class="mk-st">${st}</span></div>`;}).join('');}
+const TZ={US:'America/New_York',EU:'Europe/Paris',GB:'Europe/London',JP:'Asia/Tokyo',CH:'Europe/Zurich',CN:'Asia/Shanghai',FR:'Europe/Paris',DE:'Europe/Berlin',CA:'America/Toronto',AU:'Australia/Sydney'};
+function nextEvent(){let best=null;Object.entries(EVS).forEach(([c,L])=>{const n=tzNow(TZ[c]),nm=n.h*60+n.m;L.forEach(([t,e,i])=>{if(i<2)return;const [hh,mm]=t.split(':').map(Number);let d=hh*60+mm-nm;if(d<0)d+=1440;if(!best||d<best.d)best={d,c,e,i,t};});});return best;}
+function renderEvent(){const el=$('#mk-ev');if(!el)return;const e=nextEvent();
+  el.innerHTML=`<div class="mk-h"><span>Prochain événement</span><span>${e?`dans ${fmtDur(e.d)}`:''}</span></div>`+(e?`<div class="mk-big">${flag(e.c)}<span>${esc(e.e)}</span></div><div class="mk-sub"><span class="imp">${[1,2,3].map(k=>`<i class="${k<=e.i?'on':''}"></i>`).join('')}</span> &nbsp;${e.t} heure locale · ${CN2[e.c]}</div>`:'<div class="mk-sub">Aucun événement prévu.</div>');}
+function moodScore(){const p=s=>(S[s].last/S[s].open-1)*100;let up=0;EQL.forEach(e=>{const x=S['EQ.'+e.tk];if(x.last>x.open)up++;});const b=up/EQL.length;return {sc:Math.max(0,Math.min(100,50+20*p('IDX.SPX')+10*p('IDX.NDX')-2*p('VOL.VIX')+30*(b-.5))),b,spx:p('IDX.SPX'),vix:p('VOL.VIX')};}
+function renderMood(){const el=$('#mk-mood');if(!el)return;const m=moodScore(),lab=m.sc<35?'Risk-off':m.sc>65?'Risk-on':'Neutre';
+  el.innerHTML=`<div class="mk-h"><span>Humeur du marché</span><span>indicatif</span></div><div class="mk-big"><span>${lab}</span><span style="color:var(--text3);font-weight:500">${Math.round(m.sc)}</span></div><div class="mk-g"><i style="left:${m.sc.toFixed(1)}%"></i></div><div class="mk-gl"><span>Risk-off</span><span>${Math.round(m.b*100)} % d'actions en hausse</span><span>Risk-on</span></div>`;}
+let moodT=0;const moodTick=()=>{const n=performance.now();if(n-moodT<1000)return;moodT=n;renderMood();};
+function renderStrip(force){renderNews(force);renderMarkets();renderEvent();renderMood();}
+
 // ── init ──
 let ready=false;
 window.dashShow=function(){
-  if(!ready){ready=true;grid=$('#dash-grid');bind();Feed.setAdapter(SimAdapter);$('#dash-search').innerHTML='Rechercher <kbd>'+(/Mac|iPhone|iPad/.test(navigator.platform)?'⌘ K':'Ctrl K')+'</kbd>';
+  if(!ready){ready=true;grid=$('#dash-grid');bind();Feed.setAdapter(SimAdapter);NewsFeed.setAdapter(SimNews);NewsFeed.onChange(()=>renderNews());['IDX.SPX','IDX.NDX','VOL.VIX'].forEach(s=>Feed.subscribe(s,moodTick));$('#mk-ev').addEventListener('click',()=>{openCmd();const i=$('#cm-in');if(i){i.value='calendrier';i.dispatchEvent(new Event('input'));}});setInterval(()=>{if(active())renderStrip();},5000);$('#dash-search').innerHTML='Rechercher <kbd>'+(/Mac|iPhone|iPad/.test(navigator.platform)?'⌘ K':'Ctrl K')+'</kbd>';
     setInterval(()=>{if(!active()||editing||drag)return;$$('.wd',grid).forEach(el=>{const d=W[el.dataset.type];if(d&&d.live&&(!el.dataset.state||el.dataset.state==='ready'))showState(el,'ready');});},20000);}
-  st=load();editing=false;grid.classList.remove('editing');$('#screen-dashboard').classList.remove('editing-on');$('#dash-edit').textContent='Éditer';renderPage();
+  st=load();renderStrip(true);editing=false;grid.classList.remove('editing');$('#screen-dashboard').classList.remove('editing-on');$('#dash-edit').textContent='Éditer';renderPage();
 };
 window.setWidgetData=function(type,payload){dashData[type]=payload;$$('.wd',grid).forEach(el=>{if(el.dataset.type===type)showState(el,'ready');});};
 window.Feed=Feed;
