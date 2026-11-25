@@ -3278,7 +3278,7 @@ Object.values(W).forEach(d=>{if(d.cands)d.pick=1;});
 
 // ── Modèles de pages ──
 const TPL={
- start:{name:'Mon dashboard',items:[['watchlist',0,0,4,6],['indices',4,0,8,6],['govies',0,6,12,6],['fx-matrix',0,12,6,5],['heatmap',6,12,6,5]]},
+ start:{name:'Mon espace',items:[['watchlist',0,0,4,6],['indices',4,0,8,6],['govies',0,6,12,6],['fx-matrix',0,12,6,5],['heatmap',6,12,6,5]]},
  actions:{name:'Actions',items:[['heatmap',0,0,6,6],['indices',6,0,6,6],['watchlist',0,6,4,5],['corr',4,6,5,5],['movers',9,6,3,5],['econ-calendar',0,11,6,4],['news',6,11,6,4]]},
  macro:{name:'Macro',items:[['govies',0,0,12,6],['fx-matrix',0,6,6,5],['commodities',6,6,6,5],['swap-ois',0,11,6,4],['breakevens',6,11,6,3],['policy-rates',6,14,6,3],['credit',0,15,4,4],['vol',4,15,4,4],['quiz-market',8,17,4,3]]}
 };
@@ -3290,7 +3290,12 @@ const COLS=12,RH=72,GAP=14;
 let st=null,editing=false,drag=null,grid,ghost=null,dashData={};
 const key=()=>'arb_dash_v3_'+((typeof currentUser!=='undefined'&&currentUser&&currentUser.email)||'anon');
 function load(){let o=null;try{o=JSON.parse(localStorage.getItem(key()));}catch(e){}
-  if(o&&Array.isArray(o.pages)&&o.pages.length){o.pages.forEach(p=>{p.items=(p.items||[]).filter(i=>W[i.type]);p.items.forEach(i=>{i.cfg=Object.assign(W[i.type].cfg?W[i.type].cfg():{},i.cfg||{});});});if(!o.pages.some(p=>p.id===o.active))o.active=o.pages[0].id;return o;}
+  if(o&&Array.isArray(o.pages)&&o.pages.length){o.pages.forEach(p=>{p.items=(p.items||[]).filter(i=>W[i.type]);p.items.forEach(i=>{i.cfg=Object.assign(W[i.type].cfg?W[i.type].cfg():{},i.cfg||{});});});o.pages.forEach(p=>{if(p.name==='Mon dashboard')p.name='Mon espace';});
+    const bk=key()+'_full';
+    if(isPro()){let b=null;try{b=JSON.parse(localStorage.getItem(bk));}catch(e){}if(b&&Array.isArray(b.pages)&&b.pages.length){b.pages.forEach(p=>{p.items=(p.items||[]).filter(i=>W[i.type]);});o=b;}localStorage.removeItem(bk);}
+    else if(o.pages.length>LIM.pages||o.pages.some(p=>p.items.length>LIM.widgets)){try{if(!localStorage.getItem(bk))localStorage.setItem(bk,JSON.stringify(o));}catch(e){}
+      o.pages=o.pages.slice(0,LIM.pages);o.pages.forEach(p=>{p.items=p.items.slice().sort((a,b)=>a.y-b.y||a.x-b.x).slice(0,LIM.widgets);});}
+    if(!o.pages.some(p=>p.id===o.active))o.active=o.pages[0].id;return o;}
   const pages=[mkPage('start')];return {pages,active:pages[0].id};}
 function save(){try{localStorage.setItem(key(),JSON.stringify(st));}catch(e){}}
 const curPage=()=>st.pages.find(p=>p.id===st.active)||st.pages[0];
