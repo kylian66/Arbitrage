@@ -833,6 +833,11 @@
   .pf-nx{font-size:13px;color:var(--text3);margin-top:12px;} .pf-nx b{color:#cfc2ff;font-weight:600;} .ad-card h3 small#pf-avc{margin-left:8px;}
   .hd-av.r-r{--a1:#5b9bff!important;--a2:#3b6dff!important;} .hd-av.r-e{--a1:#b07cff!important;--a2:#ff4fd8!important;box-shadow:0 0 12px rgba(176,124,255,.6);} .hd-av.r-l{--a1:#ffd166!important;--a2:#ff8a3d!important;box-shadow:0 0 14px rgba(255,190,70,.65);}
   @media(prefers-reduced-motion:reduce){.av-disc.r-l{animation:none;}}
+  /* ── Questions numériques ── */
+  .qn{display:flex;gap:12px;flex-wrap:wrap;} .qn-wrap{flex:1;min-width:200px;position:relative;display:flex;align-items:center;gap:10px;background:#0e0e10;border:1px solid var(--border-mid);border-radius:16px;padding:0 20px;transition:border-color .15s,background .15s;} .qn-wrap:focus-within{border-color:#a48bff;}
+  .qn-in{flex:1;min-width:0;background:none;border:none;outline:none;color:#fff;font-family:var(--dots);font-weight:800;font-size:30px;letter-spacing:.02em;padding:16px 0;} .qn-in::placeholder{font-family:var(--font);font-weight:400;font-size:16px;letter-spacing:0;color:var(--text3);} .qn-in:disabled{opacity:1;}
+  .qn-u{color:var(--text2);font-size:16px;font-weight:500;} .qn-wrap.correct{border-color:var(--green);background:rgba(46,232,143,.08);} .qn-wrap.wrong{border-color:var(--red);background:rgba(255,84,104,.08);} .qn-wrap .spark{position:static;width:20px;height:20px;}
+  .qn .lib-go{padding:0 28px;min-height:58px;} .qn-hint{font-size:12.5px;color:var(--text3);margin:10px 4px 22px;} .lq-ans small,.qq-ans small{color:var(--text3);font-size:12.5px;font-weight:400;} .lq-tag.num{color:#cfc2ff;border-color:rgba(143,92,255,.45);background:rgba(143,92,255,.1);}
   /* ── LaTeX ── */
   .katex{font-size:1.08em;} .katex-display{margin:.7em 0;overflow-x:auto;overflow-y:hidden;}
   .lq-edit{background:transparent;border:1px solid var(--border-mid);color:var(--text2);width:28px;height:28px;border-radius:50%;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;transition:all .2s;} .lq-edit:hover{border-color:#fff;color:#fff;}
@@ -1585,8 +1590,9 @@ async function loadQuestions() {
   try {
     const base = SB_URL + '/rest/v1/quizz_engine_question?select=id,difficulty,is_premium,title,created_at,';
     const tail = 'category:quizz_engine_category(slug),theme:quizz_engine_theme(name)&limit=1000';
-    let res = await fetch(base + 'companies,jobs,desks,' + tail, { headers: sbHeaders() });
-    tagCols = res.ok;
+    let res = await fetch(base + 'companies,jobs,desks,kind,unit,' + tail, { headers: sbHeaders() });
+    tagCols = res.ok; numCols = res.ok;
+    if (!res.ok) { res = await fetch(base + 'companies,jobs,desks,' + tail, { headers: sbHeaders() }); tagCols = res.ok; numCols = false; }   // repli : add_numeric.sql pas exécuté
     if (!res.ok) res = await fetch(base + tail, { headers: sbHeaders() });   // repli : colonnes d'étiquettes pas encore migrées
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const rows = await res.json();
@@ -1606,7 +1612,8 @@ async function loadQuestions() {
         difficulty: q.difficulty || 2,
         isPremium: q.is_premium,
         createdAt: q.created_at || '',
-        companies: tags(q.companies), jobs: tags(q.jobs), desks: tags(q.desks)
+        companies: tags(q.companies), jobs: tags(q.jobs), desks: tags(q.desks),
+        kind: q.kind || 'mcq', unit: q.unit || ''
       });
     });
     libInitNew();
@@ -1744,7 +1751,7 @@ async function doSignup() {
   }
 }
 
-let profCols = true;
+let profCols = true, numCols = true;
 function profExtra(p){
   p=p||{};let f=p.first_name||'',l=p.last_name||'';
   if(!f&&!l&&p.name){const s=String(p.name).trim().split(/\s+/);f=s[0]||'';l=s.slice(1).join(' ');}
@@ -2084,14 +2091,14 @@ function renderLibBar(){
   document.getElementById('lib-v-q').classList.toggle('on',lib.view==='q');document.getElementById('lib-v-t').classList.toggle('on',lib.view==='t');
 }
 function libBody(c){
-  return `<div class="lq-qt">${rt(c.content)}</div><div class="lq-ans"><span>Bonne réponse</span><span style="color:#fff;font-weight:400">${rt((c.answers||[])[c.correct]||'')}</span></div><div class="lq-ex">${rt(c.explanation||'')}</div><div class="lq-act"><button class="dbtn" data-act="theme">▶ Quiz sur ce thème</button></div>`;
+  return `<div class="lq-qt">${rt(c.content)}</div><div class="lq-ans">${c.kind==='numeric'?`<span>Valeur attendue</span><span style="color:#fff;font-weight:400">${numAns(c)}</span>`:`<span>Bonne réponse</span><span style="color:#fff;font-weight:400">${rt((c.answers||[])[c.correct]||'')}</span>`}</div><div class="lq-ex">${rt(c.explanation||'')}</div><div class="lq-act"><button class="dbtn" data-act="theme">▶ Quiz sur ce thème</button></div>`;
 }
 function libCard(q){
   const s=libStatus(q),lock=libLocked(q),unl=libUnlocked(q);
   const st=lock?'':s.wrong?'ko':s.ok?'ok':s.seen?'seen':(unl?'':'lock');
   const tip=lock?'Premium':s.wrong?'À revoir':s.ok?'Maîtrisée':s.seen?'Vue':unl?'Non vue':'Verrouillée : rencontre-la en quiz';
   const mark=lock?'<span class="pmark" style="margin:0;width:20px;height:20px;font-size:11px">&Gamma;</span>':s.wrong?'✕':(s.ok||s.seen)?'✓':unl?'':LOCK_SVG;
-  const tags=`<span class="lq-tag tag-${q.cat}">${libEsc(libCatName(q.cat))}</span><span class="lq-tag">${libEsc(q.topic)}</span>`+
+  const tags=`<span class="lq-tag tag-${q.cat}">${libEsc(libCatName(q.cat))}</span><span class="lq-tag">${libEsc(q.topic)}</span>`+(q.kind==='numeric'?'<span class="lq-tag num">Numérique</span>':'')+
     (q.companies||[]).map(c=>`<span class="lq-tag">${libIcon('company',c)}${libEsc(c)}</span>`).join('')+
     (q.jobs||[]).map(c=>`<span class="lq-tag j">${libEsc(c)}</span>`).join('')+(q.desks||[]).map(c=>`<span class="lq-tag d">${libEsc(c)}</span>`).join('');
   const d=q.difficulty||2;
@@ -2103,7 +2110,7 @@ function libCard(q){
 }
 async function libLoad(q,card){   // énoncé + correction d'une question déjà rencontrée
   if(!libContent[q.id]){
-    try{const r=await rpc('get_question',{qid:q.id}),ch=r.choices||[];libContent[q.id]={content:r.content,answers:ch.map(c=>c.text),correct:ch.findIndex(c=>c.is_correct),explanation:r.explanation};}
+    try{const r=await rpc('get_question',{qid:q.id}),ch=r.choices||[];libContent[q.id]=r.kind==='numeric'?{content:r.content,kind:'numeric',value:r.answer_value,unit:r.unit||'',tol:r.tolerance,mode:r.tolerance_mode,explanation:r.explanation}:{content:r.content,answers:ch.map(c=>c.text),correct:ch.findIndex(c=>c.is_correct),explanation:r.explanation};}
     catch(e){const b=card.querySelector('.lq-b');if(b)b.innerHTML='<div class="lq-load">Impossible de charger : '+libEsc(e.message==='MISSING_SQL'?'base à mettre à jour':e.message)+'</div>';return;}
   }
   const b=card.querySelector('.lq-b');if(b)b.innerHTML=libBody(libContent[q.id]);
@@ -2285,11 +2292,22 @@ function quizRetryWrong(){
 function quizWrongInLib(){libClear();lib.f.status.add('wrong');showNav('library');}
 
 // Question
+const d0num=q=>q.kind==='numeric'||qzData[q.id]?.kind==='numeric';
+const fmtNum=v=>(+v).toLocaleString('fr-FR',{maximumFractionDigits:8});
+function numAns(c){   // « 0,52 % (± 0,01) »
+  const t=+c.tol>0?` <small>(± ${fmtNum(c.tol)}${c.mode==='pct'?' %':''})</small>`:'';
+  return `${fmtNum(c.value)}${c.unit?' '+libEsc(c.unit):''}${t}`;
+}
+function renderNumInput(d,box){
+  box.innerHTML=`<form class="qn" id="qn-form" onsubmit="submitNumeric(event)"><div class="qn-wrap" id="qn-wrap"><input id="qn-in" class="qn-in" inputmode="decimal" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ta réponse" aria-label="Ta réponse">${d.unit?`<span class="qn-u">${libEsc(d.unit)}</span>`:''}</div><button class="lib-go" id="qn-ok" type="submit">Valider</button></form><div class="qn-hint">Tape un nombre (virgule ou point).</div>`;
+  setTimeout(()=>document.getElementById('qn-in')?.focus(),50);
+  return [];
+}
 async function qzEnsure(i){   // charge le contenu (sans bonne réponse) par paquets de 40
   const qs=state.questions;if(qzData[qs[i].id])return;
   const ids=[];for(let j=i;j<qs.length&&ids.length<40;j++)if(!qzData[qs[j].id]&&!libLocked(qs[j]))ids.push(qs[j].id);
   const rows=await rpc('quiz_fetch',{ids});
-  rows.forEach(r=>{const ch=r.choices||[];qzData[r.qid]={q:r.qtext,answers:ch.map(c=>c.text),choiceIds:ch.map(c=>c.id)};});
+  rows.forEach(r=>{const ch=r.choices||[];qzData[r.qid]={q:r.qtext,kind:r.kind||'mcq',unit:r.unit||'',answers:ch.map(c=>c.text),choiceIds:ch.map(c=>c.id)};});
 }
 function qzErr(msg){const e=document.getElementById('qq-err');e.textContent=msg||'';e.classList.toggle('show',!!msg);}
 async function renderQuestion(){
@@ -2299,7 +2317,7 @@ async function renderQuestion(){
   document.getElementById('progress-fill').style.width=((n-1)/total*100)+'%';
   const s=libStatus(q);
   document.getElementById('qq-tags').innerHTML=`<span class="lq-tag tag-${q.cat}">${libEsc(libCatName(q.cat))}</span><span class="lq-tag">${libEsc(q.topic)}</span>`+
-    (q.desks||[]).map(c=>`<span class="lq-tag d">${libEsc(c)}</span>`).join('')+(q.companies||[]).map(c=>`<span class="lq-tag">${libIcon('company',c)}${libEsc(c)}</span>`).join('')+(s.isNew?'<span class="lq-new">Nouveau</span>':'');
+    (q.desks||[]).map(c=>`<span class="lq-tag d">${libEsc(c)}</span>`).join('')+(q.companies||[]).map(c=>`<span class="lq-tag">${libIcon('company',c)}${libEsc(c)}</span>`).join('')+(d0num(q)?'<span class="lq-tag num">Numérique</span>':'')+(s.isNew?'<span class="lq-new">Nouveau</span>':'');
   const tm=document.getElementById('quiz-timer'),answersEl=document.getElementById('answers');
   document.getElementById('explanation').classList.remove('show');document.getElementById('btn-next').classList.remove('show');document.getElementById('qq-xp').classList.remove('show');qzErr('');
   clearInterval(state.timerInterval);
@@ -2325,7 +2343,7 @@ async function renderQuestion(){
   if(!d){state.questions.splice(state.current,1);if(state.current>=state.questions.length){showResults();return;}renderQuestion();return;}   // question indisponible
   document.getElementById('question-text').innerHTML=rt(d.q);
   answersEl.innerHTML='';
-  ['A','B','C','D'].slice(0,d.answers.length).forEach((l,i)=>{
+  (d.kind==='numeric'?renderNumInput(d,answersEl):['A','B','C','D'].slice(0,d.answers.length)).forEach((l,i)=>{
     const btn=document.createElement('button');btn.className='answer-btn';btn.dataset.i=i;
     btn.innerHTML=`<span class="answer-letter">${l}</span><span>${rt(d.answers[i])}</span>`;
     btn.onclick=()=>selectAnswer(i);answersEl.appendChild(btn);
@@ -2340,13 +2358,14 @@ function updateTimer(){const el=document.getElementById('quiz-timer');el.textCon
 function recordAnswer(q,d,res,ci,chosen,elapsed){
   const p=userProgress[q.id];userProgress[q.id]={seen:true,correct:!!(p?.correct||res.correct),attempts:(p?.attempts||0)+1};
   if(newSet.delete(q.id))saveNew();updateNewBadge();
-  libContent[q.id]={content:d.q,answers:d.answers,correct:ci,explanation:res.explanation};
+  const num=d.kind==='numeric',cnum={kind:'numeric',value:res.correct_value,unit:res.unit||d.unit,tol:res.tolerance,mode:res.tolerance_mode};
+  libContent[q.id]=num?{content:d.q,...cnum,explanation:res.explanation}:{content:d.q,answers:d.answers,correct:ci,explanation:res.explanation};
   const gk=dkeyU(new Date());gami.days[gk]=(gami.days[gk]||0)+1;gami.xp_days[gk]=(gami.xp_days[gk]||0)+res.xp;gami.xp_total=res.total_xp;gami.xp_week=(gami.xp_week||0)+res.xp;
   state.xp=(state.xp||0)+res.xp;
-  state.answers.push({id:q.id,q:d.q,topic:q.topic,cat:q.cat,correct:!!res.correct,chosen,answers:d.answers,correctIdx:ci,explanation:res.explanation,time:elapsed,xp:res.xp});
+  state.answers.push({id:q.id,q:d.q,topic:q.topic,cat:q.cat,correct:!!res.correct,chosen,answers:d.answers,correctIdx:ci,explanation:res.explanation,time:elapsed,xp:res.xp,num:num?cnum:null});
   state.timings.push(elapsed);
   document.getElementById('qq-score').textContent=`${state.score} juste${state.score>1?'s':''} · ${state.xp} XP`;
-  document.getElementById('qq-ans').innerHTML=`<span>Bonne réponse</span><span style="color:#fff;font-weight:400">${rt(d.answers[ci]||'')}</span>`;
+  document.getElementById('qq-ans').innerHTML=num?`<span>Valeur attendue</span><span style="color:#fff;font-weight:400">${numAns(cnum)}</span>`:`<span>Bonne réponse</span><span style="color:#fff;font-weight:400">${rt(d.answers[ci]||'')}</span>`;
   document.getElementById('explanation-text').innerHTML=rt(res.explanation||'');
   const xe=document.getElementById('qq-xp');
   xe.innerHTML=res.xp>0?`<b>+${res.xp} XP</b>${res.first_try?'':'révision (moitié des points)'}`:(res.correct?'Déjà acquise · 0 XP':'');
@@ -2366,11 +2385,27 @@ async function selectAnswer(idx){
   if(res.correct){state.score++;btns[idx].classList.add('correct');btns[idx].insertAdjacentHTML('beforeend',SPARK_SVG.replace('class="spark"','class="spark spk-pop"'));}else{btns[idx].classList.add('wrong');if(btns[ci])btns[ci].classList.add('correct');}
   recordAnswer(q,d,res,ci,idx,elapsed);
 }
+async function submitNumeric(e){
+  e.preventDefault();
+  const q=state.questions[state.current],d=qzData[q.id],inp=document.getElementById('qn-in'),val=inp.value.trim();
+  if(!val){qzErr('Saisis une valeur.');inp.focus();return;}
+  qzErr('');clearInterval(state.timerInterval);
+  const elapsed=(Date.now()-state.startTime)/1000,ok=document.getElementById('qn-ok');inp.disabled=true;ok.disabled=true;
+  let res;try{res=await rpc('quiz_answer',{qid:q.id,val});}
+  catch(err){inp.disabled=false;ok.disabled=false;qzErr('Réponse non enregistrée : '+(err.message==='MISSING_SQL'?'base à mettre à jour (add_numeric.sql)':err.message));return;}
+  if(state.questions[state.current]!==q)return;
+  const w=document.getElementById('qn-wrap');w.classList.add(res.correct?'correct':'wrong');
+  if(res.correct){state.score++;w.insertAdjacentHTML('beforeend',SPARK_SVG.replace('class="spark"','class="spark spk-pop"'));}
+  ok.style.display='none';inp.blur();
+  recordAnswer(q,d,res,-1,val,elapsed);
+}
 async function autoFail(){   // temps écoulé : compte comme une réponse fausse
   const q=state.questions[state.current],d=qzData[q.id],btns=document.querySelectorAll('#answers .answer-btn');
   btns.forEach(b=>b.disabled=true);
+  const ni=document.getElementById('qn-in');if(ni){ni.disabled=true;document.getElementById('qn-ok').style.display='none';}
   let res;try{res=await rpc('quiz_answer',{qid:q.id,choice:null});}catch(e){qzErr('Réponse non enregistrée : '+e.message);return;}
   if(state.questions[state.current]!==q)return;
+  if(d.kind==='numeric'){document.getElementById('qn-wrap')?.classList.add('wrong');recordAnswer(q,d,res,-1,'',state.timer);return;}
   const ci=d.choiceIds.indexOf(res.correct_choice_id);if(btns[ci])btns[ci].classList.add('correct');
   recordAnswer(q,d,res,ci,-1,state.timer);
 }
@@ -2424,7 +2459,7 @@ function showResults(){
   // revue
   const rl=document.getElementById('review-list');rl.classList.remove('only-ko');
   document.querySelectorAll('#rs-filter button').forEach(b=>b.classList.toggle('on',b.dataset.f==='all'));
-  rl.innerHTML=state.answers.map(a=>`<div class="rv ${a.correct?'ok':'ko'}"><div class="rv-h"><span class="lq-st ${a.correct?'ok':'ko'}">${a.correct?'✓':'✕'}</span><div class="rv-q">${rt(a.q)}<small>${libEsc(libCatName(a.cat))} · ${libEsc(a.topic)}</small></div><span class="lq-chev">${CHEV_SVG}</span></div><div class="rv-b"><div class="rv-a">Ta réponse : <b>${a.chosen>=0?rt(a.answers[a.chosen]):'temps écoulé'}</b></div>${a.correct?'':`<div class="rv-a">Bonne réponse : <b>${rt(a.answers[a.correctIdx]||'')}</b></div>`}<div class="lq-ex">${rt(a.explanation||'')}</div></div></div>`).join('');
+  rl.innerHTML=state.answers.map(a=>`<div class="rv ${a.correct?'ok':'ko'}"><div class="rv-h"><span class="lq-st ${a.correct?'ok':'ko'}">${a.correct?'✓':'✕'}</span><div class="rv-q">${rt(a.q)}<small>${libEsc(libCatName(a.cat))} · ${libEsc(a.topic)}</small></div><span class="lq-chev">${CHEV_SVG}</span></div><div class="rv-b"><div class="rv-a">Ta réponse : <b>${a.num?(a.chosen!==''?libEsc(a.chosen):'temps écoulé'):(a.chosen>=0?rt(a.answers[a.chosen]):'temps écoulé')}</b></div>${a.correct?'':`<div class="rv-a">${a.num?'Valeur attendue':'Bonne réponse'} : <b>${a.num?numAns(a.num):rt(a.answers[a.correctIdx]||'')}</b></div>`}<div class="lq-ex">${rt(a.explanation||'')}</div></div></div>`).join('');
   const hasKo=correct<total;document.getElementById('rs-retry').style.display=hasKo?'':'none';document.getElementById('rs-lib').style.display=hasKo?'':'none';
   m.hist=[...(m.hist||[]),{pct,ts:Date.now()}].slice(-14);
   ditherChart(document.getElementById('rs-dith'),m.hist.map(x=>x.pct),{max:100});
