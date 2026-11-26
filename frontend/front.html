@@ -765,6 +765,7 @@
   .lq-qt{color:#fff;font-size:16px;line-height:1.55;font-weight:500;margin-bottom:12px;white-space:pre-line;}
   .qq-xp{display:none;margin-top:12px;font-size:13.5px;color:var(--text3);} .qq-xp.show{display:block;} .qq-xp b{font-family:var(--dots);font-weight:800;font-size:22px;letter-spacing:.02em;background:linear-gradient(90deg,#8f5cff,#ff4fd8 55%,#ff8a3d);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;margin-right:8px;}
   .qq-err{display:none;margin:0 0 16px;padding:12px 16px;border-radius:12px;font-size:14px;color:#ff8a98;background:rgba(255,84,104,.09);border:1px solid rgba(255,84,104,.3);} .qq-err.show{display:block;}
+  #net-banner{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:300;max-width:min(560px,calc(100vw - 24px));padding:10px 16px;border-radius:12px;background:#2a1216;border:1px solid rgba(255,84,104,.4);color:#ff8a98;font-size:13.5px;text-align:center;}
   #sql-banner{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:300;max-width:min(560px,calc(100vw - 24px));padding:12px 18px;border-radius:14px;background:#2a1d12;border:1px solid rgba(255,176,32,.4);color:#ffc766;font-size:13.5px;line-height:1.5;}
   /* ── Classement & gamification ── */
   .lb-bars{display:flex;gap:14px;flex-wrap:wrap;margin:22px 0 22px;} .lb-bars .lib-seg button{padding:8px 16px;}
@@ -1580,10 +1581,26 @@ const CAT_SLUG_MAP = {
 };
 
 async function rpc(name,args){
-  const r=await fetch(SB_URL+'/rest/v1/rpc/'+name,{method:'POST',headers:sbHeaders(),body:JSON.stringify(args||{})});
+  const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),15000);   // une requête qui pend ne doit pas figer le quiz
+  let r;
+  try{r=await fetch(SB_URL+'/rest/v1/rpc/'+name,{method:'POST',headers:sbHeaders(),body:JSON.stringify(args||{}),signal:ctl.signal});}
+  catch(e){throw new Error(navigator.onLine===false?'Tu es hors ligne. Réessaie dès que la connexion revient.':'Connexion perdue ou trop lente. Réessaie.');}
+  finally{clearTimeout(to);}
+  if(r.status===401){sessionExpired();throw new Error('Session expirée : reconnecte-toi.');}
   if(!r.ok){let m='HTTP '+r.status;try{const j=await r.json();m=j.message||m;if(j.code==='PGRST202'||r.status===404)m='MISSING_SQL';}catch(e){}throw new Error(m);}
   return r.json();
 }
+function sessionExpired(){   // jeton invalide et non renouvelable : retour à la connexion (la progression est côté serveur)
+  if(!currentUser)return;
+  logoutUser();
+  const e=document.getElementById('login-error');if(e){e.textContent='Ta session a expiré : reconnecte-toi pour continuer.';e.classList.add('show');}
+}
+// Bandeau hors ligne
+(function(){
+  const id='net-banner',show=()=>{if(document.getElementById(id))return;const b=document.createElement('div');b.id=id;b.setAttribute('role','status');b.textContent='Hors ligne : tes réponses ne seront enregistrées qu’au retour de la connexion.';document.body.appendChild(b);};
+  window.addEventListener('offline',show);window.addEventListener('online',()=>document.getElementById(id)?.remove());
+  if(navigator.onLine===false)window.addEventListener('DOMContentLoaded',show);
+})();
 function sqlMissing(){
   if(document.getElementById('sql-banner'))return;
   const b=document.createElement('div');b.id='sql-banner';
@@ -2274,7 +2291,7 @@ function quizLaunch(pool,o={}){
   state.category=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];
   state.timer=o.timer??0;state.level=o.level||'mixte';state.cfg=o.cfg||null;
   state.badges=badgeSet();state.gradeBefore=gradeOf(gami.xp_total).i;state.xpBefore=gami.xp_total||0;state.daily=false;
-  state.questions=pool;state.current=0;state.score=0;state.xp=0;state.answers=[];state.timings=[];
+  state.done=false;state.questions=pool;state.current=0;state.score=0;state.xp=0;state.answers=[];state.timings=[];
   showScreen('quiz');setNavActive(o.nav||'quiz');renderQuestion();
 }
 function startQuiz(){
@@ -2336,7 +2353,7 @@ async function renderQuestion(){
     tm.style.display='none';document.getElementById('question-text').textContent='Chargement…';answersEl.innerHTML='';
     try{await qzEnsure(state.current);}
     catch(e){
-      if(state.questions[state.current]!==q)return;
+      if(state.done||state.questions[state.current]!==q)return;
       document.getElementById('question-text').textContent='Impossible de charger la question.';
       qzErr(e.message==='MISSING_SQL'?'Base à mettre à jour : exécute supabase/add_gamification.sql.':'Erreur : '+e.message);
       answersEl.innerHTML=`<button class="answer-btn" style="justify-content:center" onclick="renderQuestion()">Réessayer</button><button class="answer-btn" style="justify-content:center;opacity:.75" onclick="showResults()">Terminer le quiz</button>`;
@@ -2385,7 +2402,7 @@ async function selectAnswer(idx){
   const btns=document.querySelectorAll('#answers .answer-btn');btns.forEach(b=>b.disabled=true);
   let res;try{res=await rpc('quiz_answer',{qid:q.id,choice:d.choiceIds[idx]});}
   catch(e){btns.forEach(b=>b.disabled=false);qzErr('Réponse non enregistrée : '+(e.message==='MISSING_SQL'?'base à mettre à jour (add_gamification.sql)':e.message));return;}
-  if(state.questions[state.current]!==q)return;
+  if(state.done||state.questions[state.current]!==q)return;
   const ci=d.choiceIds.indexOf(res.correct_choice_id);
   if(res.correct){state.score++;btns[idx].classList.add('correct');btns[idx].insertAdjacentHTML('beforeend',SPARK_SVG.replace('class="spark"','class="spark spk-pop"'));}else{btns[idx].classList.add('wrong');if(btns[ci])btns[ci].classList.add('correct');}
   recordAnswer(q,d,res,ci,idx,elapsed);
@@ -2398,7 +2415,7 @@ async function submitNumeric(e){
   const elapsed=(Date.now()-state.startTime)/1000,ok=document.getElementById('qn-ok');inp.disabled=true;ok.disabled=true;
   let res;try{res=await rpc('quiz_answer',{qid:q.id,val});}
   catch(err){inp.disabled=false;ok.disabled=false;qzErr('Réponse non enregistrée : '+(err.message==='MISSING_SQL'?'base à mettre à jour (add_numeric.sql)':err.message));return;}
-  if(state.questions[state.current]!==q)return;
+  if(state.done||state.questions[state.current]!==q)return;
   const w=document.getElementById('qn-wrap');w.classList.add(res.correct?'correct':'wrong');
   if(res.correct){state.score++;w.insertAdjacentHTML('beforeend',SPARK_SVG.replace('class="spark"','class="spark spk-pop"'));}
   ok.style.display='none';inp.blur();
@@ -2409,12 +2426,12 @@ async function autoFail(){   // temps écoulé : compte comme une réponse fauss
   btns.forEach(b=>b.disabled=true);
   const ni=document.getElementById('qn-in');if(ni){ni.disabled=true;document.getElementById('qn-ok').style.display='none';}
   let res;try{res=await rpc('quiz_answer',{qid:q.id,choice:null});}catch(e){qzErr('Réponse non enregistrée : '+e.message);return;}
-  if(state.questions[state.current]!==q)return;
+  if(state.done||state.questions[state.current]!==q)return;
   if(d.kind==='numeric'){document.getElementById('qn-wrap')?.classList.add('wrong');recordAnswer(q,d,res,-1,'',state.timer);return;}
   const ci=d.choiceIds.indexOf(res.correct_choice_id);if(btns[ci])btns[ci].classList.add('correct');
   recordAnswer(q,d,res,ci,-1,state.timer);
 }
-function nextQuestion(){state.current++;if(state.current<state.questions.length)renderQuestion();else showResults();}
+function nextQuestion(){const nb=document.getElementById('btn-next');if(!nb.classList.contains('show'))return;nb.classList.remove('show');state.current++;if(state.current<state.questions.length)renderQuestion();else showResults();}
 document.addEventListener('keydown',e=>{
   if(!document.getElementById('screen-quiz').classList.contains('active')||e.metaKey||e.ctrlKey||e.altKey)return;
   if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName||''))return;
@@ -2428,7 +2445,7 @@ document.addEventListener('keydown',e=>{
 
 // Résultats
 function showResults(){
-  clearInterval(state.timerInterval);
+  clearInterval(state.timerInterval);state.done=true;
   const total=state.answers.length;
   if(!total){showNav('welcome');return;}
   showScreen('results');
