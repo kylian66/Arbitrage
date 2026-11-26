@@ -77,7 +77,9 @@ with t(grp, test, ok) as (values
         not exists(select 1 from public.quizz_engine_question q where q.kind='mcq'
                     and (select count(*) from public.quizz_engine_choice c where c.question_id=q.id) < 2))
 )
-select grp, test, coalesce(ok, false) as ok from t
-union all
-select 'bilan', count(*) filter (where not coalesce(ok,false)) || ' échec(s) sur ' || count(*), count(*) filter (where not coalesce(ok,false)) = 0 from t
-order by (grp = 'bilan'), grp, test;
+select grp, test, ok from (
+  select grp, test, coalesce(ok, false) as ok, 0 as ord from t
+  union all
+  select 'bilan', count(*) filter (where not coalesce(ok,false)) || ' échec(s) sur ' || count(*), count(*) filter (where not coalesce(ok,false)) = 0, 1 from t
+) r
+order by ord, grp, test;
