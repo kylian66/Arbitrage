@@ -40,7 +40,7 @@
     --c-brain:  #b07cff; --c-brain-a:  #8f5cff; --c-brain-b:  #ff4fd8;
     --text: rgba(255,255,255,0.80);
     --text2: rgba(255,255,255,0.58);
-    --text3: rgba(255,255,255,0.38);
+    --text3: rgba(255,255,255,0.54);
     --white: #ffffff;
     --glass: #19191C;
     --glass-hover: #202024;
@@ -838,7 +838,13 @@
   .qn{display:flex;gap:12px;flex-wrap:wrap;} .qn-wrap{flex:1;min-width:200px;position:relative;display:flex;align-items:center;gap:10px;background:#0e0e10;border:1px solid var(--border-mid);border-radius:16px;padding:0 20px;transition:border-color .15s,background .15s;} .qn-wrap:focus-within{border-color:#a48bff;}
   .qn-in{flex:1;min-width:0;background:none;border:none;outline:none;color:#fff;font-family:var(--dots);font-weight:800;font-size:30px;letter-spacing:.02em;padding:16px 0;} .qn-in::placeholder{font-family:var(--font);font-weight:400;font-size:16px;letter-spacing:0;color:var(--text3);} .qn-in:disabled{opacity:1;}
   .qn-u{color:var(--text2);font-size:16px;font-weight:500;} .qn-wrap.correct{border-color:var(--green);background:rgba(46,232,143,.08);} .qn-wrap.wrong{border-color:var(--red);background:rgba(255,84,104,.08);} .qn-wrap .spark{position:static;width:20px;height:20px;}
-  .qn .lib-go{padding:0 28px;min-height:58px;} .qn-hint{font-size:12.5px;color:var(--text3);margin:10px 4px 22px;} .lq-ans small,.qq-ans small{color:var(--text3);font-size:12.5px;font-weight:400;} .lq-tag.num{color:#cfc2ff;border-color:rgba(143,92,255,.45);background:rgba(143,92,255,.1);}
+  .qn .lib-go{padding:0 28px;min-height:58px;flex:0 0 auto;} @media(max-width:520px){.qn{flex-direction:column;} .qn-wrap{min-width:0;} .qn .lib-go{width:100%;} .qn-in{font-size:26px;}}
+ .qn-hint{font-size:12.5px;color:var(--text3);margin:10px 4px 22px;} .lq-ans small,.qq-ans small{color:var(--text3);font-size:12.5px;font-weight:400;} .lq-tag.num{color:#cfc2ff;border-color:rgba(143,92,255,.45);background:rgba(143,92,255,.1);}
+  /* ── Accessibilité ── */
+  .sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
+  .skip-link{position:fixed;left:12px;top:-60px;z-index:400;background:#fff;color:#000;padding:10px 16px;border-radius:999px;font-weight:600;font-size:14px;text-decoration:none;transition:top .15s;} .skip-link:focus{top:12px;}
+  .pf-x{position:absolute;right:12px;top:10px;width:32px;height:32px;border-radius:50%;border:1px solid var(--border-mid);background:transparent;color:#fff;font-size:20px;line-height:1;cursor:pointer;z-index:2;}
+  .lq-h[role=button]:focus-visible,.rv-h:focus-visible,.pd:focus-visible,.lb-row:focus-visible,.nav-tab:focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:12px;}
   /* ── LaTeX ── */
   .katex{font-size:1.08em;} .katex-display{margin:.7em 0;overflow-x:auto;overflow-y:hidden;}
   .lq-edit{background:transparent;border:1px solid var(--border-mid);color:var(--text2);width:28px;height:28px;border-radius:50%;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;transition:all .2s;} .lq-edit:hover{border-color:#fff;color:#fff;}
@@ -1325,7 +1331,7 @@ ST = S0 * np.<span class="f">exp</span>((mu - <span class="n">0.5</span>*sigma**
   <div class="statusbar">
     <span id="datetime-app" style="display:none"></span>
   </div>
-  <div class="main">
+  <div class="main" id="main" tabindex="-1">
     <!-- DASHBOARD -->
     <div class="screen active" id="screen-dashboard">
       <div class="dash-head"><div class="lib-head"><div class="sec-kicker"><em>{</em> march&#233;s <em>}</em><svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C12.8 7.2 16.8 11.2 24 12 16.8 12.8 12.8 16.8 12 24 11.2 16.8 7.2 12.8 0 12 7.2 11.2 11.2 7.2 12 0Z"/></svg></div><h1 class="lib-title">Les <span class="hl">march&#233;s</span>, en direct</h1></div><span class="sim-chip"><i></i>Simulation &middot; mise &agrave; jour en continu</span></div>
@@ -1389,7 +1395,7 @@ ST = S0 * np.<span class="f">exp</span>((mu - <span class="n">0.5</span>*sigma**
           <div class="lib-bar">
             <span class="lib-count" id="lib-count"></span>
             <button class="lib-fbtn" id="lib-fbtn" onclick="libFilters(true)">Filtres</button>
-            <select class="dsel" id="lib-sort" onchange="libSetSort(this.value)">
+            <select class="dsel" id="lib-sort" aria-label="Trier les questions" onchange="libSetSort(this.value)">
               <option value="new">Nouvelles d&#8217;abord</option><option value="unseen">Non vues d&#8217;abord</option><option value="diff">Difficult&#233; croissante</option><option value="theme">Par th&#232;me</option>
             </select>
             <div class="lib-seg"><button class="on" id="lib-v-q" onclick="libSetView('q')">Questions</button><button id="lib-v-t" onclick="libSetView('t')">Th&#232;mes</button></div>
@@ -1410,9 +1416,9 @@ ST = S0 * np.<span class="f">exp</span>((mu - <span class="n">0.5</span>*sigma**
       <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
       <div class="qq-tags" id="qq-tags"></div>
       <div class="question-text" id="question-text">&#8212;</div>
-      <div class="qq-err" id="qq-err"></div>
+      <div class="qq-err" id="qq-err" role="alert"></div>
       <div class="answers" id="answers"></div>
-      <div class="explanation" id="explanation">
+      <div class="explanation" id="explanation" aria-live="polite">
         <div class="lq-ans" id="qq-ans" style="margin-bottom:0"></div>
         <div class="explanation-text" id="explanation-text"></div>
         <div class="qq-xp" id="qq-xp"></div>
@@ -1489,7 +1495,7 @@ ST = S0 * np.<span class="f">exp</span>((mu - <span class="n">0.5</span>*sigma**
           <div class="ad-card"><h3>Avatar <small id="pf-avc"></small></h3><div class="pf-av" id="pf-av"></div><div class="pf-nx" id="pf-nx"></div></div>
           <div class="ad-card"><h3>Blason affich&#233; <small>parmi ceux que tu as d&#233;bloqu&#233;s</small></h3><div class="pf-bd" id="pf-bd"></div></div>
           <div class="ad-card"><h3>Confidentialit&#233;</h3><label class="pf-sw"><input type="checkbox" id="pf-priv"><span>Profil priv&#233; : j&#8217;appara&#238;s comme &#171;&#160;Anonyme&#160;&#187; dans les classements</span></label></div>
-          <div class="ad-msg" id="pf-msg"></div>
+          <div class="ad-msg" id="pf-msg" role="status"></div>
           <div class="ad-actions"><button class="lib-go" id="pf-save" type="submit">Enregistrer</button></div>
         </form>
         <div class="pf-card" id="pf-card"></div>
@@ -1545,7 +1551,7 @@ ST = S0 * np.<span class="f">exp</span>((mu - <span class="n">0.5</span>*sigma**
               </div>
               <div class="adm-note" id="adm-tags-note" style="display:none">Colonnes d&#8217;&#233;tiquettes absentes en base : ex&#233;cute <b>supabase/add_tags.sql</b> dans le SQL Editor pour les activer.</div>
             </div>
-            <div class="ad-msg" id="adm-feedback"></div>
+            <div class="ad-msg" id="adm-feedback" role="status"></div>
             <div class="ad-actions"><button class="lib-go" id="adm-submit" type="submit">Ajouter la question</button><small>Ctrl / &#8984; + Entr&#233;e</small></div>
           </form>
           <aside class="ad-prev ad-win"><div class="win-bar"><i></i><i></i><i></i><span>apercu.question</span></div><div class="ad-win-in">
@@ -2331,6 +2337,7 @@ async function qzEnsure(i){   // charge le contenu (sans bonne réponse) par paq
   const rows=await rpc('quiz_fetch',{ids});
   rows.forEach(r=>{const ch=r.choices||[];qzData[r.qid]={q:r.qtext,kind:r.kind||'mcq',unit:r.unit||'',answers:ch.map(c=>c.text),choiceIds:ch.map(c=>c.id)};});
 }
+const srMark=(b,t)=>b&&b.insertAdjacentHTML('beforeend',`<span class="sr-only"> — ${t}</span>`);
 function qzErr(msg){const e=document.getElementById('qq-err');e.textContent=msg||'';e.classList.toggle('show',!!msg);}
 async function renderQuestion(){
   const q=state.questions[state.current],n=state.current+1,total=state.questions.length;
@@ -2404,6 +2411,7 @@ async function selectAnswer(idx){
   catch(e){btns.forEach(b=>b.disabled=false);qzErr('Réponse non enregistrée : '+(e.message==='MISSING_SQL'?'base à mettre à jour (add_gamification.sql)':e.message));return;}
   if(state.done||state.questions[state.current]!==q)return;
   const ci=d.choiceIds.indexOf(res.correct_choice_id);
+  if(res.correct)srMark(btns[idx],'Bonne réponse');else{srMark(btns[idx],'Mauvaise réponse');if(btns[ci])srMark(btns[ci],'Bonne réponse');}
   if(res.correct){state.score++;btns[idx].classList.add('correct');btns[idx].insertAdjacentHTML('beforeend',SPARK_SVG.replace('class="spark"','class="spark spk-pop"'));}else{btns[idx].classList.add('wrong');if(btns[ci])btns[ci].classList.add('correct');}
   recordAnswer(q,d,res,ci,idx,elapsed);
 }
@@ -3153,14 +3161,17 @@ async function profSave(e){
 async function openFiche(uid){
   let box=document.getElementById('pf-modal');
   if(!box){box=document.createElement('div');box.id='pf-modal';box.addEventListener('click',e=>{if(e.target===box)box.classList.remove('on');});document.body.appendChild(box);}
-  box.innerHTML='<div class="pf-card"><div class="pj">Chargement…</div></div>';box.classList.add('on');
+  box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-label','Fiche joueur');
+  box.innerHTML='<div class="pf-card"><div class="pj">Chargement…</div></div>';box.classList.add('on');window._ficheFrom=document.activeElement;
   try{
     const p=await rpc('public_profile',{uid}),g=gradeOf(p.xp_total),b=BADGES.find(x=>x[0]===p.badge);
     box.innerHTML=`<div class="pf-card">${avDisc(p.avatar,p.name,'')}<h2>${libEsc(p.name)}</h2>${p.private?'':`<div class="pgt">${libEsc(g.name)}</div>`}${p.job?`<div class="pj">${libEsc(p.job)}</div>`:''}`+(b?`<div class="pbd">${(badgeDefs(),badgeSVG(b,true))}${libEsc(b[1])}</div>`:'')+
       (p.private?'<p class="pb">Ce profil est privé.</p>':`<div class="pg"><span class="pgr">${(+p.xp_total||0).toLocaleString('fr-FR')} XP</span><span class="pgr">${p.mastered||0} maîtrisées</span></div>`)+'</div>';
+  box.querySelector('.pf-card').insertAdjacentHTML('afterbegin','<button type="button" class="pf-x" aria-label="Fermer" onclick="closeFiche()">×</button>');box.querySelector('.pf-x').focus();
   }catch(e){box.innerHTML=`<div class="pf-card"><div class="pj">${libEsc(e.message==='MISSING_SQL'?'Base à mettre à jour (add_profile.sql)':e.message)}</div></div>`;}
 }
-document.addEventListener('keydown',e=>{if(e.key==='Escape')document.getElementById('pf-modal')?.classList.remove('on');});
+function closeFiche(){document.getElementById('pf-modal')?.classList.remove('on');try{window._ficheFrom?.focus();}catch(e){}}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeFiche();});
 
 // Classement
 const lb={tab:'week',cat:'',rows:[]};
@@ -3215,6 +3226,34 @@ function renderLbMe(){
   document.getElementById('lb-bdf').addEventListener('click',e=>{const b=e.target.closest('button');if(b){bdFilter=b.dataset.k;renderBadges();}});
   document.getElementById('lb-tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){lb.tab=b.dataset.t;renderLeaderboard();}});
   document.getElementById('lb-cats').addEventListener('click',e=>{const b=e.target.closest('button');if(b){lb.cat=b.dataset.c;renderLeaderboard();}});
+})();
+
+// ════════════ Accessibilité (rôles, clavier, états ARIA) ════════════
+(function(){
+  const KEYS='.nav-tab,.lq-h,.pd[data-u],.lb-row[data-u],.rv-h';
+  const label=el=>{if(el.matches('button[title]:not([aria-label])'))el.setAttribute('aria-label',el.getAttribute('title'));};
+  const sync=el=>{
+    if(el.matches?.('.lib-seg button'))el.setAttribute('aria-pressed',el.classList.contains('on')?'true':'false');
+    if(el.matches?.('.nav-tab,.hd-it')){if(el.classList.contains('active'))el.setAttribute('aria-current','page');else el.removeAttribute('aria-current');}
+    if(el.matches?.('.lq,.rv')){const h=el.querySelector('.lq-h,.rv-h');if(h)h.setAttribute('aria-expanded',el.classList.contains('open')?'true':'false');}
+  };
+  const mk=el=>{
+    if(el.matches(KEYS)&&!el.dataset.a11y){el.dataset.a11y=1;el.setAttribute('role','button');el.tabIndex=0;}
+    if(el.matches('button[title]'))label(el);
+    if(el.matches('.hd-it'))el.setAttribute('role','menuitem');
+    sync(el);
+  };
+  const scan=root=>{if(root.matches)mk(root);root.querySelectorAll&&root.querySelectorAll(KEYS+',button[title],.hd-it,.lib-seg button,.lq,.rv').forEach(mk);};
+  scan(document.body);
+  document.querySelectorAll('.ad-f').forEach(f=>{const s=f.querySelector(':scope>span'),c=f.querySelector('input,textarea,select');if(s&&c&&!c.getAttribute('aria-label'))c.setAttribute('aria-label',s.textContent.trim());});
+  new MutationObserver(ms=>ms.forEach(m=>{
+    if(m.type==='attributes'){sync(m.target);if(m.target.matches?.('.lq,.rv'))sync(m.target);return;}
+    m.addedNodes.forEach(n=>{if(n.nodeType===1)scan(n);});
+  })).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+  document.addEventListener('keydown',e=>{
+    if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches(KEYS)&&!e.target.closest('input,textarea')){e.preventDefault();e.target.click();}
+  });
+  const sk=document.createElement('a');sk.className='skip-link';sk.href='#main';sk.textContent='Aller au contenu';sk.addEventListener('click',e=>{e.preventDefault();document.getElementById('main')?.focus();});document.body.prepend(sk);
 })();
 
 // ════════════ INIT ════════════
@@ -4124,7 +4163,7 @@ function showState(el,state){
 }
 function mkWidget(it){
   const d=W[it.type],f=FAM[d.f],el=document.createElement('div');el.className='wd';el.dataset.id=it.uid;el.dataset.type=it.type;
-  const sel=d.sel?`<select class="dsel" data-sel title="Indice">${INDICES.map(([k,n])=>`<option value="${k}" ${it.cfg.index===k?'selected':''}>${n}</option>`).join('')}</select>`:'';
+  const sel=d.sel?`<select class="dsel" data-sel title="Indice" aria-label="Indice">${INDICES.map(([k,n])=>`<option value="${k}" ${it.cfg.index===k?'selected':''}>${n}</option>`).join('')}</select>`:'';
   el.innerHTML=`<div class="wd-head"><span class="tile sm ${f[0]}"><b>${f[1]}</b></span><span class="wd-title">${d.t}</span><span class="wd-tag"></span>${sel}${d.pick?'<button class="wd-btn wd-plus" data-act="plus" title="Ajouter des instruments">+</button>':''}<button class="wd-btn" data-act="menu" title="Options">···</button></div><div class="wd-body"></div><button class="wd-x" data-act="remove" title="Retirer">×</button><i class="wd-rs"></i>`;
   $('.wd-body',el).innerHTML=d.r(it);return el;
 }
