@@ -416,3 +416,12 @@ Briques réutilisées sur Bibliothèque, Quiz, Résultats et Admin : kicker `{ m
 - **Classement** (`#screen-leaderboard`, `lb`, `renderLeaderboard`) : onglets Semaine / Cumulé / Défi du jour + catégories, carte « Ton rang » (grade, barre, `ditherChart` XP 14 jours), podium top 3, liste, succès. Noms échappés (`libEsc`), jamais d'e-mail.
 - Admin : contenu via `get_question`, doublons via `admin_dup_check`.
 - Départ à zéro : l'ancienne progression localStorage n'est pas migrée.
+
+---
+
+## Blasons et profil
+**À exécuter : `supabase/add_profile.sql`** (après `add_gamification.sql`) : colonnes `profiles` (`first_name,last_name,job,bio,avatar,badge,is_private` ; `plan` reste non modifiable), `leaderboard`/`daily_board` enrichies (`user_id,avatar,badge,job`, masqués si privé), `public_profile(uid)`, `my_extra()` (indicateurs des blasons secrets).
+- **Blasons** : `BADGES` (24, raretés c/r/e/s, glyphe, indice pour les secrets), `badgeCtx()` (progression + `gami.x` = `my_extra`), `badgeSVG(b,on)` = écu SVG à dégradé par rareté + emblème (`BADGE_GLYPH`), `badgeDefs()` injecte les dégradés, `renderBadges()` (compteur + filtre par rareté, dans le Classement). Secrets affichés « ??? » + indice. « Podium » mémorisé dans `localStorage['arb_podium_<email>']` quand on est top 3 de la semaine.
+- **Profil** (`#screen-profile`, `accGo('profile')`, entrée « Mon profil » du menu avatar) : prénom, nom, poste, description (280), avatar prédéfini (`AVATARS`, 12 : `AV_X` + glyphes des blasons), blason affiché (parmi les débloqués), profil privé ; aperçu en direct ; `profSave()` PATCH `profiles`. `currentUser` porte `first,last,job,bio,avatar,badge,priv` (`profExtra()` ; `profCols=false` si les colonnes n'existent pas). `avDisc(id,name,cls)` = pastille d'avatar/initiales.
+- Classement : avatar + blason + poste, clic sur une ligne/podium → fiche (`openFiche` → `public_profile`). Un profil privé apparaît « Anonyme » sans avatar ni fiche.
+- Limite : le blason affiché est choisi côté client (le serveur ne vérifie que le format).
