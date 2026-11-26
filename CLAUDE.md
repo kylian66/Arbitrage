@@ -19,7 +19,7 @@ Arbitrage/
 │   └── front.html          ← App principale (FICHIER UNIQUE — tout est ici)
 ├── backend/
 │   ├── questions.csv       ← CSV source des questions (140 lignes, séparateur ;)
-│   ├── quizz_engine/       ← App Django (modèles, API Django Ninja)
+│   ├── quizz_engine/       ← App Django LEGACY : ses migrations définissent les tables quizz_engine_* (API Ninja non utilisée par le front)
 │   └── core/               ← Settings Django
 ├── import_questions.py     ← Script d'import CSV en masse → Supabase (nécessite SUPABASE_SERVICE_KEY)
 ├── supabase/schema.sql     ← Schéma + RLS du projet Supabase (à exécuter dans SQL Editor d'un projet vierge)
@@ -174,7 +174,7 @@ Les tables questions sont créées par les migrations Django (préfixe `quizz_en
 | `quizz_engine_theme` | Sous-thèmes (options, grecques, taux, obligations...) |
 | `quizz_engine_question` | Questions (id UUID, content, explanation, difficulty, is_premium, category_id, theme_id) |
 | `quizz_engine_choice` | Choix de réponse (text, is_correct, question_id) |
-| `scores` | Scores du leaderboard (email, name, score, total, category, created_at) |
+| `scores` | **Obsolète** (remplacée par `answers` + RPC `leaderboard`) ; plus utilisée par le front |
 
 ### Mapping catégorie Supabase → clé frontend
 ```js
@@ -192,7 +192,7 @@ const CAT_SLUG_MAP = {
 | `profiles` | son propre profil | `name` uniquement (son propre profil) |
 | `category`, `theme` | publique | admin |
 | `question`, `choice` | non-premium : tous ; **premium : Pro/admin seulement** | admin |
-| `scores` | utilisateurs connectés | insert de ses propres scores (`user_id = auth.uid()`, email du JWT) |
+| `scores` | obsolète — voir « Gamification, anti-triche et Classement » |
 Erreur `42501` → le schéma/les policies n'ont pas été appliqués ou l'utilisateur n'est pas connecté/admin.
 
 ---
@@ -253,9 +253,7 @@ python import_questions.py backend/questions.csv
 | `startQuiz()` | Lance un quiz selon catégorie/difficulté |
 | `renderQuestion()` | Affiche la question courante |
 | `showResults()` | Affiche les résultats + appelle submitScore() |
-| `submitScore(data)` | POST vers Supabase /rest/v1/scores |
-| `renderLeaderboard()` | Fetch scores Supabase + affichage classement |
-| `aggregateScores(rows, filterCat)` | Groupe les scores par user, calcule best/avg/count |
+| `renderLeaderboard()` | Classement via RPC `leaderboard` (voir section Gamification) |
 | `renderMyRank(rows)` | Affiche le rang du user courant |
 | `lbSetTab(tab)` | Switche entre onglets Global/Macro/Marché/Python/Brain |
 | `renderLibrary()` / `libRender()` | Bibliothèque : cartes catégories, colonne de filtres (`lib.f` = Sets par groupe : cat, theme, company, job, desk, diff, status ; OU dans un groupe, ET entre groupes, compteurs par facette), liste/Thèmes |
@@ -294,6 +292,9 @@ choice_1;is_correct_1;choice_2;is_correct_2;choice_3;is_correct_3;choice_4;is_co
 ---
 
 ## État d'avancement du projet
+
+### Tests
+`cd tests && npm i && npm test` : smoke test navigateur (Chrome local via playwright-core, `tests/mock.js` simule Supabase) ; `supabase/recette.sql` pour la base.
 
 ### Fait ✅
 - SPA complète avec login + 7 écrans (+ admin)
@@ -341,7 +342,6 @@ choice_1;is_correct_1;choice_2;is_correct_2;choice_3;is_correct_3;choice_4;is_co
 | Plan Pro non attribué après paiement | Webhook non reçu | Vérifier `stripe listen` / `STRIPE_WEBHOOK_SECRET` |
 | Boucle de redirect infinie | `sessionStorage` + redirect entre fichiers | Tout dans un seul fichier, pas de sessionStorage |
 | `{"code":"42501"}` sur les questions | RLS ou permissions manquantes | Relancer le SQL GRANT SELECT sur les tables quizz_engine_* |
-| `{"code":"42501"}` sur scores | RLS manquante | Relancer le SQL de permissions scores |
 | `{"code":"42501"}` sur INSERT admin | Permissions INSERT manquantes | Relancer le SQL GRANT INSERT + policies admin |
 | Questions non chargées (compteurs à `—`) | `loadQuestions()` a échoué | Ouvrir la console navigateur pour voir l'erreur |
 | Quiz Python ne se lance pas | Catégorie Python non importée en base → pool vide | `startQuiz()` garde contre pool vide ; importer les questions Python |
