@@ -323,44 +323,8 @@
 
 
   /* ── LEADERBOARD ── */
-  .lb-tabs{display:flex;gap:4px;margin-bottom:32px;padding:4px;border:1px solid var(--border);border-radius:var(--r-pill);background:#0e0e10;align-items:center;flex-wrap:wrap;}
-  .lb-tab{padding:8px 18px;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text2);cursor:pointer;transition:all .2s ease;border-radius:var(--r-pill);font-weight:500;}
-  .lb-tab:hover{color:#fff;background:rgba(255,255,255,0.08);}
-  .lb-tab.active{color:#000;background:#fff;}
-  .lb-cat-filters{display:flex;gap:8px;margin-bottom:24px;flex-wrap:wrap;}
-  .lb-section{display:none;}
-  .lb-section.active{display:block;}
 
-  .lb-table{width:100%;border-collapse:separate;border-spacing:0 6px;margin-bottom:40px;}
-  .lb-table th{font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--text3);text-transform:uppercase;padding:10px 16px;text-align:left;font-weight:500;}
-  .lb-table th.right{text-align:right;}
-  .lb-table td{padding:16px;font-size:14px;color:var(--text2);vertical-align:middle;background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);transition:background .2s,border-color .2s;}
-  .lb-table td:first-child{border-radius:12px 0 0 12px;border-left:1px solid var(--border);}
-  .lb-table td:last-child{border-radius:0 12px 12px 0;border-right:1px solid var(--border);}
-  .lb-table tr:hover td{background:var(--glass-hover);border-color:var(--border2);}
-  .lb-rank{font-family:var(--mono);font-size:16px;font-weight:600;color:var(--text3);width:40px;}
-  .lb-rank.gold{color:#ffd24a;}
-  .lb-rank.silver{color:#c9cad3;}
-  .lb-rank.bronze{color:#ff8a3d;}
-  .lb-name{color:#fff;font-weight:600;}
-  .lb-name.me{color:#fff;}
-  .lb-me-tag{font-family:var(--mono);font-size:9px;letter-spacing:.08em;color:#000;background:#fff;padding:2px 8px;margin-left:8px;vertical-align:middle;border-radius:var(--r-pill);font-weight:600;}
-  .lb-bar-wrap{display:flex;align-items:center;gap:10px;}
-  .lb-bar{height:4px;background:var(--border);flex:1;border-radius:var(--r-pill);overflow:hidden;}
-  .lb-bar-fill{height:100%;background:linear-gradient(90deg,var(--c-macro-a),var(--c-brain-b),var(--c-market-a));border-radius:var(--r-pill);transition:width .8s ease;}
-  .lb-pct{font-family:var(--mono);font-size:12px;font-weight:600;color:#fff;min-width:40px;text-align:right;}
-  .lb-loading,.lb-empty{color:var(--text3);font-family:var(--mono);font-size:12px;letter-spacing:.1em;padding:40px 0;text-align:center;}
-  .lb-error{color:var(--red);font-size:13px;padding:20px 0;}
 
-  .lb-my-rank{border:1px solid var(--border);background:var(--bg2);padding:28px 32px;margin-bottom:32px;display:flex;align-items:center;gap:24px;border-radius:var(--r-card);}
-  .lb-my-rank-num{font-family:var(--mono);font-size:44px;font-weight:600;color:#fff;letter-spacing:-0.04em;line-height:1;}
-  .lb-my-rank-label{font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--text3);text-transform:uppercase;font-weight:500;margin-top:8px;}
-  .lb-my-stats{display:flex;gap:32px;margin-left:auto;}
-  .lb-my-stat{text-align:center;}
-  .lb-my-stat-val{font-family:var(--mono);font-size:22px;font-weight:600;color:#fff;letter-spacing:-0.03em;}
-  .lb-my-stat-label{font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--text3);text-transform:uppercase;font-weight:500;margin-top:4px;}
-  .lb-refresh{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--text2);cursor:pointer;padding:7px 14px;border:1px solid var(--border);transition:all .2s ease;border-radius:var(--r-pill);margin-left:auto;font-weight:500;}
-  .lb-refresh:hover{color:#000;border-color:#fff;background:#fff;}
 
   /* ── ADMIN ── */
 
@@ -733,10 +697,6 @@
   /* ── Passe de cohérence : écrans Quiz / Classement ── */
   .welcome-tag,.section-label{font-family:var(--font);letter-spacing:0;text-transform:none;font-size:13.5px;color:var(--text2);font-weight:500;}
   .section-label{margin:0 0 14px;color:#fff;font-size:15px;font-weight:600;letter-spacing:-.01em;}
-  .lb-tab{font-family:var(--font);font-size:14px;letter-spacing:0;text-transform:none;font-weight:500;}
-  .lb-table th{font-family:var(--font);font-size:12.5px;letter-spacing:0;text-transform:none;}
-  .lb-my-rank-label,.lb-loading,.lb-empty{font-family:var(--font);letter-spacing:0;text-transform:none;font-size:13.5px;}
-  .lb-rank,.lb-pct,.lb-my-rank-num{font-family:var(--font);}
 
   /* ── ADN landing dans l'app ── */
   .dots{font-family:var(--dots);font-weight:800;letter-spacing:.02em;}
@@ -806,6 +766,44 @@
   .qq-xp{display:none;margin-top:12px;font-size:13.5px;color:var(--text3);} .qq-xp.show{display:block;} .qq-xp b{font-family:var(--dots);font-weight:800;font-size:22px;letter-spacing:.02em;background:linear-gradient(90deg,#8f5cff,#ff4fd8 55%,#ff8a3d);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;margin-right:8px;}
   .qq-err{display:none;margin:0 0 16px;padding:12px 16px;border-radius:12px;font-size:14px;color:#ff8a98;background:rgba(255,84,104,.09);border:1px solid rgba(255,84,104,.3);} .qq-err.show{display:block;}
   #sql-banner{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:300;max-width:min(560px,calc(100vw - 24px));padding:12px 18px;border-radius:14px;background:#2a1d12;border:1px solid rgba(255,176,32,.4);color:#ffc766;font-size:13.5px;line-height:1.5;}
+  /* ── Classement & gamification ── */
+  .lb-bars{display:flex;gap:14px;flex-wrap:wrap;margin:22px 0 22px;} .lb-bars .lib-seg button{padding:8px 16px;}
+  .lb-me{position:relative;overflow:hidden;display:grid;grid-template-columns:auto 1fr minmax(180px,260px);gap:28px;align-items:center;padding:22px 26px;margin-bottom:26px;background:var(--bg2);border:1px solid var(--border);border-radius:20px;}
+  .lb-me::before{content:'';position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(rgba(255,255,255,.08) 1px,transparent 1.3px);background-size:9px 9px;-webkit-mask-image:linear-gradient(100deg,transparent 50%,#000);mask-image:linear-gradient(100deg,transparent 50%,#000);}
+  .lb-me>*{position:relative;}
+  .lb-rk{font-family:var(--dots);font-weight:800;font-size:54px;line-height:1;letter-spacing:.01em;background:linear-gradient(90deg,#8f5cff,#ff4fd8 55%,#ff8a3d);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;min-width:90px;}
+  .lb-rk small{display:block;font-family:var(--font);font-size:12.5px;font-weight:500;letter-spacing:0;color:var(--text3);-webkit-text-fill-color:var(--text3);margin-top:6px;}
+  .lb-gr b{display:block;color:#fff;font-size:19px;font-weight:600;letter-spacing:-.02em;margin-bottom:4px;} .lb-gr b i{font-style:normal;font-family:var(--dots);font-weight:800;color:#cfc2ff;margin-left:8px;font-size:15px;}
+  .lb-gr span{font-size:13.5px;color:var(--text2);} .lb-gbar{height:6px;border-radius:6px;background:var(--border);overflow:hidden;margin:12px 0 10px;} .lb-gbar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#8f5cff,#ff4fd8 55%,#ff8a3d);}
+  .lb-st{display:flex;gap:22px;flex-wrap:wrap;margin-top:6px;} .lb-st div{font-size:12.5px;color:var(--text3);} .lb-st b{display:block;font-family:var(--dots);font-weight:800;font-size:20px;color:#fff;letter-spacing:.02em;}
+  .lb-me .dith{width:100%;height:82px;border-radius:12px;}
+  .lb-podium{display:grid;grid-template-columns:1fr 1.18fr 1fr;gap:14px;align-items:end;margin-bottom:22px;}
+  .pd{position:relative;overflow:hidden;text-align:center;padding:22px 14px 18px;background:var(--bg2);border:1px solid var(--border);border-radius:20px;}
+  .pd.p1{padding-top:34px;padding-bottom:24px;border-color:rgba(164,139,255,.5);box-shadow:0 0 0 1px rgba(164,139,255,.25),0 30px 60px -30px rgba(143,92,255,.5);} .pd.me{border-color:#fff;}
+  .pd .n{font-family:var(--dots);font-weight:800;font-size:46px;line-height:1;margin-bottom:12px;background:linear-gradient(135deg,#c9cad3,#7d7e88);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;}
+  .pd.p1 .n{font-size:62px;background:linear-gradient(90deg,#8f5cff,#ff4fd8 55%,#ff8a3d);-webkit-background-clip:text;background-clip:text;} .pd.p3 .n{background:linear-gradient(135deg,#ffb36b,#c4672b);-webkit-background-clip:text;background-clip:text;}
+  .pd .spark{top:12px;right:14px;width:16px;height:16px;} .pd.p1 .spark{width:22px;height:22px;}
+  .lb-av{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;font-weight:700;font-size:15px;color:#fff;background:linear-gradient(135deg,var(--a1,#8f5cff),var(--a2,#ff4fd8));margin-bottom:10px;} .pd.p1 .lb-av{width:54px;height:54px;font-size:18px;}
+  .pd .nm{color:#fff;font-weight:600;font-size:16px;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .pd .gr{display:inline-block;margin:6px 0 10px;padding:2px 10px;border-radius:999px;border:1px solid var(--border-mid);font-size:12px;color:var(--text2);}
+  .pd .xp{font-family:var(--dots);font-weight:800;font-size:26px;color:#fff;letter-spacing:.02em;} .pd .xp small{font-family:var(--font);font-weight:500;font-size:12px;color:var(--text3);margin-left:5px;}
+  .pd.empty{opacity:.45;border-style:dashed;} .pd.empty .n{-webkit-text-fill-color:var(--text3);background:none;color:var(--text3);}
+  .lb-list{display:flex;flex-direction:column;gap:6px;}
+  .lb-row{display:grid;grid-template-columns:52px 1fr auto auto;gap:14px;align-items:center;padding:12px 18px;background:var(--bg2);border:1px solid var(--border);border-radius:14px;} .lb-row.me{border-color:#fff;}
+  .lb-row .r{font-family:var(--dots);font-weight:800;font-size:22px;color:var(--text2);letter-spacing:.02em;}
+  .lb-row .who{display:flex;align-items:center;gap:12px;min-width:0;} .lb-row .lb-av{width:34px;height:34px;font-size:13px;margin:0;flex-shrink:0;} .lb-row .who b{color:#fff;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .lb-row .who span{font-size:12.5px;color:var(--text3);white-space:nowrap;}
+  .lb-row .ms{font-size:13px;color:var(--text3);} .lb-row .xp{font-family:var(--dots);font-weight:800;font-size:22px;color:#fff;min-width:84px;text-align:right;letter-spacing:.02em;}
+  .lb-me-tag{font-size:11px;font-weight:700;color:#000;background:#fff;border-radius:999px;padding:1px 8px;margin-left:8px;}
+  .lb-empty{color:var(--text3);text-align:center;padding:46px 10px;font-size:15px;line-height:2;} .lb-empty .spark{position:static;display:block;margin:0 auto 14px;width:30px;height:30px;} .lb-empty .kk{display:block;font-family:var(--mono);color:#a48bff;} .lb-empty .kk b{color:#fff;font-weight:500;}
+  .lb-badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-top:6px;}
+  .bd{position:relative;display:flex;gap:12px;align-items:center;padding:14px 16px;background:var(--bg2);border:1px solid var(--border);border-radius:16px;} .bd.off{opacity:.5;border-style:dashed;}
+  .bd .ic{flex-shrink:0;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#8f5cff,#ff4fd8 55%,#ff8a3d);color:#000;} .bd.off .ic{background:#26262b;color:var(--text3);} .bd .ic .spark{position:static;width:18px;height:18px;animation:none;fill:#000;}
+  .bd b{display:block;color:#fff;font-size:14px;font-weight:600;} .bd span{font-size:12.5px;color:var(--text3);line-height:1.4;}
+  .qz-daily{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:22px;padding:18px 22px;background:var(--bg2);border:1px solid var(--border);border-radius:18px;position:relative;overflow:hidden;}
+  .qz-daily::before{content:'';position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(rgba(255,255,255,.08) 1px,transparent 1.3px);background-size:9px 9px;-webkit-mask-image:linear-gradient(100deg,transparent 45%,#000);mask-image:linear-gradient(100deg,transparent 45%,#000);} .qz-daily>*{position:relative;}
+  .qz-daily .t{flex:1;min-width:200px;} .qz-daily .t b{display:block;color:#fff;font-size:17px;font-weight:600;letter-spacing:-.02em;} .qz-daily .t span{font-size:13.5px;color:var(--text2);}
+  .rs-grade2{margin-top:18px;max-width:380px;margin-left:auto;margin-right:auto;text-align:center;} .rs-grade2 .lb-gbar{margin:10px 0 8px;} .rs-grade2 b{color:#fff;font-weight:600;} .rs-grade2 .up{color:#cfc2ff;font-weight:600;} .rs-new{margin-top:10px;font-size:14px;color:#cfc2ff;}
+  .hd-grade{display:block;font-size:12px;color:#cfc2ff;margin-top:3px;}
+  @media(max-width:900px){.lb-me{grid-template-columns:1fr;gap:16px;} .lb-podium{gap:8px;} .pd{padding:16px 8px 14px;} .pd .n{font-size:34px;} .pd.p1 .n{font-size:44px;} .pd .xp{font-size:20px;} .pd .nm{font-size:14px;} .lb-row{grid-template-columns:40px 1fr auto;} .lb-row .ms{display:none;}}
   /* ── LaTeX ── */
   .katex{font-size:1.08em;} .katex-display{margin:.7em 0;overflow-x:auto;overflow-y:hidden;}
   .lq-edit{background:transparent;border:1px solid var(--border-mid);color:var(--text2);width:28px;height:28px;border-radius:50%;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;transition:all .2s;} .lq-edit:hover{border-color:#fff;color:#fff;}
@@ -986,8 +984,6 @@
     .stats-grid{grid-template-columns:repeat(2,1fr);}
     .login-cta-section{max-width:100%;}
     .login-box{padding:24px 20px;}
-    .lb-my-rank{flex-direction:column;align-items:flex-start;}
-    .lb-my-stats{margin-left:0;flex-wrap:wrap;gap:20px;}
     .quiz-meta{flex-direction:column;gap:14px;align-items:flex-start;}
     .quiz-timer{align-self:flex-end;}
   }
@@ -1324,6 +1320,7 @@ ST = S0 * np.<span class="f">exp</span>((mu - <span class="n">0.5</span>*sigma**
         <p class="lib-sub">Compose ton entra&#238;nement : cat&#233;gories, niveau, chrono et longueur. Chaque r&#233;ponse alimente ta Biblioth&#232;que.</p>
       </div>
       <div class="qz-recap" id="qz-recap"></div>
+      <div class="qz-daily" id="qz-daily"></div>
       <div class="qz-sec"><h3>Cat&#233;gories <small>aucune s&#233;lection = toutes</small></h3><div class="lib-cats" id="qz-cats"></div></div>
       <div class="qz-grid">
         <div class="qz-sec"><h3>Questions</h3><div class="lib-seg qz-seg" data-k="mode"><button data-v="all">Toutes</button><button data-v="unseen">Non vues</button><button data-v="wrong">&#192; revoir</button></div></div>
@@ -1401,6 +1398,7 @@ ST = S0 * np.<span class="f">exp</span>((mu - <span class="n">0.5</span>*sigma**
         <div class="results-title" id="results-title">&#8212;</div>
         <div class="results-sub" id="results-sub">&#8212;</div>
         <div class="rs-vs" id="rs-vs"></div>
+        <div class="rs-grade2" id="rs-grade2"></div>
         <div class="rs-note" id="rs-note"></div>
       </div>
       <div class="stats-grid">
@@ -1423,37 +1421,19 @@ ST = S0 * np.<span class="f">exp</span>((mu - <span class="n">0.5</span>*sigma**
 
     <!-- LEADERBOARD -->
     <div class="screen" id="screen-leaderboard">
-      <div class="welcome-header">
-        <div class="welcome-tag">Classement</div>
-        <h1 class="welcome-title" style="font-size:38px">Top performers</h1>
-        <p class="welcome-desc">Meilleurs scores par quiz et par catégorie. Mis à jour en temps réel.</p>
+      <div class="lib-head lb-head">
+        <div class="sec-kicker"><em>{</em> classement <em>}</em><svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C12.8 7.2 16.8 11.2 24 12 16.8 12.8 12.8 16.8 12 24 11.2 16.8 7.2 12.8 0 12 7.2 11.2 11.2 7.2 12 0Z"/></svg></div>
+        <h1 class="lib-title">Les <span class="hl">meilleurs</span></h1>
+        <p class="lib-sub">L&#8217;XP se gagne en r&#233;ussissant des questions, &#224; hauteur de leur difficult&#233;. Chaque question ne rapporte qu&#8217;une fois, et jamais un point n&#8217;est li&#233; &#224; la vitesse.</p>
       </div>
-
-      <!-- Mon rang -->
-      <div class="section-label">MON CLASSEMENT</div>
-      <div class="lb-my-rank" id="lb-my-rank">
-        <div>
-          <div class="lb-my-rank-num" id="lb-my-rank-num">—</div>
-          <div class="lb-my-rank-label">Rang global</div>
-        </div>
-        <div class="lb-my-stats">
-          <div class="lb-my-stat"><div class="lb-my-stat-val" id="lb-my-best">—</div><div class="lb-my-stat-label">Meilleur score</div></div>
-          <div class="lb-my-stat"><div class="lb-my-stat-val" id="lb-my-avg">—</div><div class="lb-my-stat-label">Moyenne</div></div>
-          <div class="lb-my-stat"><div class="lb-my-stat-val" id="lb-my-quizzes">—</div><div class="lb-my-stat-label">Quiz jou&#233;s</div></div>
-        </div>
+      <div class="lb-bars">
+        <div class="lib-seg" id="lb-tabs"><button data-t="week" class="on">Semaine</button><button data-t="all">Cumul&#233;</button><button data-t="daily">D&#233;fi du jour</button></div>
+        <div class="lib-seg" id="lb-cats"><button data-c="" class="on">Toutes</button><button data-c="macroeconomie">Macro</button><button data-c="finance-de-marche">March&#233;</button><button data-c="python">Python</button><button data-c="brainteaser">Brain</button></div>
       </div>
-
-      <!-- Tabs global / par catégorie -->
-      <div class="lb-tabs">
-        <div class="lb-tab active" id="lbtab-global" onclick="lbSetTab('global')">GLOBAL</div>
-        <div class="lb-tab" id="lbtab-macro" onclick="lbSetTab('macro')">MACRO</div>
-        <div class="lb-tab" id="lbtab-market" onclick="lbSetTab('market')">MARCH&#201;</div>
-        <div class="lb-tab" id="lbtab-python" onclick="lbSetTab('python')">PYTHON</div>
-        <div class="lb-tab" id="lbtab-brain" onclick="lbSetTab('brain')">BRAIN</div>
-        <span class="lb-refresh" onclick="renderLeaderboard()">&#x21BB; ACTUALISER</span>
-      </div>
-
-      <div id="lb-content"><div class="lb-loading">CHARGEMENT...</div></div>
+      <div class="lb-me" id="lb-me"></div>
+      <div id="lb-body"><div class="lb-empty">Chargement&#8230;</div></div>
+      <div class="qz-hr" style="margin-top:34px"><h3 class="qz-h">Tes succ&#232;s</h3></div>
+      <div class="lb-badges" id="lb-badges"></div>
     </div>
 
     <!-- ADMIN -->
@@ -1596,7 +1576,7 @@ async function loadProgress(){
   try{
     const [p,s]=await Promise.all([rpc('my_progress'),rpc('my_stats')]);
     userProgress={};p.forEach(r=>{userProgress[r.question_id]={seen:true,correct:!!r.correct_ever,attempts:r.attempts};});
-    gami={...GAMI0,...s};
+    gami={...GAMI0,...s};renderGradeMenu();
   }catch(e){userProgress={};gami={...GAMI0};if(e.message==='MISSING_SQL')sqlMissing();else console.warn('Progression non chargée',e);}
 }
 
@@ -1914,7 +1894,7 @@ function renderAccount(){
   let hh=0;for(const c of (u.email||nm))hh=(hh*31+c.charCodeAt(0))>>>0;hh%=360;
   const hd=document.getElementById('app-header');hd.style.setProperty('--a1','hsl('+hh+' 85% 62%)');hd.style.setProperty('--a2','hsl('+((hh+70)%360)+' 90% 60%)');
   document.getElementById('user-name-badge').textContent=ini;document.getElementById('hd-av2').textContent=ini;
-  document.getElementById('hd-name').textContent=nm;document.getElementById('hd-email').textContent=u.email||'';
+  renderGradeMenu();document.getElementById('hd-name').textContent=nm;document.getElementById('hd-email').textContent=u.email||'';
   const p=document.getElementById('hd-plan');p.textContent=u.plan==='admin'?'Admin':u.plan==='Pro'?'Pro':'Free';p.classList.toggle('pro',u.plan==='Pro'||u.plan==='admin');
 }
 function toggleAcc(e){if(e)e.stopPropagation();const m=document.getElementById('hd-menu'),o=!m.classList.contains('open');m.classList.toggle('open',o);document.getElementById('hd-av').setAttribute('aria-expanded',String(o));}
@@ -2195,7 +2175,7 @@ function renderQzFine(){
   box.innerHTML=head+`<div class="qz-fine-b">${groups}</div>`;
 }
 function renderQuizSetup(){
-  renderQzCats();renderQzRecap();renderQzFine();
+  renderQzCats();renderQzRecap();renderDaily();renderQzFine();
   document.querySelectorAll('#screen-welcome .qz-seg').forEach(s=>s.querySelectorAll('button').forEach(b=>b.classList.toggle('on',String(qcfg[s.dataset.k])===b.dataset.v)));
   const n=libAll().filter(q=>qzMatch(q)).length,k=qcfg.len?Math.min(n,qcfg.len):n;
   document.getElementById('qz-sum').innerHTML=n?`<b>${n}</b> question${n>1?'s':''} disponible${n>1?'s':''}${n>k?` · tirage de ${k}`:''}`:'Aucune question pour ces réglages';
@@ -2216,6 +2196,7 @@ function quizLaunch(pool,o={}){
   const cnt={};pool.forEach(q=>cnt[q.cat]=(cnt[q.cat]||0)+1);
   state.category=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];
   state.timer=o.timer??0;state.level=o.level||'mixte';state.cfg=o.cfg||null;
+  state.badges=badgeSet();state.gradeBefore=gradeOf(gami.xp_total).i;state.daily=false;
   state.questions=pool;state.current=0;state.score=0;state.xp=0;state.answers=[];state.timings=[];
   showScreen('quiz');setNavActive(o.nav||'quiz');renderQuestion();
 }
@@ -2367,6 +2348,9 @@ function showResults(){
   if(prev&&typeof prev.pct==='number'){const d=pct-prev.pct;vs.textContent=d===0?'Identique à ton dernier quiz':`${d>0?'▲ +':'▼ '}${d} pts vs ton dernier quiz`;vs.className='rs-vs '+(d>0?'up':d<0?'dn':'');}
   else{vs.textContent='';vs.className='rs-vs';}
   document.getElementById('rs-note').textContent='';
+  {const g=gradeOf(gami.xp_total),up=g.i>(state.gradeBefore??g.i),nb=[...badgeSet()].filter(id=>!(state.badges||new Set()).has(id));
+   document.getElementById('rs-grade2').innerHTML=`<div>${up?`<span class="up">Promotion ! </span>`:''}<b>${libEsc(g.name)}</b> · ${(gami.xp_total||0).toLocaleString('fr-FR')} XP</div><div class="lb-gbar"><i style="width:${g.pct}%"></i></div><div style="font-size:12.5px;color:var(--text3)">${g.next?`Encore ${g.left} XP avant ${libEsc(g.next)}`:'Grade maximum atteint'}</div>`+(nb.length?`<div class="rs-new">Succès débloqué${nb.length>1?'s':''} : ${nb.map(id=>libEsc(BADGES.find(b=>b[0]===id)[1])).join(', ')}</div>`:'')+(state.daily?`<div class="rs-new"><button class="lib-link" onclick="lbOpen('daily')">Voir le classement du jour →</button></div>`:'');
+   renderGradeMenu();if(up||nb.length)setTimeout(()=>sparkBurst(document.getElementById('rs-ring')),600);}
   const ring=document.getElementById('ring-fill');ring.style.transition='none';ring.style.strokeDashoffset=440;void ring.getBoundingClientRect();ring.style.transition='';
   setTimeout(()=>{const c=2*Math.PI*70;ring.style.strokeDasharray=c;ring.style.strokeDashoffset=c*(1-pct/100);},200);
   // par thème (les plus faibles d'abord)
@@ -2812,105 +2796,105 @@ function importTemplate(){
 }
 document.getElementById('im-file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{$a('im-text').value=String(r.result);importAnalyze();};r.readAsText(f,'utf-8');e.target.value='';});
 
-async function submitScore(data){
+// ════════════ Grades, succès, défi du jour, classement ════════════
+const GRADES=[['Stagiaire café',0],['Intern',100],['Analyst',300],['Associate',700],['VP',1300],['Director',2200],['MD / Partner',3500]];
+function gradeOf(xp){
+  xp=Math.max(0,+xp||0);let i=0;GRADES.forEach((g,k)=>{if(xp>=g[1])i=k;});
+  const g=GRADES[i],nx=GRADES[i+1];
+  return {i,name:g[0],min:g[1],next:nx?nx[0]:null,nextMin:nx?nx[1]:null,pct:nx?Math.round((xp-g[1])/(nx[1]-g[1])*100):100,left:nx?nx[1]-xp:0};
+}
+function badgeCtx(){
+  const ps=Object.entries(userProgress),themes=new Map();
+  libAll().forEach(q=>{const k=q.cat+'|'+q.topic;const t=themes.get(k)||{n:0,ok:0};t.n++;if(userProgress[q.id]?.correct)t.ok++;themes.set(k,t);});
+  const cats=new Set(libAll().filter(q=>userProgress[q.id]).map(q=>q.cat));
+  return {mastered:gami.mastered||0,answered:gami.answered||ps.length,streak:gami.streak||0,xp:gami.xp_total||0,
+    themeFull:[...themes.values()].some(t=>t.n>=3&&t.ok===t.n),fixed:ps.filter(([,p])=>p.attempts>1&&p.correct).length,cats:cats.size};
+}
+const BADGES=[
+  ['first','Premier pas','Réponds à ta première question',c=>c.answered>=1],
+  ['m10','10 maîtrisées','Réussis 10 questions',c=>c.mastered>=10],
+  ['m50','50 maîtrisées','Réussis 50 questions',c=>c.mastered>=50],
+  ['m100','Centurion','Réussis 100 questions',c=>c.mastered>=100],
+  ['s3','Série de 3','3 jours d’affilée',c=>c.streak>=3],
+  ['s7','Série de 7','7 jours d’affilée',c=>c.streak>=7],
+  ['theme','Thème complet','Réussis toutes les questions d’un thème (3 minimum)',c=>c.themeFull],
+  ['fix','Chasseur d’erreurs','Re-réussis 3 questions ratées',c=>c.fixed>=3],
+  ['all','Touche-à-tout','Réponds dans 3 catégories',c=>c.cats>=3],
+  ['analyst','Analyst','Atteins le grade Analyst',c=>c.xp>=300]
+];
+const badgeSet=()=>{const c=badgeCtx();return new Set(BADGES.filter(b=>b[3](c)).map(b=>b[0]));};
+function renderBadges(){
+  const on=badgeSet(),box=document.getElementById('lb-badges');if(!box)return;
+  box.innerHTML=BADGES.map(([id,n,d])=>`<div class="bd${on.has(id)?'':' off'}"><span class="ic">${on.has(id)?SPARK_SVG:LOCK_SVG}</span><div><b>${libEsc(n)}</b><span>${libEsc(d)}</span></div></div>`).join('');
+}
+function renderGradeMenu(){
+  const g=gradeOf(gami.xp_total);let el=document.getElementById('hd-grade');
+  if(!el){const em=document.getElementById('hd-email');if(!em)return;el=document.createElement('span');el.id='hd-grade';el.className='hd-grade';em.parentElement.appendChild(el);}
+  el.textContent=`${g.name} · ${gami.xp_total||0} XP`;
+}
+
+// Défi du jour
+async function renderDaily(){
+  const box=document.getElementById('qz-daily');if(!box)return;
+  box.innerHTML=`<div class="t"><b><span class="hl">Défi du jour</span></b><span>5 questions identiques pour tous, une seule fois chacune. Aucun chrono.</span></div><button class="lib-go" id="qz-dgo" onclick="startDaily()">▶ Relever le défi</button><button class="dbtn" onclick="lbOpen('daily')">Classement du jour</button>`;
+}
+async function startDaily(){
   try{
-    await fetch(SB_URL+'/rest/v1/scores',{method:'POST',headers:sbHeaders(),body:JSON.stringify(data)});
-  }catch(e){console.warn('Score non enregistré:',e);}
+    const ids=(await rpc('daily_ids')).map(x=>typeof x==='object'&&x?Object.values(x)[0]:x);
+    const pool=ids.map(libFind).filter(Boolean);
+    if(!pool.length){alert('Défi indisponible aujourd’hui.');return;}
+    quizLaunch(pool,{timer:0,nav:'quiz'});state.daily=true;
+  }catch(e){alert(e.message==='MISSING_SQL'?'Base à mettre à jour : exécute supabase/add_gamification.sql.':'Défi indisponible : '+e.message);}
 }
 
-let lbActiveTab = 'global';
-let lbCache = null;
-
-function lbSetTab(tab){
-  document.querySelectorAll('.lb-tab').forEach(t=>t.classList.remove('active'));
-  document.getElementById('lbtab-'+tab).classList.add('active');
-  lbActiveTab = tab;
-  if(lbCache) renderLbTable(lbCache);
-}
-
+// Classement
+const lb={tab:'week',cat:'',rows:[]};
+const lbHue=s=>{let x=0;for(const c of String(s))x=(x*31+c.charCodeAt(0))>>>0;return x%360;};
+const lbAv=name=>{const nm=String(name||'?').trim(),p=nm.split(/\s+/),ini=((p[0]||'?')[0]+(p[1]?p[1][0]:'')).toUpperCase(),hh=lbHue(nm);return `<span class="lb-av" style="--a1:hsl(${hh} 85% 62%);--a2:hsl(${(hh+70)%360} 90% 60%)">${libEsc(ini)}</span>`;};
+function lbOpen(tab){lb.tab=tab;showNav('leaderboard');}
 async function renderLeaderboard(){
-  document.getElementById('lb-content').innerHTML='<div class="lb-loading">CHARGEMENT...</div>';
+  document.querySelectorAll('#lb-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===lb.tab));
+  document.querySelectorAll('#lb-cats button').forEach(b=>b.classList.toggle('on',b.dataset.c===lb.cat));
+  document.getElementById('lb-cats').style.display=lb.tab==='daily'?'none':'';
+  document.getElementById('lb-body').innerHTML='<div class="lb-empty">Chargement…</div>';
+  renderLbMe();renderBadges();
   try{
-    const res = await fetch(SB_URL+'/rest/v1/scores?select=*&order=created_at.desc&limit=1000',{headers:sbHeaders()});
-    if(!res.ok){
-      const body = await res.text();
-      throw new Error(`HTTP ${res.status} — ${body}`);
-    }
-    lbCache = await res.json();
-    renderMyRank(lbCache);
-    renderLbTable(lbCache);
+    lb.rows=lb.tab==='daily'?await rpc('daily_board'):await rpc('leaderboard',{period:lb.tab,cat:lb.cat||null,lim:10});
+    renderLbBody();renderLbMe();
   }catch(e){
-    const msg = e.message || 'Impossible de contacter Supabase (CORS ou réseau)';
-    document.getElementById('lb-content').innerHTML=`<div class="lb-error" style="white-space:pre-wrap">Erreur : ${msg}\n\nVérifiez que la table "scores" a bien été créée dans Supabase (SQL Editor).</div>`;
+    document.getElementById('lb-body').innerHTML=`<div class="lb-empty"><span class="kk">{ <b>erreur</b> }</span>${libEsc(e.message==='MISSING_SQL'?'Base à mettre à jour : exécute supabase/add_gamification.sql dans le SQL Editor.':e.message)}</div>`;
   }
 }
-
-function aggregateScores(rows, filterCat){
-  const map = {};
-  rows.forEach(r=>{
-    if(filterCat && r.category !== filterCat) return;
-    const key = r.user_email;
-    if(!map[key]){map[key]={name:r.user_name,email:r.user_email,best:0,total_pct:0,count:0};}
-    map[key].best = Math.max(map[key].best, r.pct);
-    map[key].total_pct += r.pct;
-    map[key].count++;
-  });
-  return Object.values(map)
-    .map(u=>({...u, avg:Math.round(u.total_pct/u.count)}))
-    .sort((a,b)=>b.best-a.best || b.avg-a.avg);
+function lbVal(r){return lb.tab==='daily'?`${r.correct}<small>/5</small>`:`${(+r.xp).toLocaleString('fr-FR')}<small>XP</small>`;}
+function renderLbBody(){
+  const rows=lb.rows||[],box=document.getElementById('lb-body');
+  if(!rows.length){box.innerHTML=`<div class="lb-empty">${SPARK_SVG}<span class="kk">{ <b>personne pour l'instant</b> }</span>${lb.tab==='daily'?'Personne n’a encore relevé le défi du jour.':'Réussis des questions en quiz pour apparaître ici.'}</div>`;return;}
+  const top=rows.filter(r=>r.rnk<=3).slice(0,3),rest=rows.filter(r=>!top.includes(r));
+  const card=(r,k)=>{
+    if(!r)return `<div class="pd p${k} empty"><div class="n">${k}</div><div class="nm">—</div></div>`;
+    const g=r.xp_total!=null?gradeOf(r.xp_total).name:'';
+    return `<div class="pd p${k}${r.me?' me':''}">${k===1?SPARK_SVG:''}<div class="n">${r.rnk}</div>${lbAv(r.name)}<div class="nm">${libEsc(r.name)}${r.me?'<span class="lb-me-tag">MOI</span>':''}</div>${g?`<div class="gr">${libEsc(g)}</div>`:'<div class="gr">&nbsp;</div>'}<div class="xp">${lbVal(r)}</div></div>`;
+  };
+  const t=[top[0],top[1],top[2]];
+  const podium=`<div class="lb-podium">${card(t[1],2)}${card(t[0],1)}${card(t[2],3)}</div>`;
+  const today=dkeyU(new Date());
+  const list=rest.length?`<div class="lb-list">${rest.map(r=>`<div class="lb-row${r.me?' me':''}"><span class="r">${r.rnk}</span><span class="who">${lbAv(r.name)}<div style="min-width:0"><b>${libEsc(r.name)}${r.me?'<span class="lb-me-tag">MOI</span>':''}</b>${r.xp_total!=null?`<span>${libEsc(gradeOf(r.xp_total).name)}${r.last_day===today?' · actif aujourd’hui':''}</span>`:''}</div></span><span class="ms">${r.mastered!=null?r.mastered+' maîtrisées':''}</span><span class="xp">${lbVal(r)}</span></div>`).join('')}</div>`:'';
+  box.innerHTML=podium+list;
 }
-
-function renderMyRank(rows){
-  const all = aggregateScores(rows, null);
-  const myIdx = all.findIndex(u=>u.email===currentUser.email);
-  const me = all[myIdx];
-  document.getElementById('lb-my-rank-num').textContent = myIdx>=0 ? '#'+(myIdx+1) : '—';
-  document.getElementById('lb-my-best').textContent = me ? me.best+'%' : '—';
-  document.getElementById('lb-my-avg').textContent = me ? me.avg+'%' : '—';
-  document.getElementById('lb-my-quizzes').textContent = me ? me.count : '0';
+function renderLbMe(){
+  const box=document.getElementById('lb-me');if(!box)return;
+  const g=gradeOf(gami.xp_total),me=(lb.rows||[]).find(r=>r.me);
+  const v=[];for(let i=13;i>=0;i--)v.push((gami.xp_days||{})[dkeyU(new Date(Date.now()-i*864e5))]||0);
+  box.innerHTML=`<div class="lb-rk">${me?'#'+me.rnk:'—'}<small>${lb.tab==='daily'?'du jour':lb.tab==='week'?'cette semaine':'cumulé'}</small></div>
+  <div class="lb-gr"><b>${libEsc(g.name)}<i>${(gami.xp_total||0).toLocaleString('fr-FR')} XP</i></b><span>${g.next?`Encore ${g.left} XP avant ${libEsc(g.next)}`:'Grade maximum atteint'}</span><div class="lb-gbar"><i style="width:${g.pct}%"></i></div>
+  <div class="lb-st"><div><b>${gami.streak||0}</b>jour${(gami.streak||0)>1?'s':''} de suite</div><div><b>${gami.mastered||0}</b>maîtrisées</div><div><b>${(gami.xp_week||0).toLocaleString('fr-FR')}</b>XP cette semaine</div></div></div>
+  <canvas class="dith" id="lb-dith" title="Ton XP sur 14 jours"></canvas>`;
+  requestAnimationFrame(()=>ditherChart(document.getElementById('lb-dith'),v,{max:Math.max(20,...v)}));
 }
-
-function renderLbTable(rows){
-  const cat = lbActiveTab === 'global' ? null : lbActiveTab;
-  const users = aggregateScores(rows, cat).slice(0,5);
-  const top = users[0]?.best || 1;
-  const rankSymbol = ['🥇','🥈','🥉','4','5'];
-  const rankClass = ['gold','silver','bronze','',''];
-
-  if(!users.length){
-    document.getElementById('lb-content').innerHTML='<div class="lb-empty">Aucun score pour cette catégorie.</div>';
-    return;
-  }
-
-  let html = `<table class="lb-table">
-    <thead><tr>
-      <th>#</th>
-      <th>NOM</th>
-      <th>MEILLEUR SCORE</th>
-      <th class="right">MOYENNE</th>
-      <th class="right">QUIZ</th>
-    </tr></thead><tbody>`;
-
-  users.forEach((u,i)=>{
-    const isMe = u.email === currentUser.email;
-    const barW = Math.round(u.best/top*100);
-    html += `<tr>
-      <td class="lb-rank ${rankClass[i]}">${rankSymbol[i]}</td>
-      <td><span class="lb-name${isMe?' me':''}">${u.name}</span>${isMe?'<span class="lb-me-tag">MOI</span>':''}</td>
-      <td>
-        <div class="lb-bar-wrap">
-          <div class="lb-bar"><div class="lb-bar-fill" style="width:${barW}%"></div></div>
-          <span class="lb-pct">${u.best}%</span>
-        </div>
-      </td>
-      <td class="right" style="color:var(--text2)">${u.avg}%</td>
-      <td class="right" style="color:var(--text3)">${u.count}</td>
-    </tr>`;
-  });
-
-  html += '</tbody></table>';
-  document.getElementById('lb-content').innerHTML = html;
-}
+(function(){
+  document.getElementById('lb-tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){lb.tab=b.dataset.t;renderLeaderboard();}});
+  document.getElementById('lb-cats').addEventListener('click',e=>{const b=e.target.closest('button');if(b){lb.cat=b.dataset.c;renderLeaderboard();}});
+})();
 
 // ════════════ INIT ════════════
 updateCatCounts();
