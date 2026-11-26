@@ -612,7 +612,7 @@ declare s text; m text;
 begin
   if t is null then return null; end if;
   s := replace(replace(replace(replace(replace(t, chr(8722), '-'), chr(160), ''), chr(8239), ''), ' ', ''), ',', '.');
-  m := substring(s from '^[+-]?[0-9]*\.?[0-9]+([eE][+-]?[0-9]+)?');
+  m := substring(s from '^[+-]?[0-9]*\.?[0-9]+(?:[eE][+-]?[0-9]+)?');
   if m is null or m = '' then return null; end if;
   return m::numeric;
 exception when others then return null;
