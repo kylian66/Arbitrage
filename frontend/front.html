@@ -786,6 +786,8 @@
   .lb-av{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;font-weight:700;font-size:15px;color:#fff;background:linear-gradient(135deg,var(--a1,#8f5cff),var(--a2,#ff4fd8));margin-bottom:10px;} .pd.p1 .lb-av{width:54px;height:54px;font-size:18px;}
   .pd .nm{color:#fff;font-weight:600;font-size:16px;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .pd .gr{display:inline-block;margin:6px 0 10px;padding:2px 10px;border-radius:999px;border:1px solid var(--border-mid);font-size:12px;color:var(--text2);}
   .pd .xp{font-family:var(--dots);font-weight:800;font-size:26px;color:#fff;letter-spacing:.02em;} .pd .xp small{font-family:var(--font);font-weight:500;font-size:12px;color:var(--text3);margin-left:5px;}
+  .pgt{display:inline-block;margin-top:8px;padding:2px 12px;border-radius:999px;font-size:12.5px;font-weight:600;color:#cfc2ff;background:rgba(143,92,255,.14);border:1px solid rgba(143,92,255,.35);} .pf-card .pj{margin-top:8px;} .pd .pjob{font-size:12.5px;color:var(--text3);margin:-4px 0 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .lb-row .who>div b,.lb-row .who>div span{display:block;overflow:hidden;text-overflow:ellipsis;} .lb-row .who>div b{display:flex;align-items:center;}
   .pd.empty{opacity:.45;border-style:dashed;} .pd.empty .n{-webkit-text-fill-color:var(--text3);background:none;color:var(--text3);}
   #lb-body{transition:opacity .15s;} #lb-body.lb-busy{opacity:.45;pointer-events:none;}
   .lb-bdf{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:2px 0 14px;} .lb-bdf button{border:1px solid var(--border-mid);background:none;color:var(--text2);font:inherit;font-size:13px;padding:5px 13px;border-radius:999px;cursor:pointer;} .lb-bdf button.on{background:#fff;color:#000;border-color:#fff;} .bd-count{font-size:13.5px;color:var(--text3);margin-right:10px;} .bd-count b{font-family:var(--dots);font-weight:800;font-size:22px;color:#fff;}
@@ -821,7 +823,7 @@
   .pf-sw{display:flex;align-items:center;gap:12px;cursor:pointer;color:var(--text2);font-size:14px;} .pf-sw input{appearance:none;-webkit-appearance:none;width:42px;height:24px;border-radius:999px;background:#2a2a30;position:relative;cursor:pointer;transition:background .15s;flex-shrink:0;} .pf-sw input::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .15s;} .pf-sw input:checked{background:linear-gradient(90deg,#8f5cff,#ff4fd8);} .pf-sw input:checked::after{transform:translateX(18px);}
   #pf-modal{position:fixed;inset:0;z-index:260;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.66);backdrop-filter:blur(6px);} #pf-modal.on{display:flex;} #pf-modal .pf-card{position:relative;top:auto;width:min(420px,100%);}
   .lb-av.av-disc{width:44px;height:44px;margin-bottom:10px;} .pd.p1 .lb-av.av-disc{width:54px;height:54px;} .lb-row .lb-av.av-disc{width:34px;height:34px;margin:0;} .pd[data-u],.lb-row[data-u]{cursor:pointer;} .pd[data-u]:hover{border-color:var(--border2);} .lb-row .bdg{width:15px;height:18px;vertical-align:-3px;margin-left:6px;} .pd .bdg{width:18px;height:21px;vertical-align:-4px;margin-left:6px;}
-  @media(max-width:900px){.pf-cols{grid-template-columns:1fr;} .pf-card{position:static;}}
+  @media(max-width:900px){.pf-cols{grid-template-columns:1fr;} .pf-card{position:static;order:-1;}}
   /* ── Raretés d'avatar ── */
   @property --ang{syntax:'<angle>';inherits:false;initial-value:0deg;}
   .av-disc{background:var(--g,#333);} .av-disc.r-c{outline:2px solid rgba(255,255,255,.28);outline-offset:2px;} .av-disc.r-r{outline:2px solid #5b9bff;outline-offset:2px;} .av-disc.r-e{outline:2px solid #b07cff;outline-offset:2px;box-shadow:0 0 14px rgba(176,124,255,.65);}
@@ -3034,9 +3036,9 @@ function profLists(){profNext();
 }
 function profPreview(){
   const nm=((pf.first||'')+' '+(pf.last||'')).trim()||'Ton nom',g=gradeOf(gami.xp_total),b=BADGES.find(x=>x[0]===pf.badge);
-  document.getElementById('pf-card').innerHTML=`${avDisc(pf.avatar,nm,'')}<h2>${libEsc(nm)}</h2>${pf.job?`<div class="pj">${libEsc(pf.job)}</div>`:''}`+
+  document.getElementById('pf-card').innerHTML=`${avDisc(pf.avatar,nm,'')}<h2>${libEsc(nm)}</h2><div class="pgt">${libEsc(g.name)}</div>${pf.job?`<div class="pj">${libEsc(pf.job)}</div>`:''}`+
     (b?`<div class="pbd">${badgeSVG(b,true)}${libEsc(b[1])}</div>`:'')+
-    `<div class="pg"><span class="pgr">${libEsc(g.name)}</span><span class="pgr">${(gami.xp_total||0).toLocaleString('fr-FR')} XP</span></div><div class="pf-priv${pf.priv?' on':''}">Profil privé : les autres joueurs te voient comme « Anonyme ».</div>`;
+    `<div class="pg"><span class="pgr">${(gami.xp_total||0).toLocaleString('fr-FR')} XP</span></div><div class="pf-priv${pf.priv?' on':''}">Profil privé : les autres joueurs te voient comme « Anonyme ».</div>`;
 }
 async function profSave(e){
   e.preventDefault();
@@ -3070,8 +3072,8 @@ async function openFiche(uid){
   box.innerHTML='<div class="pf-card"><div class="pj">Chargement…</div></div>';box.classList.add('on');
   try{
     const p=await rpc('public_profile',{uid}),g=gradeOf(p.xp_total),b=BADGES.find(x=>x[0]===p.badge);
-    box.innerHTML=`<div class="pf-card">${avDisc(p.avatar,p.name,'')}<h2>${libEsc(p.name)}</h2>${p.job?`<div class="pj">${libEsc(p.job)}</div>`:''}`+(b?`<div class="pbd">${(badgeDefs(),badgeSVG(b,true))}${libEsc(b[1])}</div>`:'')+
-      (p.private?'<p class="pb">Ce profil est privé.</p>':`<div class="pg"><span class="pgr">${libEsc(g.name)}</span><span class="pgr">${(+p.xp_total||0).toLocaleString('fr-FR')} XP</span><span class="pgr">${p.mastered||0} maîtrisées</span></div>`)+'</div>';
+    box.innerHTML=`<div class="pf-card">${avDisc(p.avatar,p.name,'')}<h2>${libEsc(p.name)}</h2>${p.private?'':`<div class="pgt">${libEsc(g.name)}</div>`}${p.job?`<div class="pj">${libEsc(p.job)}</div>`:''}`+(b?`<div class="pbd">${(badgeDefs(),badgeSVG(b,true))}${libEsc(b[1])}</div>`:'')+
+      (p.private?'<p class="pb">Ce profil est privé.</p>':`<div class="pg"><span class="pgr">${(+p.xp_total||0).toLocaleString('fr-FR')} XP</span><span class="pgr">${p.mastered||0} maîtrisées</span></div>`)+'</div>';
   }catch(e){box.innerHTML=`<div class="pf-card"><div class="pj">${libEsc(e.message==='MISSING_SQL'?'Base à mettre à jour (add_profile.sql)':e.message)}</div></div>`;}
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.getElementById('pf-modal')?.classList.remove('on');});
@@ -3106,7 +3108,7 @@ function renderLbBody(){
   const card=(r,k)=>{
     if(!r)return `<div class="pd p${k} empty"><div class="n">${k}</div><div class="nm">—</div></div>`;
     const g=r.xp_total!=null?gradeOf(r.xp_total).name:'';
-    return `<div class="pd p${k}${r.me?' me':''}"${r.user_id?` data-u="${libEsc(r.user_id)}"`:''}>${k===1?SPARK_SVG:''}<div class="n">${r.rnk}</div>${lbAv(r.name,r.avatar)}<div class="nm">${libEsc(r.name)}${r.badge?badgeMini(r.badge):''}${r.me?'<span class="lb-me-tag">MOI</span>':''}</div>${g?`<div class="gr">${libEsc(r.job||g)}</div>`:'<div class="gr">&nbsp;</div>'}<div class="xp">${lbVal(r)}</div></div>`;
+    return `<div class="pd p${k}${r.me?' me':''}"${r.user_id?` data-u="${libEsc(r.user_id)}"`:''}>${k===1?SPARK_SVG:''}<div class="n">${r.rnk}</div>${lbAv(r.name,r.avatar)}<div class="nm">${libEsc(r.name)}${r.badge?badgeMini(r.badge):''}${r.me?'<span class="lb-me-tag">MOI</span>':''}</div>${g?`<div class="gr">${libEsc(g)}</div>`:'<div class="gr">&nbsp;</div>'}${r.job?`<div class="pjob">${libEsc(r.job)}</div>`:''}<div class="xp">${lbVal(r)}</div></div>`;
   };
   const t=[top[0],top[1],top[2]];
   const podium=`<div class="lb-podium">${card(t[1],2)}${card(t[0],1)}${card(t[2],3)}</div>`;
