@@ -1518,12 +1518,17 @@ ST = S0 * np.<span class="f">exp</span>((mu - <span class="n">0.5</span>*sigma**
                 <div class="ad-f"><span>Difficult&#233;</span><div class="lib-seg qz-seg" id="adm-diff"><button type="button" data-v="1">Facile</button><button type="button" data-v="2">Moyen</button><button type="button" data-v="3">Difficile</button></div></div>
                 <div class="ad-f"><span>Acc&#232;s</span><div class="lib-seg qz-seg" id="adm-acc"><button type="button" data-v="free">Gratuite</button><button type="button" data-v="premium">Premium</button></div></div>
               </div>
+              <div class="ad-f"><span>Type de question</span><div class="lib-seg qz-seg" id="adm-kind"><button type="button" data-v="mcq">QCM</button><button type="button" data-v="numeric">Num&#233;rique</button></div></div>
             </div>
             <div class="ad-card"><h3>&#201;nonc&#233;</h3>
               <label class="ad-f"><span>Titre court</span><input class="ad-in" id="adm-title" type="text" placeholder="ex : Delta d'un call ATM" autocomplete="off"></label>
               <div class="ad-f"><span>Question <em>LaTeX accept&#233;</em></span><div class="ad-snips" id="ad-snips"></div><textarea class="ad-in ad-mono" id="adm-question" rows="4" placeholder="Quel est le Delta d'un call ATM ? $\Delta=N(d_1)$"></textarea></div>
             </div>
-            <div class="ad-card"><h3>R&#233;ponses <small>clique la lettre de la bonne r&#233;ponse</small></h3>
+            <div class="ad-card" id="adm-numcard" style="display:none"><h3>R&#233;ponse num&#233;rique <small>l&#8217;utilisateur tape une valeur</small></h3>
+              <div class="ad-row"><div class="ad-f"><span>Valeur attendue</span><input class="ad-in" id="adm-nv" inputmode="decimal" autocomplete="off" placeholder="ex. 0,52"></div><div class="ad-f"><span>Unit&#233; <em>facultatif</em></span><input class="ad-in" id="adm-nu" maxlength="20" autocomplete="off" placeholder="%, &#8364;, bps&#8230;"></div></div>
+              <div class="ad-row"><div class="ad-f"><span>Tol&#233;rance &#177;</span><input class="ad-in" id="adm-nt" inputmode="decimal" autocomplete="off" placeholder="0 = valeur exacte"></div><div class="ad-f"><span>Mode de tol&#233;rance</span><div class="lib-seg qz-seg" id="adm-nm"><button type="button" data-v="abs">Absolue</button><button type="button" data-v="pct">En %</button></div></div></div>
+            </div>
+            <div class="ad-card" id="adm-mcqcard"><h3>R&#233;ponses <small>clique la lettre de la bonne r&#233;ponse</small></h3>
               <div class="ad-ans"><button type="button" class="ad-letter" data-i="0" title="Bonne r&#233;ponse">A</button><textarea class="ad-in ad-mono" id="adm-c0" rows="1" placeholder="Choix A"></textarea></div>
               <div class="ad-ans"><button type="button" class="ad-letter" data-i="1" title="Bonne r&#233;ponse">B</button><textarea class="ad-in ad-mono" id="adm-c1" rows="1" placeholder="Choix B"></textarea></div>
               <div class="ad-ans"><button type="button" class="ad-letter" data-i="2" title="Bonne r&#233;ponse">C</button><textarea class="ad-in ad-mono" id="adm-c2" rows="1" placeholder="Choix C"></textarea></div>
@@ -1553,7 +1558,7 @@ ST = S0 * np.<span class="f">exp</span>((mu - <span class="n">0.5</span>*sigma**
       <section id="ad-import" style="display:none">
         <div class="ad-card">
           <h3>Importer des questions</h3>
-          <p class="adm-note">Colonnes : <code>category;theme;title;difficulty;is_premium;text;explanation;choice_1;is_correct_1;&#8230;;choice_4;is_correct_4</code> + facultatif <code>companies;jobs;desks</code> (valeurs s&#233;par&#233;es par <code>|</code>). Mets entre guillemets les cellules qui contiennent un retour &#224; la ligne ou le s&#233;parateur (LaTeX compris). S&#233;parateur <code>;</code>, <code>,</code> ou tabulation d&#233;tect&#233; automatiquement.</p>
+          <p class="adm-note">Colonnes : <code>category;theme;title;difficulty;is_premium;text;explanation;choice_1;is_correct_1;&#8230;;choice_4;is_correct_4</code> + facultatif <code>companies;jobs;desks</code> et, pour une question num&#233;rique, <code>kind=numeric;answer;tolerance;tolerance_mode(abs|pct);unit</code> (sans choix) (valeurs s&#233;par&#233;es par <code>|</code>). Mets entre guillemets les cellules qui contiennent un retour &#224; la ligne ou le s&#233;parateur (LaTeX compris). S&#233;parateur <code>;</code>, <code>,</code> ou tabulation d&#233;tect&#233; automatiquement.</p>
           <div class="ad-imp-act"><label class="dbtn" for="im-file">Choisir un fichier CSV</label><input type="file" id="im-file" accept=".csv,.txt,text/csv" hidden><button type="button" class="lib-link" onclick="importTemplate()">T&#233;l&#233;charger le mod&#232;le</button></div>
           <textarea class="ad-in ad-mono" id="im-text" rows="8" placeholder="&#8230;ou colle ton CSV ici"></textarea>
           <div><button type="button" class="lib-go" onclick="importAnalyze()">Analyser</button></div>
@@ -2104,7 +2109,7 @@ function libCard(q){
   const d=q.difficulty||2;
   let body;
   if(!unl)body=`<div class="lq-lock">${LOCK_SVG}<div><b>Question verrouillée</b><span>Rencontre-la dans un quiz pour voir l’énoncé et la correction.</span></div></div><div class="lq-act"><button class="dbtn" data-act="theme">▶ Quiz sur ce thème</button></div>`;
-  else if(q.id==='preview')body=libBody({content:q.q,answers:q.answers,correct:q.correct,explanation:q.explanation});
+  else if(q.id==='preview')body=libBody({content:q.q,answers:q.answers,correct:q.correct,explanation:q.explanation,kind:q.kind,value:q.nval,unit:q.unit,tol:q.ntol,mode:q.nmode});
   else body=libContent[q.id]?libBody(libContent[q.id]):'<div class="lq-load">Chargement…</div>';
   return `<div class="lq" data-id="${libEsc(q.id)}"><div class="lq-h"><span class="lq-st ${st}" title="${tip}">${mark}</span><div class="lq-main"><div class="lq-tags">${tags}</div><div class="lq-q"${lock?' style="filter:blur(5px);user-select:none"':''}>${libEsc(q.title||'Question sans titre')}</div></div><div class="lq-r">${s.isNew?'<span class="lq-new">Nouveau</span>':''}${currentUser?.plan==='admin'&&q.id!=='preview'?'<button class="lq-edit" data-edit="1" title="Modifier cette question"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></button>':''}<span class="lq-diff" title="${LIB_DIFF[d]}">${[1,2,3].map(i=>`<i class="${i<=d?'on':''}"></i>`).join('')}</span><span class="lq-chev">${CHEV_SVG}</span></div></div><div class="lq-b">${body}</div></div>`;
 }
@@ -2571,6 +2576,8 @@ const ADM_CATS={'macroeconomie':'Macroéconomie','finance-de-marche':'Finance de
 const ADM_ALIAS={macro:'macroeconomie',macroeconomie:'macroeconomie',market:'finance-de-marche','finance-de-marche':'finance-de-marche',finance:'finance-de-marche',brain:'brainteaser',brainteaser:'brainteaser','brain-teasers':'brainteaser',brainteasers:'brainteaser',python:'python'};
 const admCatSlug=v=>ADM_ALIAS[libSlug(v||'')]||'';
 const SNIPS=[['$x$','$|$'],['$$x$$','$$\n|\n$$'],['a/b','\\frac{|}{}'],['√','\\sqrt{|}'],['Σ','\\sum_{i=1}^{n} |'],['∫','\\int_{a}^{b} | \\, dx'],['σ','\\sigma'],['Δ','\\Delta'],['∂','\\partial'],['N(d₁)','N(d_1)'],['E[ ]','\\mathbb{E}[|]'],['P( )','\\mathbb{P}(|)']];
+let admKind='mcq',admNm='abs';
+const parseNum=t=>{const s=String(t==null?'':t).replace(/\u2212/g,'-').replace(/[\s\u00a0\u202f]/g,'').replace(',','.');const m=s.match(/^[+-]?\d*\.?\d+(?:[eE][+-]?\d+)?/);return m?parseFloat(m[0]):null;};
 let admEditingId=null,admCorrect=-1,admDiff='2',admAcc='free',admPv='quiz',admLast='adm-question',admOrigin=null,admKeep=false,admTags={companies:[],jobs:[],desks:[],theme:[]},admTimer=0;
 const admCache={cat:{},theme:{}};
 const $a=id=>document.getElementById(id);
@@ -2599,7 +2606,10 @@ async function admEnsureTheme(raw,catId){
 async function admSaveQuestion(d,id){
   const catId=await admEnsureCategory(d.catSlug),themeId=await admEnsureTheme(d.theme,catId),now=new Date().toISOString();
   const tags=tagCols?{companies:d.companies,jobs:d.jobs,desks:d.desks}:{};
-  const base={title:d.title,content:d.q,explanation:d.explanation,difficulty:+d.diff,is_premium:d.acc==='premium',category_id:catId,theme_id:themeId,updated_at:now,...tags};
+  const num=d.kind==='numeric';
+  if(num&&!numCols)throw new Error('Questions numériques indisponibles : exécute supabase/add_numeric.sql.');
+  const nfields=numCols?{kind:d.kind,answer_value:num?parseNum(d.nv):null,tolerance:num?(parseNum(d.nt)||0):0,tolerance_mode:num?d.nm:'abs',unit:num?(d.nu||null):null}:{};
+  const base={title:d.title,content:d.q,explanation:d.explanation,difficulty:+d.diff,is_premium:d.acc==='premium',category_id:catId,theme_id:themeId,updated_at:now,...tags,...nfields};
   let qid=id;
   if(id){
     await admApi('quizz_engine_question?id=eq.'+id,{method:'PATCH',headers:{'Prefer':'return=minimal'},body:JSON.stringify(base)});
@@ -2608,7 +2618,7 @@ async function admSaveQuestion(d,id){
     qid=crypto.randomUUID();
     await admApi('quizz_engine_question',{method:'POST',headers:{'Prefer':'return=minimal'},body:JSON.stringify({id:qid,created_at:now,...base})});
   }
-  await admApi('quizz_engine_choice',{method:'POST',headers:{'Prefer':'return=minimal'},body:JSON.stringify(d.answers.map((text,i)=>({text,is_correct:i===d.correct,question_id:qid})))});
+  if(!num)await admApi('quizz_engine_choice',{method:'POST',headers:{'Prefer':'return=minimal'},body:JSON.stringify(d.answers.map((text,i)=>({text,is_correct:i===d.correct,question_id:qid})))});
   return qid;
 }
 
@@ -2662,7 +2672,8 @@ function admRead(){
   const q=$a('adm-question').value.trim();
   return {catSlug:$a('adm-cat').value,theme:admTags.theme[0]||'',diff:admDiff,acc:admAcc,title:$a('adm-title').value.trim(),q,
     answers:[0,1,2,3].map(i=>$a('adm-c'+i).value.trim()),correct:admCorrect,explanation:$a('adm-explanation').value.trim(),
-    companies:[...admTags.companies],jobs:[...admTags.jobs],desks:[...admTags.desks]};
+    companies:[...admTags.companies],jobs:[...admTags.jobs],desks:[...admTags.desks],
+    kind:admKind,nv:$a('adm-nv').value.trim(),nu:$a('adm-nu').value.trim(),nt:$a('adm-nt').value.trim(),nm:admNm};
 }
 const admNormQ=s=>libNorm(s).replace(/\s+/g,' ').trim();
 let admDupKey='',admDupFound=false;
@@ -2676,20 +2687,27 @@ function admChecks(d){
   if(!d.theme)err.push('Renseigne un thème.');
   if(!d.title)err.push('Ajoute un titre court.');
   if(!d.q)err.push('L’énoncé est vide.');
-  if(d.answers.some(a=>!a))err.push('Les 4 réponses doivent être remplies.');
-  if(d.correct<0)err.push('Clique la lettre de la bonne réponse.');
+  if(d.kind==='numeric'){
+    if(parseNum(d.nv)===null)err.push('Renseigne la valeur attendue (nombre).');
+    if(d.nt&&(parseNum(d.nt)===null||parseNum(d.nt)<0))err.push('La tolérance doit être un nombre positif.');
+    if(!numCols)err.push('Questions numériques indisponibles : exécute supabase/add_numeric.sql.');
+  }else{
+    if(d.answers.some(a=>!a))err.push('Les 4 réponses doivent être remplies.');
+    if(d.correct<0)err.push('Clique la lettre de la bonne réponse.');
+  }
   if(!d.explanation)err.push('Ajoute une correction.');
-  [['Énoncé',d.q],['Correction',d.explanation],...d.answers.map((a,i)=>['Réponse '+'ABCD'[i],a])].forEach(([n,t])=>rtCheck(t).forEach(m=>err.push(`LaTeX (${n}) : ${m}`)));
+  [['Énoncé',d.q],['Correction',d.explanation],...(d.kind==='numeric'?[]:d.answers.map((a,i)=>['Réponse '+'ABCD'[i],a]))].forEach(([n,t])=>rtCheck(t).forEach(m=>err.push(`LaTeX (${n}) : ${m}`)));
   admDupSync(d.q);if(d.q&&admDupFound)err.push('Doublon probable : un énoncé identique existe déjà en base.');
   if(!tagCols)warn.push('Étiquettes non enregistrées : colonnes absentes (supabase/add_tags.sql).');
   else if(!d.companies.length&&!d.jobs.length&&!d.desks.length)warn.push('Aucune étiquette (entreprise, métier, desk).');
   return {err,warn};
 }
-function admFakeQ(d){return {id:'preview',cat:CAT_SLUG_MAP[d.catSlug]||'market',catSlug:d.catSlug,topic:d.theme||'thème',title:d.title,q:d.q,answers:d.answers,correct:d.correct>=0?d.correct:0,explanation:d.explanation,difficulty:+d.diff,isPremium:d.acc==='premium',companies:d.companies,jobs:d.jobs,desks:d.desks};}
+function admFakeQ(d){return {id:'preview',cat:CAT_SLUG_MAP[d.catSlug]||'market',catSlug:d.catSlug,topic:d.theme||'thème',title:d.title,q:d.q,answers:d.answers,correct:d.correct>=0?d.correct:0,explanation:d.explanation,difficulty:+d.diff,isPremium:d.acc==='premium',companies:d.companies,jobs:d.jobs,desks:d.desks,kind:d.kind||'mcq',nval:parseNum(d.nv),unit:d.nu||'',ntol:parseNum(d.nt)||0,nmode:d.nm||'abs'};}
 function admPreviewHTML(d,mode){
   const f=admFakeQ(d),ph=t=>`<span class="ad-ph">${t}</span>`;
   if(mode==='lib')return libCard(f).replace('class="lq"','class="lq open"').replace(/<span class="lq-st[^>]*>.*?<\/span>/,'<span class="lq-st"></span>');
   const tags=`<span class="lq-tag tag-${f.cat}">${libEsc(libCatName(f.cat))}</span><span class="lq-tag">${libEsc(f.topic)}</span>`+f.desks.map(c=>`<span class="lq-tag d">${libEsc(c)}</span>`).join('')+f.companies.map(c=>`<span class="lq-tag">${libIcon('company',c)}${libEsc(c)}</span>`).join('');
+  if(d.kind==='numeric'){const nv=parseNum(d.nv);return `<div class="qq-tags">${tags}<span class="lq-tag num">Numérique</span></div><div class="question-text">${d.q?rt(d.q):ph('Énoncé de la question…')}</div><div class="qn-wrap correct" style="margin-bottom:14px"><span class="qn-in" style="padding:12px 0;font-size:24px">${nv===null?ph('valeur'):fmtNum(nv)}</span>${d.nu?`<span class="qn-u">${libEsc(d.nu)}</span>`:''}</div><div class="explanation show"><div class="lq-ans" style="margin-bottom:0"><span>Valeur attendue</span><span style="color:#fff;font-weight:400">${nv===null?ph('—'):numAns({value:nv,unit:d.nu,tol:parseNum(d.nt)||0,mode:d.nm})}</span></div><div class="explanation-text">${d.explanation?rt(d.explanation):ph('Correction…')}</div></div>`;}
   return `<div class="qq-tags">${tags}</div><div class="question-text">${d.q?rt(d.q):ph('Énoncé de la question…')}</div><div class="answers">${d.answers.map((a,i)=>`<div class="answer-btn${i===d.correct?' correct':''}"><span class="answer-letter">${'ABCD'[i]}</span><span>${a?rt(a):ph('Réponse '+'ABCD'[i]+'…')}</span></div>`).join('')}</div><div class="explanation show"><div class="lq-ans" style="margin-bottom:0"><span>Bonne réponse</span><span style="color:#fff;font-weight:400">${d.correct>=0&&d.answers[d.correct]?rt(d.answers[d.correct]):ph('—')}</span></div><div class="explanation-text">${d.explanation?rt(d.explanation):ph('Correction…')}</div></div>`;
 }
 function admPreview(){
@@ -2700,6 +2718,9 @@ function admPreview(){
   document.querySelectorAll('.ad-letter').forEach(b=>b.classList.toggle('on',+b.dataset.i===admCorrect));
   document.querySelectorAll('#adm-diff button').forEach(b=>b.classList.toggle('on',b.dataset.v===admDiff));
   document.querySelectorAll('#adm-acc button').forEach(b=>b.classList.toggle('on',b.dataset.v===admAcc));
+  document.querySelectorAll('#adm-kind button').forEach(b=>b.classList.toggle('on',b.dataset.v===admKind));
+  document.querySelectorAll('#adm-nm button').forEach(b=>b.classList.toggle('on',b.dataset.v===admNm));
+  $a('adm-numcard').style.display=admKind==='numeric'?'':'none';$a('adm-mcqcard').style.display=admKind==='numeric'?'none':'';
   document.querySelectorAll('#ad-pv button').forEach(b=>b.classList.toggle('on',b.dataset.pv===admPv));
 }
 function admPreviewSoon(){clearTimeout(admTimer);admTimer=setTimeout(admPreview,150);}
@@ -2714,7 +2735,7 @@ function admTab(t){
 function adminOpen(id,origin){admOrigin=origin||null;admKeep=true;showNav('admin');admTab('edit');if(id)adminSelectQuestion(id);else adminNew();}
 function adminBack(){const o=admOrigin;admOrigin=null;showNav(o==='library'?'library':'dashboard');}
 function adminNew(){
-  admEditingId=null;admCorrect=-1;admDiff='2';admAcc='free';
+  admEditingId=null;admCorrect=-1;admDiff='2';admAcc='free';admKind='mcq';admNm='abs';
   $a('adm-form').reset();admSetTags();
   $a('adm-edit-banner').classList.remove('on');$a('adm-submit').textContent='Ajouter la question';$a('adm-feedback').className='ad-msg';
   $a('adm-back').style.display=admOrigin?'':'none';
@@ -2733,6 +2754,8 @@ async function adminSelectQuestion(id){
   $a('adm-cat').value=q.catSlug;
   admDiff=String(q.difficulty||2);admAcc=q.isPremium?'premium':'free';
   $a('adm-title').value=q.title||'';$a('adm-question').value=r.content;$a('adm-explanation').value=r.explanation||'';
+  admKind=r.kind==='numeric'?'numeric':'mcq';admNm=r.tolerance_mode==='pct'?'pct':'abs';
+  $a('adm-nv').value=admKind==='numeric'&&r.answer_value!=null?String(r.answer_value).replace('.',','):'';$a('adm-nt').value=admKind==='numeric'&&+r.tolerance?String(r.tolerance).replace('.',','):'';$a('adm-nu').value=admKind==='numeric'?(r.unit||''):'';
   admCorrect=-1;[0,1,2,3].forEach(i=>{const c=choices[i];$a('adm-c'+i).value=c?c.text:'';if(c?.is_correct)admCorrect=i;});
   admSetTags(q);admEditingId=id;
   $a('adm-edit-banner').classList.add('on');$a('adm-edit-label').textContent='Modification : '+(q.title||'Question sans titre');
@@ -2770,7 +2793,7 @@ function admInsert(tpl){
   form.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();form.requestSubmit();}});
   form.addEventListener('click',e=>{
     const l=e.target.closest('.ad-letter');if(l){admCorrect=+l.dataset.i;admPreview();return;}
-    const sg=e.target.closest('#adm-diff button,#adm-acc button');if(sg){if(sg.parentElement.id==='adm-diff')admDiff=sg.dataset.v;else admAcc=sg.dataset.v;admPreview();}
+    const sg=e.target.closest('#adm-diff button,#adm-acc button,#adm-kind button,#adm-nm button');if(sg){const pid=sg.parentElement.id;if(pid==='adm-diff')admDiff=sg.dataset.v;else if(pid==='adm-acc')admAcc=sg.dataset.v;else if(pid==='adm-kind')admKind=sg.dataset.v;else admNm=sg.dataset.v;admPreview();}
   });
   $a('adm-cat').addEventListener('change',admFillThemes);
   $a('ad-pv').addEventListener('click',e=>{const b=e.target.closest('button');if(b){admPv=b.dataset.pv;admPreview();}});
@@ -2816,8 +2839,9 @@ function importParse(text){
   text=text.replace(/^\uFEFF/,'');const rows=csvParse(text,csvDelim(text));
   if(rows.length<2)return {fatal:'Aucune ligne de données.'};
   const head=rows[0].map(x=>libSlug(x).replace(/-/g,'_')),col=n=>head.indexOf(n);
-  const need=['category','theme','title','difficulty','is_premium','text','explanation','choice_1','is_correct_1','choice_2','is_correct_2'].filter(n=>col(n)<0);
+  const need=['category','theme','title','difficulty','is_premium','text','explanation'].filter(n=>col(n)<0);
   if(need.length)return {fatal:'Colonnes manquantes : '+need.join(', ')+'.'};
+  if(col('choice_1')<0&&col('answer')<0)return {fatal:'Colonnes manquantes : choice_1 / is_correct_1… (QCM) ou answer (numérique).'};
   const g=(r,n)=>col(n)<0?'':(r[col(n)]||'').trim(),seen=new Set(),out=[];
   rows.slice(1).forEach((r,k)=>{
     const rec={line:k+2,errors:[],warns:[],status:'ok'};
@@ -2826,17 +2850,24 @@ function importParse(text){
     rec.acc=IMP_YES.includes(g(r,'is_premium').toLowerCase())?'premium':'free';
     const ans=[],ok=[];for(let i=1;i<=4;i++){const t=g(r,'choice_'+i);if(t){ans.push(t);ok.push(IMP_YES.includes(g(r,'is_correct_'+i).toLowerCase()));}}
     rec.answers=ans;rec.correct=ok.indexOf(true);
+    rec.kind=/^num/i.test(g(r,'kind'))?'numeric':'mcq';rec.nv=g(r,'answer');rec.nt=g(r,'tolerance');rec.nm=/^(pct|%|percent)/i.test(g(r,'tolerance_mode'))?'pct':'abs';rec.nu=g(r,'unit');
     const sp=n=>g(r,n).split('|').map(s=>s.trim()).filter(Boolean);['companies','jobs','desks'].forEach(k=>{const opts=admOptions(k);rec[k]=sp(k).map(v=>cbClean(v)).map(v=>opts.find(o=>libNorm(o)===libNorm(v))||v);});
     if(!rec.catSlug)rec.errors.push('catégorie inconnue « '+g(r,'category')+' »');
     if(!rec.theme)rec.errors.push('thème vide');
     if(!rec.q)rec.errors.push('énoncé vide');
     if(!rec.explanation)rec.warns.push('correction vide');
     if(!/^\d+$/.test(dv))rec.warns.push('difficulté → 2');else if(+dv<1||+dv>3)rec.errors.push('difficulté hors 1-3');
-    if(ans.length<2)rec.errors.push('au moins 2 réponses');
-    if(ok.filter(Boolean).length!==1)rec.errors.push('exactement 1 bonne réponse');
+    if(rec.kind==='numeric'){
+      if(parseNum(rec.nv)===null)rec.errors.push('valeur attendue (answer) invalide');
+      if(rec.nt&&(parseNum(rec.nt)===null||parseNum(rec.nt)<0))rec.errors.push('tolérance invalide');
+      if(!numCols)rec.errors.push('colonnes numériques absentes (add_numeric.sql)');
+    }else{
+      if(ans.length<2)rec.errors.push('au moins 2 réponses');
+      if(ok.filter(Boolean).length!==1)rec.errors.push('exactement 1 bonne réponse');
+    }
     if(!rec.title){rec.title=rec.q.slice(0,60);if(rec.q)rec.warns.push('titre généré');}
     if(!tagCols&&(rec.companies.length||rec.jobs.length||rec.desks.length))rec.warns.push('étiquettes ignorées (colonnes absentes)');
-    [['énoncé',rec.q],['correction',rec.explanation],...ans.map((a,i)=>['réponse '+'ABCD'[i],a])].forEach(([n,t])=>rtCheck(t).forEach(m=>rec.errors.push('LaTeX '+n+' : '+m)));
+    [['énoncé',rec.q],['correction',rec.explanation],...(rec.kind==='numeric'?[]:ans).map((a,i)=>['réponse '+'ABCD'[i],a])].forEach(([n,t])=>rtCheck(t).forEach(m=>rec.errors.push('LaTeX '+n+' : '+m)));
     if(rec.q){const n=admNormQ(rec.q);if(seen.has(n))rec.errors.push('doublon dans le fichier');seen.add(n);}
     if(rec.errors.length)rec.status='error';
     out.push(rec);
@@ -2872,11 +2903,11 @@ async function importRun(){
       const now=new Date().toISOString(),qs=[],cs=[];
       for(const r of chunk){
         const catId=await admEnsureCategory(r.catSlug),themeId=await admEnsureTheme(r.theme,catId),id=crypto.randomUUID();ids.push(id);
-        qs.push({id,title:r.title,content:r.q,explanation:r.explanation,difficulty:+r.diff,is_premium:r.acc==='premium',category_id:catId,theme_id:themeId,created_at:now,updated_at:now,...(tagCols?{companies:r.companies,jobs:r.jobs,desks:r.desks}:{})});
-        r.answers.forEach((text,i)=>cs.push({text,is_correct:i===r.correct,question_id:id}));
+        qs.push({id,title:r.title,content:r.q,explanation:r.explanation,difficulty:+r.diff,is_premium:r.acc==='premium',category_id:catId,theme_id:themeId,created_at:now,updated_at:now,...(tagCols?{companies:r.companies,jobs:r.jobs,desks:r.desks}:{}),...(numCols?{kind:r.kind,answer_value:r.kind==='numeric'?parseNum(r.nv):null,tolerance:r.kind==='numeric'?(parseNum(r.nt)||0):0,tolerance_mode:r.nm,unit:r.kind==='numeric'?(r.nu||null):null}:{})});
+        if(r.kind!=='numeric')r.answers.forEach((text,i)=>cs.push({text,is_correct:i===r.correct,question_id:id}));
       }
       await admApi('quizz_engine_question',{method:'POST',headers:{'Prefer':'return=minimal'},body:JSON.stringify(qs)});
-      try{await admApi('quizz_engine_choice',{method:'POST',headers:{'Prefer':'return=minimal'},body:JSON.stringify(cs)});}
+      try{if(cs.length)await admApi('quizz_engine_choice',{method:'POST',headers:{'Prefer':'return=minimal'},body:JSON.stringify(cs)});}
       catch(e){await admApi('quizz_engine_question?id=in.('+ids.join(',')+')',{method:'DELETE'}).catch(()=>{});throw e;}   // paquet annulé
       done+=chunk.length;chunk.forEach(r=>r.status='done');
     }catch(e){failed.push(`lignes ${chunk[0].line}-${chunk[chunk.length-1].line} : ${e.message}`);}
@@ -2888,9 +2919,10 @@ async function importRun(){
   btn.textContent='Terminé';
 }
 function importTemplate(){
-  const rows=[['category','theme','title','difficulty','is_premium','text','explanation','choice_1','is_correct_1','choice_2','is_correct_2','choice_3','is_correct_3','choice_4','is_correct_4','companies','jobs','desks'],
-    ['finance-de-marche','options','Delta d\'un call ATM','2','false','Quel est le Delta approximatif d\'un call ATM ? $\\Delta=N(d_1)$','Pour un call ATM, $d_1\\approx 0$ donc $\\Delta\\approx 0{,}5$.','0,5','true','0','false','1','false','-0,5','false','Goldman Sachs|JP Morgan','Trading','EQD|Vol'],
-    ['brainteaser','probabilites','Deux dés','1','false','Probabilité d\'obtenir deux 6 avec deux dés ?','$\\frac{1}{6}\\times\\frac{1}{6}=\\frac{1}{36}$','1/36','true','1/12','false','1/6','false','1/3','false','','Quant','']];
+  const rows=[['category','theme','title','difficulty','is_premium','text','explanation','choice_1','is_correct_1','choice_2','is_correct_2','choice_3','is_correct_3','choice_4','is_correct_4','companies','jobs','desks','kind','answer','tolerance','tolerance_mode','unit'],
+    ['finance-de-marche','options','Delta d\'un call ATM','2','false','Quel est le Delta approximatif d\'un call ATM ? $\\Delta=N(d_1)$','Pour un call ATM, $d_1\\approx 0$ donc $\\Delta\\approx 0{,}5$.','0,5','true','0','false','1','false','-0,5','false','Goldman Sachs|JP Morgan','Trading','EQD|Vol','','','','',''],
+    ['finance-de-marche','options','Delta ATM (numérique)','2','false','Quel est le Delta d\'un call ATM (Black-Scholes, taux nul) ? Arrondis à 2 décimales.','$\\Delta=N(d_1)\\approx 0{,}5$.','','','','','','','','','','Trading','EQD','numeric','0,5','0,01','abs',''],
+    ['brainteaser','probabilites','Deux dés','1','false','Probabilité d\'obtenir deux 6 avec deux dés ?','$\\frac{1}{6}\\times\\frac{1}{6}=\\frac{1}{36}$','1/36','true','1/12','false','1/6','false','1/3','false','','Quant','','','','','','']];
   const csv='\uFEFF'+rows.map(r=>r.map(c=>/[;"\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c).join(';')).join('\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='modele_questions.csv';document.body.appendChild(a);a.click();a.remove();
 }
