@@ -291,7 +291,7 @@
   /* ── QUIZ : résultats ── */
   .results-header{text-align:center;margin-bottom:44px;padding-top:16px;}
   .results-score-ring{width:180px;height:180px;margin:0 auto 26px;position:relative;display:flex;align-items:center;justify-content:center;}
-  .results-score-ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);}
+  .results-score-ring>svg:not(.spark){position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);}
   .ring-bg{fill:none;stroke:var(--border);stroke-width:4;}
   .ring-fill{fill:none;stroke:url(#g-ring);stroke:#fff;stroke-width:4;stroke-linecap:round;stroke-dasharray:440;stroke-dashoffset:440;transition:stroke-dashoffset 1.5s cubic-bezier(.4,0,.2,1);}
   .results-score-num{font-family:var(--font);font-size:44px;font-weight:600;color:#fff;text-align:center;letter-spacing:-.04em;} .results-score-num span{font-size:18px;color:var(--text3);}
@@ -737,6 +737,47 @@
   .lb-table th{font-family:var(--font);font-size:12.5px;letter-spacing:0;text-transform:none;}
   .lb-my-rank-label,.lb-loading,.lb-empty{font-family:var(--font);letter-spacing:0;text-transform:none;font-size:13.5px;}
   .lb-rank,.lb-pct,.lb-my-rank-num{font-family:var(--font);}
+
+  /* ── ADN landing dans l'app ── */
+  .dots{font-family:var(--dots);font-weight:800;letter-spacing:.02em;}
+  .lib-head .sec-kicker{font-size:15px;margin-bottom:16px;display:block;width:max-content;} .lib-head .sec-kicker .spark{width:13px;height:13px;top:-5px;right:-21px;}
+  .lib-title .hl{padding-right:.04em;}
+  .lib-cat{position:relative;overflow:hidden;}
+  .lib-cat::before{content:'';position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(rgba(255,255,255,.11) 1px,transparent 1.3px);background-size:9px 9px;-webkit-mask-image:linear-gradient(100deg,transparent 40%,#000);mask-image:linear-gradient(100deg,transparent 40%,#000);}
+  .lib-cat>*{position:relative;}
+  .lib-cat .big{font-family:var(--dots);font-weight:800;font-size:34px;line-height:1;align-self:flex-start;background:linear-gradient(135deg,var(--cat-a),var(--cat-b));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;}
+  .lq-new::before{content:'';display:inline-block;width:9px;height:9px;margin-right:5px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23000' d='M12 0C12.8 7.2 16.8 11.2 24 12 16.8 12.8 12.8 16.8 12 24 11.2 16.8 7.2 12.8 0 12 7.2 11.2 11.2 7.2 12 0Z'/%3E%3C/svg%3E") center/contain no-repeat;}
+  .lib-empty .kk{display:block;font-family:var(--mono);color:#a48bff;font-size:15px;margin-bottom:6px;} .lib-empty .kk b{color:#fff;font-weight:500;}
+  .lib-empty .spark{position:static;display:block;margin:0 auto 14px;width:32px;height:32px;}
+  .qz-k b{font-family:var(--dots);font-weight:800;font-size:22px;letter-spacing:.02em;} .qz-k b span{font-family:var(--font);}
+  .qz-recap .dith{margin-left:auto;width:190px;height:56px;border-radius:10px;opacity:.9;}
+  .dith{image-rendering:pixelated;display:block;}
+  .progress-bar{height:4px;} .progress-fill{background:linear-gradient(90deg,#8f5cff,#ff4fd8,#ff8a3d);}
+  .quiz-progress-info{font-family:var(--dots);font-weight:800;font-size:19px;letter-spacing:.03em;}
+  .quiz-timer{font-family:var(--dots);font-weight:800;font-size:20px;}
+  .answer-btn{position:relative;}
+  .answer-btn.correct{box-shadow:0 0 0 1px var(--green),0 0 30px rgba(46,232,143,.2);animation:halo .9s ease-out;}
+  @keyframes halo{0%{box-shadow:0 0 0 1px var(--green),0 0 0 0 rgba(46,232,143,.55)}100%{box-shadow:0 0 0 1px var(--green),0 0 30px 6px rgba(46,232,143,0)}}
+  .answer-btn .spark.spk-pop{position:absolute;right:16px;top:50%;margin-top:-11px;width:22px;height:22px;animation:sparkpop .9s ease-out forwards;}
+  @keyframes sparkpop{0%{transform:scale(0) rotate(0);opacity:0}40%{opacity:1;transform:scale(1.35) rotate(120deg)}100%{transform:scale(1) rotate(240deg);opacity:.95}}
+  .results-header{position:relative;}
+  .res-dith{position:absolute;left:-6%;right:-6%;bottom:-46px;width:112%;height:130px;opacity:.32;pointer-events:none;-webkit-mask-image:linear-gradient(to top,#000,transparent 90%);mask-image:linear-gradient(to top,#000,transparent 90%);}
+  .results-header>*:not(canvas){position:relative;z-index:1;}
+  .results-header .sec-kicker{display:block;width:max-content;margin:0 auto 22px;font-size:15px;} .results-header .sec-kicker .spark{width:13px;height:13px;top:-5px;right:-21px;}
+  .results-score-ring{overflow:visible;}
+  .results-score-num{font-family:var(--dots);font-weight:800;font-size:56px;letter-spacing:.01em;background:linear-gradient(135deg,#a48bff,#ff4fd8 55%,#ff8a3d);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;}
+  .results-score-num span{font-size:22px;-webkit-text-fill-color:var(--text3);}
+  .ring-fill{stroke:url(#g-spark);}
+  .results-score-ring .spark{display:none;} .results-score-ring.hi .spark{display:block;}
+  .results-score-ring .s1{top:-6px;right:-18px;width:26px;height:26px;} .results-score-ring .s2{bottom:6px;left:-22px;width:16px;height:16px;animation-duration:9s;animation-direction:reverse;} .results-score-ring .s3{top:18px;left:-6px;width:11px;height:11px;animation-duration:6s;}
+  .results-title .hl{padding-right:.05em;}
+  .rs-vs{font-size:14.5px;font-weight:600;padding:7px 18px;}
+  .stat-val{font-family:var(--dots);font-weight:800;font-size:34px;letter-spacing:.02em;}
+  .rs-th .bar i{background:linear-gradient(90deg,var(--cat-a),var(--cat-b));}
+  #adm-submit{background:linear-gradient(90deg,#8f5cff,#ff4fd8,#ff8a3d);color:#fff;border-color:transparent;} #adm-submit:hover{filter:brightness(1.12);color:#fff;} #adm-submit:disabled{background:#19191C;border-color:var(--border);color:var(--text3);filter:none;}
+  .ad-prev.ad-win{padding:0;overflow:hidden;display:flex;flex-direction:column;max-height:calc(100vh - 104px);} .ad-win .win-bar{background:#101013;} .ad-win-in{padding:18px 20px;overflow:auto;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent;}
+  .spark.burst{position:fixed;z-index:200;width:16px;height:16px;margin:-8px 0 0 -8px;animation:none;}
+  @media(prefers-reduced-motion:reduce){.spark,.answer-btn.correct,.answer-btn .spark.spk-pop{animation:none!important;} .answer-btn .spark.spk-pop{opacity:.95;}}
 
   /* ── LaTeX ── */
   .katex{font-size:1.08em;} .katex-display{margin:.7em 0;overflow-x:auto;overflow-y:hidden;}
@@ -1250,7 +1291,8 @@ ST = S0 * np.<span class="f">exp</span>((mu - <span class="n">0.5</span>*sigma**
     <!-- WELCOME -->
     <div class="screen" id="screen-welcome">
       <div class="lib-head">
-        <h1 class="lib-title">Quiz</h1>
+        <div class="sec-kicker"><em>{</em> quiz <em>}</em><svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C12.8 7.2 16.8 11.2 24 12 16.8 12.8 12.8 16.8 12 24 11.2 16.8 7.2 12.8 0 12 7.2 11.2 11.2 7.2 12 0Z"/></svg></div>
+        <h1 class="lib-title">Compose ton <span class="hl">quiz</span></h1>
         <p class="lib-sub">Compose ton entra&#238;nement : cat&#233;gories, niveau, chrono et longueur. Chaque r&#233;ponse alimente ta Biblioth&#232;que.</p>
       </div>
       <div class="qz-recap" id="qz-recap"></div>
@@ -1268,7 +1310,8 @@ ST = S0 * np.<span class="f">exp</span>((mu - <span class="n">0.5</span>*sigma**
     <div class="screen" id="screen-library">
       <div class="lib-head lib-headrow">
         <div>
-          <h1 class="lib-title">Biblioth&#232;que</h1>
+          <div class="sec-kicker"><em>{</em> biblioth&#232;que <em>}</em><svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C12.8 7.2 16.8 11.2 24 12 16.8 12.8 12.8 16.8 12 24 11.2 16.8 7.2 12.8 0 12 7.2 11.2 11.2 7.2 12 0Z"/></svg></div>
+          <h1 class="lib-title">Toutes les <span class="hl">questions</span></h1>
         <p class="lib-sub">Toutes les questions au m&#234;me endroit : filtre par entreprise, m&#233;tier ou desk, lis les r&#233;ponses, suis ce que tu as d&#233;j&#224; vu et lance un quiz sur ta s&#233;lection.</p>
         </div>
         <button class="lib-go" id="lib-add" style="display:none" onclick="adminOpen(null,'library')">+ Question</button>
@@ -1317,9 +1360,12 @@ ST = S0 * np.<span class="f">exp</span>((mu - <span class="n">0.5</span>*sigma**
     <!-- RESULTS -->
     <div class="screen" id="screen-results">
       <div class="results-header">
-        <div class="results-score-ring">
+        <canvas class="dith res-dith" id="rs-dith"></canvas>
+        <div class="sec-kicker"><em>{</em> r&#233;sultats <em>}</em><svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C12.8 7.2 16.8 11.2 24 12 16.8 12.8 12.8 16.8 12 24 11.2 16.8 7.2 12.8 0 12 7.2 11.2 11.2 7.2 12 0Z"/></svg></div>
+        <div class="results-score-ring" id="rs-ring">
           <svg viewBox="0 0 160 160"><circle class="ring-bg" cx="80" cy="80" r="70"/><circle class="ring-fill" id="ring-fill" cx="80" cy="80" r="70"/></svg>
           <div class="results-score-num" id="results-score-num">0<span>/5</span></div>
+          <svg class="spark s1" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C12.8 7.2 16.8 11.2 24 12 16.8 12.8 12.8 16.8 12 24 11.2 16.8 7.2 12.8 0 12 7.2 11.2 11.2 7.2 12 0Z"/></svg><svg class="spark s2" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C12.8 7.2 16.8 11.2 24 12 16.8 12.8 12.8 16.8 12 24 11.2 16.8 7.2 12.8 0 12 7.2 11.2 11.2 7.2 12 0Z"/></svg><svg class="spark s3" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C12.8 7.2 16.8 11.2 24 12 16.8 12.8 12.8 16.8 12 24 11.2 16.8 7.2 12.8 0 12 7.2 11.2 11.2 7.2 12 0Z"/></svg>
         </div>
         <div class="results-grade" id="results-grade">&#8212;</div>
         <div class="results-title" id="results-title">&#8212;</div>
@@ -1383,7 +1429,8 @@ ST = S0 * np.<span class="f">exp</span>((mu - <span class="n">0.5</span>*sigma**
     <!-- ADMIN -->
     <div class="screen" id="screen-admin">
       <div class="lib-head">
-        <h1 class="lib-title">Administration</h1>
+        <div class="sec-kicker"><em>{</em> admin <em>}</em><svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C12.8 7.2 16.8 11.2 24 12 16.8 12.8 12.8 16.8 12 24 11.2 16.8 7.2 12.8 0 12 7.2 11.2 11.2 7.2 12 0Z"/></svg></div>
+        <h1 class="lib-title">G&#232;re les <span class="hl">questions</span></h1>
         <p class="lib-sub">Ajoute, modifie ou importe des questions. Le texte, les r&#233;ponses et la correction s&#8217;&#233;crivent en LaTeX (<code>$&#8230;$</code> en ligne, <code>$$&#8230;$$</code> en bloc).</p>
       </div>
       <div class="lib-seg ad-tabs" id="ad-tabs"><button class="on" data-t="edit">&#201;diteur</button><button data-t="import">Import en masse</button></div>
@@ -1426,11 +1473,11 @@ ST = S0 * np.<span class="f">exp</span>((mu - <span class="n">0.5</span>*sigma**
             <div class="ad-msg" id="adm-feedback"></div>
             <div class="ad-actions"><button class="lib-go" id="adm-submit" type="submit">Ajouter la question</button><small>Ctrl / &#8984; + Entr&#233;e</small></div>
           </form>
-          <aside class="ad-prev">
+          <aside class="ad-prev ad-win"><div class="win-bar"><i></i><i></i><i></i><span>apercu.question</span></div><div class="ad-win-in">
             <div class="ad-prev-h"><span>Aper&#231;u</span><div class="lib-seg" id="ad-pv"><button type="button" class="on" data-pv="quiz">Quiz</button><button type="button" data-pv="lib">Biblioth&#232;que</button></div></div>
             <div id="adm-preview"></div>
             <div class="ad-checks" id="adm-checks"></div>
-          </aside>
+          </div></aside>
         </div>
       </section>
 
@@ -1931,7 +1978,7 @@ function renderLibFacets(){
 function renderLibCats(){
   document.getElementById('lib-cats').innerHTML=LIB_CATS.map(([k,name,ini])=>{
     const qs=QUESTIONS[k]||[],seen=qs.filter(q=>userProgress[q.id]?.seen).length,nw=qs.filter(q=>libStatus(q).isNew&&!libLocked(q)).length;
-    return `<button class="lib-cat cat-${k}${lib.f.cat.has(k)?' on':''}" data-cat="${k}"><span class="tile sm t-${k}"><b>${ini}</b></span><div style="flex:1;min-width:0"><b>${name}${nw?` <em class="lq-new" style="margin-left:6px">${nw} nouveau${nw>1?'x':''}</em>`:''}</b><span class="s">${seen} / ${qs.length} vues</span><div class="bar"><i style="width:${qs.length?seen/qs.length*100:0}%"></i></div></div></button>`;
+    return `<button class="lib-cat cat-${k}${lib.f.cat.has(k)?' on':''}" data-cat="${k}"><span class="tile sm t-${k}"><b>${ini}</b></span><div style="flex:1;min-width:0"><b>${name}${nw?` <em class="lq-new" style="margin-left:6px">${nw} nouveau${nw>1?'x':''}</em>`:''}</b><span class="s">${seen} / ${qs.length} vues</span><div class="bar"><i style="width:${qs.length?seen/qs.length*100:0}%"></i></div></div><span class="big">${qs.length}</span></button>`;
   }).join('');
 }
 function renderLibBar(){
@@ -1970,7 +2017,7 @@ function renderLibThemes(box,l){
 }
 function renderLibList(){
   const box=document.getElementById('lib-list'),l=lib._list;
-  if(!l.length){box.innerHTML='<div class="lib-empty">Aucune question ne correspond à ces filtres.<br><button class="lib-link" data-clear="1">Tout effacer</button></div>';return;}
+  if(!l.length){box.innerHTML='<div class="lib-empty"><svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C12.8 7.2 16.8 11.2 24 12 16.8 12.8 12.8 16.8 12 24 11.2 16.8 7.2 12.8 0 12 7.2 11.2 11.2 7.2 12 0Z"/></svg><span class="kk">{ <b>aucun r&#233;sultat</b> }</span>Aucune question ne correspond &#224; ces filtres.<br><button class="lib-link" data-clear="1">Tout effacer</button></div>';return;}
   if(lib.view==='t'){renderLibThemes(box,l);return;}
   const part=l.slice(0,lib.shown);
   box.innerHTML=part.map(libCard).join('')+(l.length>part.length?`<button class="dbtn lib-more" data-more="1">Afficher plus (${l.length-part.length})</button>`:'');
@@ -2073,7 +2120,7 @@ function renderQzCats(){
   const box=document.getElementById('qz-cats');if(!box)return;
   box.innerHTML=LIB_CATS.map(([k,name,ini])=>{
     const qs=QUESTIONS[k]||[],seen=qs.filter(q=>userProgress[q.id]?.seen).length;
-    return `<button class="lib-cat cat-${k}${qcfg.cats.has(k)?' on':''}" data-cat="${k}"><span class="tile sm t-${k}"><b>${ini}</b></span><div style="flex:1;min-width:0"><b>${name}</b><span class="s">${qs.length} question${qs.length>1?'s':''} · ${seen} vue${seen>1?'s':''}</span><div class="bar"><i style="width:${qs.length?seen/qs.length*100:0}%"></i></div></div></button>`;
+    return `<button class="lib-cat cat-${k}${qcfg.cats.has(k)?' on':''}" data-cat="${k}"><span class="tile sm t-${k}"><b>${ini}</b></span><div style="flex:1;min-width:0"><b>${name}</b><span class="s">${qs.length} question${qs.length>1?'s':''} · ${seen} vue${seen>1?'s':''}</span><div class="bar"><i style="width:${qs.length?seen/qs.length*100:0}%"></i></div></div><span class="big">${qs.length}</span></button>`;
   }).join('');
 }
 function renderQzRecap(){
@@ -2084,7 +2131,8 @@ function renderQzRecap(){
   box.innerHTML=(l?`<div class="qz-k"><small>Dernier quiz · ${new Date(l.ts).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})}</small><b>${l.score} / ${l.total} <span style="color:var(--text3);font-weight:400;font-size:14px">${l.pct}%</span></b></div>`:'')+
     `<div class="qz-k"><small>Série</small><b>${streak} jour${streak>1?'s':''}</b></div>`+
     `<div class="qz-goal"><div class="qz-k"><small>Objectif du jour</small><b>${Math.min(today,QZ_GOAL)} / ${QZ_GOAL} questions</b></div><div class="bar"><i style="width:${Math.min(100,today/QZ_GOAL*100)}%"></i></div></div>`+
-    (l?.cfg?`<button class="dbtn solid" onclick="quizResume()" title="${libEsc(cfgLabel(l.cfg))}">↻ Reprendre</button>`:'');
+    `<canvas class="dith" id="qz-dith"></canvas>`+(l?.cfg?`<button class="dbtn solid" onclick="quizResume()" title="${libEsc(cfgLabel(l.cfg))}">↻ Reprendre</button>`:'');
+  requestAnimationFrame(()=>{const v=[];for(let i=13;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);v.push(days[dkey(d)]||0);}ditherChart(document.getElementById('qz-dith'),v,{max:Math.max(QZ_GOAL,...v)});});
 }
 function renderQzFine(){
   const box=document.getElementById('qz-fine'),pro=qzPro();
@@ -2193,7 +2241,7 @@ function selectAnswer(idx){
   const elapsed=(Date.now()-state.startTime)/1000,q=state.questions[state.current];
   const btns=document.querySelectorAll('#answers .answer-btn');btns.forEach(b=>b.disabled=true);
   const ok=idx===q.correct;
-  if(ok){state.score++;btns[idx].classList.add('correct');}else{btns[idx].classList.add('wrong');btns[q.correct].classList.add('correct');}
+  if(ok){state.score++;btns[idx].classList.add('correct');btns[idx].insertAdjacentHTML('beforeend',SPARK_SVG.replace('class="spark"','class="spark spk-pop"'));}else{btns[idx].classList.add('wrong');btns[q.correct].classList.add('correct');}
   recordAnswer(q,ok,elapsed,idx);
 }
 function autoFail(){
@@ -2228,13 +2276,13 @@ function showResults(){
   document.getElementById('stat-pct').textContent=pct+'%';
   document.getElementById('stat-time').textContent=avg==null?'—':avg.toFixed(1)+' s';
   let grade,title,sub;
-  if(pct>=90){grade='MD / Partner';title='Performance exceptionnelle';sub='Vous maîtrisez parfaitement ce domaine.';}
-  else if(pct>=75){grade='Associate';title='Très bon niveau';sub='Quelques zones à renforcer.';}
-  else if(pct>=60){grade='Analyst';title='Niveau solide';sub='Des progrès significatifs à réaliser.';}
-  else if(pct>=40){grade='Intern';title='Niveau insuffisant';sub='Révision approfondie conseillée.';}
-  else{grade='Stagiaire café';title='À retravailler';sub='Consultez vos notes de cours.';}
+  if(pct>=90){grade='MD / Partner';title='Performance <span class="hl">exceptionnelle</span>';sub='Vous maîtrisez parfaitement ce domaine.';}
+  else if(pct>=75){grade='Associate';title='Très <span class="hl">bon niveau</span>';sub='Quelques zones à renforcer.';}
+  else if(pct>=60){grade='Analyst';title='Niveau <span class="hl">solide</span>';sub='Des progrès significatifs à réaliser.';}
+  else if(pct>=40){grade='Intern';title='Niveau <span class="hl">insuffisant</span>';sub='Révision approfondie conseillée.';}
+  else{grade='Stagiaire café';title='À <span class="hl">retravailler</span>';sub='Consultez vos notes de cours.';}
   document.getElementById('results-grade').textContent=grade;
-  document.getElementById('results-title').textContent=title;
+  document.getElementById('results-title').innerHTML=title;document.getElementById('rs-ring').classList.toggle('hi',pct>=80);
   document.getElementById('results-sub').textContent=sub;
   const vs=document.getElementById('rs-vs');
   if(prev&&typeof prev.pct==='number'){const d=pct-prev.pct;vs.textContent=d===0?'Identique à ton dernier quiz':`${d>0?'▲ +':'▼ '}${d} pts vs ton dernier quiz`;vs.className='rs-vs '+(d>0?'up':d<0?'dn':'');}
@@ -2244,8 +2292,8 @@ function showResults(){
   const ring=document.getElementById('ring-fill');ring.style.transition='none';ring.style.strokeDashoffset=440;void ring.getBoundingClientRect();ring.style.transition='';
   setTimeout(()=>{const c=2*Math.PI*70;ring.style.strokeDasharray=c;ring.style.strokeDashoffset=c*(1-pct/100);},200);
   // par thème (les plus faibles d'abord)
-  const th={};state.answers.forEach(a=>{(th[a.topic]=th[a.topic]||{n:0,ok:0}).n++;if(a.correct)th[a.topic].ok++;});
-  document.getElementById('rs-themes').innerHTML=Object.entries(th).sort((a,b)=>a[1].ok/a[1].n-b[1].ok/b[1].n).map(([t,v])=>{const p=Math.round(v.ok/v.n*100),col=p>=70?'var(--green)':p>=40?'#ffb020':'var(--red)';return `<div class="rs-th"><b title="${libEsc(t)}">${libEsc(t)}</b><div class="bar"><i style="width:${p}%;background:${col}"></i></div><span>${v.ok} / ${v.n} · ${p}%</span></div>`;}).join('');
+  const th={};state.answers.forEach(a=>{(th[a.topic]=th[a.topic]||{n:0,ok:0,cat:a.cat}).n++;if(a.correct)th[a.topic].ok++;});
+  document.getElementById('rs-themes').innerHTML=Object.entries(th).sort((a,b)=>a[1].ok/a[1].n-b[1].ok/b[1].n).map(([t,v])=>{const p=Math.round(v.ok/v.n*100),col=p>=70?'var(--green)':p>=40?'#ffb020':'var(--red)';return `<div class="rs-th cat-${v.cat}"><b title="${libEsc(t)}">${libEsc(t)}</b><div class="bar"><i style="width:${p}%"></i></div><span style="color:${col}">${v.ok} / ${v.n} · ${p}%</span></div>`;}).join('');
   // revue
   const rl=document.getElementById('review-list');rl.classList.remove('only-ko');
   document.querySelectorAll('#rs-filter button').forEach(b=>b.classList.toggle('on',b.dataset.f==='all'));
@@ -2253,6 +2301,8 @@ function showResults(){
   const hasKo=correct<total;document.getElementById('rs-retry').style.display=hasKo?'':'none';document.getElementById('rs-lib').style.display=hasKo?'':'none';
   // score au classement (≥ 10 questions) et historique
   if(ranked)submitScore({user_name:currentUser.name,user_email:currentUser.email,category:state.category,score:correct,total,pct,difficulty:`${QZ_LEVELS[state.level]||state.level}|${state.timer?state.timer+'s':'sans'}`,avg_time:avg==null?null:parseFloat(avg.toFixed(1))});
+  m.hist=[...(m.hist||[]),{pct,ts:Date.now()}].slice(-14);
+  ditherChart(document.getElementById('rs-dith'),m.hist.map(x=>x.pct),{max:100});
   m.last={cfg:state.cfg||prev?.cfg||null,score:correct,total,pct,cat:state.category,ts:Date.now()};quizMetaSave(m);
 }
 document.getElementById('rs-filter').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#rs-filter button').forEach(x=>x.classList.toggle('on',x===b));document.getElementById('review-list').classList.toggle('only-ko',b.dataset.f==='ko');});
@@ -2289,6 +2339,34 @@ const CHECKOUT_API = 'http://localhost:4242';
 function sbHeaders(){return {'apikey':SB_KEY,'Authorization':'Bearer '+(sbSession?.access_token||SB_KEY),'Content-Type':'application/json'};}
 
 // ════════════ ADMIN ════════════
+
+// ════════════ ADN landing : étincelles et mini graphique tramé ════════════
+const SPARK_SVG='<svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C12.8 7.2 16.8 11.2 24 12 16.8 12.8 12.8 16.8 12 24 11.2 16.8 7.2 12.8 0 12 7.2 11.2 11.2 7.2 12 0Z"/></svg>';
+function sparkBurst(el){
+  if(!el||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  for(let i=0;i<10;i++){
+    const w=document.createElement('span');w.innerHTML=SPARK_SVG.replace('class="spark"','class="spark burst"');const s=w.firstChild;
+    s.style.left=cx+'px';s.style.top=cy+'px';document.body.appendChild(s);
+    const a=Math.PI*2*i/10+Math.random()*.5,d=50+Math.random()*60,sc=.6+Math.random()*1.1;
+    s.animate([{transform:'translate(0,0) scale(0) rotate(0deg)',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px) scale(${sc}) rotate(160deg)`,opacity:1,offset:.5},{transform:`translate(${Math.cos(a)*d*1.5}px,${Math.sin(a)*d*1.5+20}px) scale(0) rotate(320deg)`,opacity:0}],{duration:850+Math.random()*300,easing:'cubic-bezier(.2,.7,.3,1)'}).onfinish=()=>s.remove();
+  }
+}
+const DITH_PAL=[[7,7,10],[9,28,107],[47,107,255],[153,186,255],[255,255,255]],DITH_B=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>v/16);
+function ditherChart(cv,vals,opt={}){   // courbe pleine tramée (Bayer 4×4), palette de la surface de vol
+  if(!cv)return;const px=opt.px||4,W=cv.clientWidth,H=cv.clientHeight;
+  if(!W||!H||!vals||vals.length<2){cv.style.visibility='hidden';return;}
+  cv.style.visibility='visible';const w=Math.max(8,Math.floor(W/px)),h=Math.max(6,Math.floor(H/px));cv.width=w;cv.height=h;
+  const ctx=cv.getContext('2d'),img=ctx.createImageData(w,h),max=opt.max||Math.max(...vals,1),n=vals.length;
+  for(let x=0;x<w;x++){
+    const t=x/(w-1)*(n-1),i=Math.min(n-2,Math.floor(t)),f=t-i,s=(1-Math.cos(f*Math.PI))/2,v=Math.min(1,(vals[i]*(1-s)+vals[i+1]*s)/max),top=h*(1-.1-v*.75);
+    for(let y=0;y<h;y++){
+      const d=y-top,l=d<0?0:Math.max(0,1-d/(h*.75))*.8+(d<1.5?.9:0),lv=Math.min(4,Math.max(0,Math.floor(l*4+DITH_B[(y&3)*4+(x&3)]))),c=DITH_PAL[lv],j=(y*w+x)*4;
+      img.data[j]=c[0];img.data[j+1]=c[1];img.data[j+2]=c[2];img.data[j+3]=255;
+    }
+  }
+  ctx.putImageData(img,0,0);
+}
 
 // ════════════ LaTeX (KaTeX) ════════════
 function rtSplit(s){
@@ -2507,6 +2585,7 @@ async function adminSubmit(e){
     await admSaveQuestion(d,editing);
     await loadQuestions();updateCatCounts();
     const back=admOrigin==='library';
+    sparkBurst($a('adm-submit'));
     if(back){admOrigin=null;admKeep=false;showNav('library');}else{adminNew();showAdmFeedback(editing?'Question modifiée.':'Question ajoutée.',true);}
   }catch(err){showAdmFeedback('Erreur : '+err.message,false);}
   finally{btn.disabled=false;if(btn.textContent==='Envoi en cours…')btn.textContent=label;admPreview();}
