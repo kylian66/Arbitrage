@@ -814,15 +814,23 @@
   .hd-av{position:relative;overflow:hidden;} .hd-av .av-in{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;border-radius:50%;} .hd-av .av-in svg{width:58%;height:58%;display:block;}
   .pf-cols{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:24px;align-items:start;} .pf-form{display:flex;flex-direction:column;gap:16px;}
   .pf-card{position:sticky;top:84px;overflow:hidden;text-align:center;padding:30px 22px 24px;background:var(--bg2);border:1px solid var(--border);border-radius:22px;} .pf-card::before{content:'';position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(rgba(255,255,255,.08) 1px,transparent 1.3px);background-size:9px 9px;-webkit-mask-image:linear-gradient(180deg,#000,transparent 60%);mask-image:linear-gradient(180deg,#000,transparent 60%);} .pf-card>*{position:relative;}
-  .pf-card .av-disc{width:92px;height:92px;font-size:32px;margin-bottom:14px;box-shadow:0 0 0 3px #0c0c0e,0 0 0 5px rgba(255,255,255,.22);} .pf-card h2{margin:0;color:#fff;font-size:24px;font-weight:600;letter-spacing:-.03em;} .pf-card .pj{color:var(--text2);font-size:14.5px;margin-top:4px;} .pf-card .pb{color:var(--text2);font-size:14px;line-height:1.6;margin:16px 0 0;white-space:pre-line;} .pf-card .pg{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:16px;} .pf-card .pgr{display:inline-block;padding:3px 12px;border-radius:999px;border:1px solid var(--border-mid);font-size:12.5px;color:#cfc2ff;}
+  .pf-card .av-disc{width:92px;height:92px;font-size:32px;margin-bottom:14px;box-shadow:0 0 0 3px #0c0c0e,0 0 0 5px rgba(255,255,255,.22);} .pf-card h2{margin:0;color:#fff;font-size:24px;font-weight:600;letter-spacing:-.03em;} .pf-card .pj{color:var(--text2);font-size:14.5px;margin-top:4px;} .pf-card .pb{color:var(--text3);font-size:14px;margin:16px 0 0;} .pf-card .pg{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:16px;} .pf-card .pgr{display:inline-block;padding:3px 12px;border-radius:999px;border:1px solid var(--border-mid);font-size:12.5px;color:#cfc2ff;}
   .pf-card .pbd{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:14px;color:#fff;font-size:13.5px;font-weight:600;} .pf-card .pbd .bdg{width:26px;height:30px;} .pf-priv{display:none;margin-top:12px;color:var(--text3);font-size:13px;} .pf-priv.on{display:block;}
   .pf-av{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:10px;} .pf-av button{border:2px solid transparent;border-radius:50%;padding:2px;background:none;cursor:pointer;aspect-ratio:1;} .pf-av button .av-disc{width:100%;height:100%;font-size:15px;} .pf-av button:hover{border-color:var(--border2);} .pf-av button.on{border-color:#fff;}
   .pf-bd{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:10px;} .pf-bd button{display:flex;flex-direction:column;align-items:center;gap:6px;border:1px solid var(--border);border-radius:14px;padding:10px 4px 8px;background:#0e0e10;color:var(--text2);font:inherit;font-size:11.5px;cursor:pointer;} .pf-bd button .bdg{width:34px;height:40px;} .pf-bd button.on{border-color:#fff;color:#fff;} .pf-bd button:hover{border-color:var(--border2);} .pf-none{font-size:13px;color:var(--text3);}
   .pf-sw{display:flex;align-items:center;gap:12px;cursor:pointer;color:var(--text2);font-size:14px;} .pf-sw input{appearance:none;-webkit-appearance:none;width:42px;height:24px;border-radius:999px;background:#2a2a30;position:relative;cursor:pointer;transition:background .15s;flex-shrink:0;} .pf-sw input::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .15s;} .pf-sw input:checked{background:linear-gradient(90deg,#8f5cff,#ff4fd8);} .pf-sw input:checked::after{transform:translateX(18px);}
-  .pf-cnt{font-size:12px;color:var(--text3);text-align:right;}
   #pf-modal{position:fixed;inset:0;z-index:260;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.66);backdrop-filter:blur(6px);} #pf-modal.on{display:flex;} #pf-modal .pf-card{position:relative;top:auto;width:min(420px,100%);}
   .lb-av.av-disc{width:44px;height:44px;margin-bottom:10px;} .pd.p1 .lb-av.av-disc{width:54px;height:54px;} .lb-row .lb-av.av-disc{width:34px;height:34px;margin:0;} .pd[data-u],.lb-row[data-u]{cursor:pointer;} .pd[data-u]:hover{border-color:var(--border2);} .lb-row .bdg{width:15px;height:18px;vertical-align:-3px;margin-left:6px;} .pd .bdg{width:18px;height:21px;vertical-align:-4px;margin-left:6px;}
   @media(max-width:900px){.pf-cols{grid-template-columns:1fr;} .pf-card{position:static;}}
+  /* ── Raretés d'avatar ── */
+  @property --ang{syntax:'<angle>';inherits:false;initial-value:0deg;}
+  .av-disc{background:var(--g,#333);} .av-disc.r-c{outline:2px solid rgba(255,255,255,.28);outline-offset:2px;} .av-disc.r-r{outline:2px solid #5b9bff;outline-offset:2px;} .av-disc.r-e{outline:2px solid #b07cff;outline-offset:2px;box-shadow:0 0 14px rgba(176,124,255,.65);}
+  .av-disc.r-l{border:2.5px solid transparent;background:var(--g) padding-box,conic-gradient(from var(--ang),#ffd166,#ff8a3d,#ff4fd8,#ffe08a,#ffd166) border-box;box-shadow:0 0 16px rgba(255,190,70,.6);animation:avspin 4s linear infinite;} @keyframes avspin{to{--ang:360deg;}}
+  .pf-card .av-disc.r-c,.pf-card .av-disc.r-r,.pf-card .av-disc.r-e,.pf-card .av-disc.r-l{box-shadow:none;} .pf-card .av-disc.r-e{box-shadow:0 0 18px rgba(176,124,255,.6);} .pf-card .av-disc.r-l{box-shadow:0 0 20px rgba(255,190,70,.6);}
+  .pf-av button{position:relative;} .pf-av button.lock .av-disc{opacity:.35;filter:grayscale(.7);outline-color:transparent;box-shadow:none;animation:none;} .pf-av button i{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;} .pf-av button i svg{width:18px;height:18px;}
+  .pf-nx{font-size:13px;color:var(--text3);margin-top:12px;} .pf-nx b{color:#cfc2ff;font-weight:600;} .ad-card h3 small#pf-avc{margin-left:8px;}
+  .hd-av.r-r{--a1:#5b9bff!important;--a2:#3b6dff!important;} .hd-av.r-e{--a1:#b07cff!important;--a2:#ff4fd8!important;box-shadow:0 0 12px rgba(176,124,255,.6);} .hd-av.r-l{--a1:#ffd166!important;--a2:#ff8a3d!important;box-shadow:0 0 14px rgba(255,190,70,.65);}
+  @media(prefers-reduced-motion:reduce){.av-disc.r-l{animation:none;}}
   /* ── LaTeX ── */
   .katex{font-size:1.08em;} .katex-display{margin:.7em 0;overflow-x:auto;overflow-y:hidden;}
   .lq-edit{background:transparent;border:1px solid var(--border-mid);color:var(--text2);width:28px;height:28px;border-radius:50%;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;transition:all .2s;} .lq-edit:hover{border-color:#fff;color:#fff;}
@@ -1462,16 +1470,15 @@ ST = S0 * np.<span class="f">exp</span>((mu - <span class="n">0.5</span>*sigma**
       <div class="lib-head">
         <div class="sec-kicker"><em>{</em> profil <em>}</em><svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C12.8 7.2 16.8 11.2 24 12 16.8 12.8 12.8 16.8 12 24 11.2 16.8 7.2 12.8 0 12 7.2 11.2 11.2 7.2 12 0Z"/></svg></div>
         <h1 class="lib-title">Ton <span class="hl">profil</span></h1>
-        <p class="lib-sub">Choisis comment tu apparais dans le classement : nom, poste, avatar et ton blason pr&#233;f&#233;r&#233;.</p>
+        <p class="lib-sub">Choisis comment tu apparais dans le classement : nom, poste, avatar (&#224; d&#233;bloquer en montant de grade) et ton blason pr&#233;f&#233;r&#233;.</p>
       </div>
       <div class="pf-cols">
         <form class="pf-form" id="pf-form" onsubmit="profSave(event)">
           <div class="ad-card"><h3>Identit&#233;</h3>
             <div class="ad-row"><div class="ad-f"><span>Pr&#233;nom</span><input class="ad-in" id="pf-first" maxlength="40" autocomplete="given-name"></div><div class="ad-f"><span>Nom</span><input class="ad-in" id="pf-last" maxlength="40" autocomplete="family-name"></div></div>
             <div class="ad-f"><span>Poste actuel <em>facultatif</em></span><input class="ad-in" id="pf-job" maxlength="80" placeholder="Ex. &#201;tudiant M2 Finance de march&#233; &#8212; HEC"></div>
-            <div class="ad-f"><span>Description <em>facultatif</em></span><textarea class="ad-in" id="pf-bio" rows="4" maxlength="280" placeholder="Quelques mots sur toi, tes objectifs, les desks qui t&#8217;int&#233;ressent&#8230;"></textarea><div class="pf-cnt" id="pf-cnt">0 / 280</div></div>
           </div>
-          <div class="ad-card"><h3>Avatar</h3><div class="pf-av" id="pf-av"></div></div>
+          <div class="ad-card"><h3>Avatar <small id="pf-avc"></small></h3><div class="pf-av" id="pf-av"></div><div class="pf-nx" id="pf-nx"></div></div>
           <div class="ad-card"><h3>Blason affich&#233; <small>parmi ceux que tu as d&#233;bloqu&#233;s</small></h3><div class="pf-bd" id="pf-bd"></div></div>
           <div class="ad-card"><h3>Confidentialit&#233;</h3><label class="pf-sw"><input type="checkbox" id="pf-priv"><span>Profil priv&#233; : j&#8217;appara&#238;s comme &#171;&#160;Anonyme&#160;&#187; dans les classements</span></label></div>
           <div class="ad-msg" id="pf-msg"></div>
@@ -1739,12 +1746,12 @@ let profCols = true;
 function profExtra(p){
   p=p||{};let f=p.first_name||'',l=p.last_name||'';
   if(!f&&!l&&p.name){const s=String(p.name).trim().split(/\s+/);f=s[0]||'';l=s.slice(1).join(' ');}
-  return {first:f,last:l,job:p.job||'',bio:p.bio||'',avatar:p.avatar||'',badge:p.badge||'',priv:!!p.is_private};
+  return {first:f,last:l,job:p.job||'',avatar:p.avatar||'',badge:p.badge||'',priv:!!p.is_private};
 }
 async function fetchProfile(userId, accessToken) {
   try {
     const hd = {'apikey': SB_KEY, 'Authorization': 'Bearer ' + accessToken};
-    let res = await fetch(SB_URL + '/rest/v1/profiles?id=eq.' + userId + '&select=name,plan,first_name,last_name,job,bio,avatar,badge,is_private', {headers: hd});
+    let res = await fetch(SB_URL + '/rest/v1/profiles?id=eq.' + userId + '&select=name,plan,first_name,last_name,job,avatar,badge,is_private', {headers: hd});
     profCols = res.ok;
     if (!res.ok) res = await fetch(SB_URL + '/rest/v1/profiles?id=eq.' + userId + '&select=name,plan', {headers: hd});   // colonnes pas encore migrées
     const rows = await res.json();
@@ -1948,6 +1955,7 @@ function renderAccount(){
   const nm=((u.first||u.last)?((u.first||'')+' '+(u.last||'')).trim():(u.name||u.email||'?')).trim(),parts=nm.split(/[\s@._-]+/).filter(Boolean),ini=((parts[0]||'?')[0]+(parts[1]?parts[1][0]:'')).toUpperCase();
   let hh=0;for(const c of (u.email||nm))hh=(hh*31+c.charCodeAt(0))>>>0;hh%=360;
   const hd=document.getElementById('app-header');hd.style.setProperty('--a1','hsl('+hh+' 85% 62%)');hd.style.setProperty('--a2','hsl('+((hh+70)%360)+' 90% 60%)');
+  ['hd-av','hd-av2'].forEach(i=>{const e=document.getElementById(i);e.classList.remove('r-c','r-r','r-e','r-l');if(u.avatar&&avRar(u.avatar))e.classList.add('r-'+avRar(u.avatar));});
   const avh=avatarInner(u.avatar,ini);document.getElementById('user-name-badge').innerHTML=avh;document.getElementById('hd-av2').innerHTML=avh;
   renderGradeMenu();document.getElementById('hd-name').textContent=nm;document.getElementById('hd-email').textContent=u.email||'';
   const p=document.getElementById('hd-plan');p.textContent=u.plan==='admin'?'Admin':u.plan==='Pro'?'Pro':'Free';p.classList.toggle('pro',u.plan==='Pro'||u.plan==='admin');
@@ -2251,7 +2259,7 @@ function quizLaunch(pool,o={}){
   const cnt={};pool.forEach(q=>cnt[q.cat]=(cnt[q.cat]||0)+1);
   state.category=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];
   state.timer=o.timer??0;state.level=o.level||'mixte';state.cfg=o.cfg||null;
-  state.badges=badgeSet();state.gradeBefore=gradeOf(gami.xp_total).i;state.daily=false;
+  state.badges=badgeSet();state.gradeBefore=gradeOf(gami.xp_total).i;state.xpBefore=gami.xp_total||0;state.daily=false;
   state.questions=pool;state.current=0;state.score=0;state.xp=0;state.answers=[];state.timings=[];
   showScreen('quiz');setNavActive(o.nav||'quiz');renderQuestion();
 }
@@ -2404,8 +2412,8 @@ function showResults(){
   else{vs.textContent='';vs.className='rs-vs';}
   document.getElementById('rs-note').textContent='';
   {const g=gradeOf(gami.xp_total),up=g.i>(state.gradeBefore??g.i),nb=[...badgeSet()].filter(id=>!(state.badges||new Set()).has(id));
-   document.getElementById('rs-grade2').innerHTML=`<div>${up?`<span class="up">Promotion ! </span>`:''}<b>${libEsc(g.name)}</b> · ${(gami.xp_total||0).toLocaleString('fr-FR')} XP</div><div class="lb-gbar"><i style="width:${g.pct}%"></i></div><div style="font-size:12.5px;color:var(--text3)">${g.next?`Encore ${g.left} XP avant ${libEsc(g.next)}`:'Grade maximum atteint'}</div>`+(nb.length?`<div class="rs-new">Succès débloqué${nb.length>1?'s':''} : ${nb.map(id=>{const b=BADGES.find(x=>x[0]===id);badgeDefs();return badgeSVG(b,true).replace('class="bdg ','class="bdg bdg-sm ')+libEsc(b[1]);}).join(' &nbsp; ')}</div>`:'')+(state.daily?`<div class="rs-new"><button class="lib-link" onclick="lbOpen('daily')">Voir le classement du jour →</button></div>`:'');
-   renderGradeMenu();if(up||nb.length)setTimeout(()=>sparkBurst(document.getElementById('rs-ring')),600);}
+   document.getElementById('rs-grade2').innerHTML=`<div>${up?`<span class="up">Promotion ! </span>`:''}<b>${libEsc(g.name)}</b> · ${(gami.xp_total||0).toLocaleString('fr-FR')} XP</div><div class="lb-gbar"><i style="width:${g.pct}%"></i></div><div style="font-size:12.5px;color:var(--text3)">${g.next?`Encore ${g.left} XP avant ${libEsc(g.next)}`:'Grade maximum atteint'}</div>`+(nb.length?`<div class="rs-new">Succès débloqué${nb.length>1?'s':''} : ${nb.map(id=>{const b=BADGES.find(x=>x[0]===id);badgeDefs();return badgeSVG(b,true).replace('class="bdg ','class="bdg bdg-sm ')+libEsc(b[1]);}).join(' &nbsp; ')}</div>`:'')+(()=>{const na=AVATARS.filter(a=>a[3]>(state.xpBefore||0)&&a[3]<=(gami.xp_total||0));return na.length?`<div class="rs-new">Avatar${na.length>1?'s':''} débloqué${na.length>1?'s':''} : ${na.map(a=>libEsc(a[1])).join(', ')} · <button class="lib-link" onclick="showNav('profile')">Voir mon profil →</button></div>`:'';})()+(state.daily?`<div class="rs-new"><button class="lib-link" onclick="lbOpen('daily')">Voir le classement du jour →</button></div>`:'');
+   renderGradeMenu();if(up||nb.length||AVATARS.some(a=>a[3]>(state.xpBefore||0)&&a[3]<=(gami.xp_total||0)))setTimeout(()=>sparkBurst(document.getElementById('rs-ring')),600);}
   const ring=document.getElementById('ring-fill');ring.style.transition='none';ring.style.strokeDashoffset=440;void ring.getBoundingClientRect();ring.style.transition='';
   setTimeout(()=>{const c=2*Math.PI*70;ring.style.strokeDasharray=c;ring.style.strokeDashoffset=c*(1-pct/100);},200);
   // par thème (les plus faibles d'abord)
@@ -2960,46 +2968,75 @@ const AV_X={
   bear:'<circle cx="6.500" cy="6.500" r="2.600"/><circle cx="17.500" cy="6.500" r="2.600"/><circle cx="12" cy="13" r="7.500"/><circle cx="9.200" cy="11.500" r="1.100" fill="#0b0b0e" stroke="none"/><circle cx="14.800" cy="11.500" r="1.100" fill="#0b0b0e" stroke="none"/><ellipse cx="12" cy="15.500" rx="2.200" ry="1.600" fill="#0b0b0e" stroke="none"/>',
   owl:'<path d="M5 8l2-4.500L10 5.500h4L17 3.500 19 8v8a7 7 0 01-14 0z"/><circle cx="9.200" cy="11" r="2.400" fill="#0b0b0e" stroke="none"/><circle cx="14.800" cy="11" r="2.400" fill="#0b0b0e" stroke="none"/><circle cx="9.200" cy="11" r=".9" stroke="none"/><circle cx="14.800" cy="11" r=".9" stroke="none"/><path d="M11 13.500h2L12 16z" fill="#0b0b0e" stroke="none"/>',
   case:'<rect x="3" y="8" width="18" height="12" rx="2.200"/><path d="M9 8V6a2 2 0 012-2h2a2 2 0 012 2v2" fill="none" stroke-width="2"/><path d="M3 13.500h18" stroke="#0b0b0e" stroke-width="1.500" fill="none"/><rect x="10.500" y="12" width="3" height="3" rx=".6" fill="#0b0b0e" stroke="none"/>',
-  calc:'<rect x="5" y="3" width="14" height="18" rx="2.500"/><rect x="8" y="6" width="8" height="3.500" rx=".8" fill="#0b0b0e" stroke="none"/><g fill="#0b0b0e" stroke="none"><circle cx="9" cy="13.500" r="1"/><circle cx="12" cy="13.500" r="1"/><circle cx="15" cy="13.500" r="1"/><circle cx="9" cy="17.500" r="1"/><circle cx="12" cy="17.500" r="1"/><circle cx="15" cy="17.500" r="1"/></g>'
+  calc:'<rect x="5" y="3" width="14" height="18" rx="2.500"/><rect x="8" y="6" width="8" height="3.500" rx=".8" fill="#0b0b0e" stroke="none"/><g fill="#0b0b0e" stroke="none"><circle cx="9" cy="13.500" r="1"/><circle cx="12" cy="13.500" r="1"/><circle cx="15" cy="13.500" r="1"/><circle cx="9" cy="17.500" r="1"/><circle cx="12" cy="17.500" r="1"/><circle cx="15" cy="17.500" r="1"/></g>',
+  fox:'<path d="M3 3.500l5.500 4h7l5.500-4-1.200 9.500c-.6 4.500-4.500 8-8.300 8s-7.700-3.500-8.300-8z"/><path d="M8.500 15.500h7L12 20z" fill="#0b0b0e" stroke="none"/><circle cx="9" cy="11.500" r="1" fill="#0b0b0e" stroke="none"/><circle cx="15" cy="11.500" r="1" fill="#0b0b0e" stroke="none"/>',
+  wolf:'<path d="M4 2.500l5 4.500h6l5-4.500V13c0 4.500-3.500 8.500-8 8.500S4 17.500 4 13z"/><path d="M9.500 14.500h5L12 19.500z" fill="#0b0b0e" stroke="none"/><path d="M7.500 10.500l3 1.200M16.500 10.500l-3 1.200" stroke="#0b0b0e" stroke-width="1.800" fill="none"/>',
+  eagle:'<path d="M2.500 10c3-6 11-7.500 15-3.500l4 2.500-4.300 1.800c-.4 5.200-3.600 9.200-8.200 10.700C5.600 19.500 3 15.500 2.500 10z"/><circle cx="12.500" cy="9.500" r="1.400" fill="#0b0b0e" stroke="none"/><path d="M16 11.500l4.500-.5" stroke="#0b0b0e" stroke-width="1.200" fill="none"/>',
+  shark:'<path d="M2.500 19.500c3.500 0 6.500-1.200 8.500-3.500L10.500 3c4.500 3 7.500 8 7.500 13 1.200.4 2.500 1.500 3.500 3.500z"/><path d="M2 21.500c3 1 5 0 7.500 0s4.500 1 7 0 4 0 5.500 0" fill="none" stroke-width="1.400"/>',
+  lion:'<circle cx="12" cy="12" r="9.500"/><circle cx="12" cy="13" r="5.800" fill="#0b0b0e" stroke="none"/><circle cx="10" cy="11.500" r="1" stroke="none"/><circle cx="14" cy="11.500" r="1" stroke="none"/><path d="M10.500 14.800h3l-1.500 1.800z" stroke="none"/>',
+  panther:'<circle cx="6.500" cy="6" r="2.600"/><circle cx="17.500" cy="6" r="2.600"/><ellipse cx="12" cy="13.500" rx="8" ry="7.500"/><path d="M7.500 11.500q2 -1.500 3.500 .5q-1.700 1.200 -3.500 -.5zM16.500 11.500q-2 -1.500 -3.500 .5q1.700 1.200 3.500 -.5z" fill="#0b0b0e" stroke="none"/><path d="M10.500 16l1.500 1.200 1.500-1.200z" fill="#0b0b0e" stroke="none"/>',
+  dragon:'<path d="M5 1.500l3.200 6.500M19 1.500l-3.200 6.500" fill="none" stroke-width="2.200"/><path d="M3.500 11c0-2.500 4-3.800 8.500-3.800s8.500 1.300 8.500 3.800v3c0 4.500-3.500 7.500-8.500 7.500S3.500 18.500 3.500 14z"/><path d="M7 11.800l3 1M17 11.800l-3 1" stroke="#0b0b0e" stroke-width="1.800" fill="none"/><circle cx="10" cy="17" r=".9" fill="#0b0b0e" stroke="none"/><circle cx="14" cy="17" r=".9" fill="#0b0b0e" stroke="none"/>',
+  robot:'<path d="M12 7V3.500" fill="none" stroke-width="2"/><circle cx="12" cy="3" r="1.600"/><rect x="3.500" y="7" width="17" height="13.500" rx="3.200"/><circle cx="9" cy="12.500" r="1.900" fill="#0b0b0e" stroke="none"/><circle cx="15" cy="12.500" r="1.900" fill="#0b0b0e" stroke="none"/><rect x="8.500" y="16.200" width="7" height="1.800" rx=".9" fill="#0b0b0e" stroke="none"/>',
+  phoenix:'<path d="M12 21.500c-1-4.500-6-5.500-9.500-13 3.500 2.200 6.500 2 9.500.2 3 1.800 6 2 9.500-.2-3.500 7.500-8.500 8.500-9.500 13z"/><circle cx="12" cy="6.500" r="3"/><path d="M12 1.500c1 1.200.8 2 0 2.800" fill="none" stroke-width="1.600"/><circle cx="12" cy="6.500" r=".9" fill="#0b0b0e" stroke="none"/>',
+  unicorn:'<path d="M12 .8l1.900 6.200h-3.800z"/><path d="M4.500 9.500l3-1.500h9l3 1.500-1.200 8c-.8 3.200-3 5-6.300 5s-5.500-1.800-6.300-5z"/><circle cx="9" cy="13" r="1" fill="#0b0b0e" stroke="none"/><circle cx="15" cy="13" r="1" fill="#0b0b0e" stroke="none"/><circle cx="10.200" cy="18.200" r=".8" fill="#0b0b0e" stroke="none"/><circle cx="13.800" cy="18.200" r=".8" fill="#0b0b0e" stroke="none"/>',
+  yeti:'<path d="M12 1.800c5.500 0 9.500 4 9.500 10.200s-4 10.200-9.500 10.200S2.500 18.200 2.500 12 6.500 1.800 12 1.800z"/><path d="M6.800 10.500h10.400v6.200c0 2.200-2.300 3.500-5.200 3.500s-5.200-1.300-5.200-3.500z" fill="#0b0b0e" stroke="none"/><circle cx="9.800" cy="13" r="1.100" stroke="none"/><circle cx="14.200" cy="13" r="1.100" stroke="none"/><path d="M9.800 17h4.400" stroke-width="1.400" fill="none"/>',
+  galaxy:'<circle cx="12" cy="12" r="4.200"/><ellipse cx="12" cy="12" rx="10.500" ry="3.800" transform="rotate(-25 12 12)" fill="none" stroke-width="1.700"/><circle cx="4.500" cy="5" r=".9"/><circle cx="19.500" cy="19" r=".9"/><circle cx="19" cy="5" r=".6"/>'
 };
-const AVATARS=[['bull','Taureau',['#2ee88f','#4d9bff']],['bear','Ours',['#ff5468','#ff8a3d']],['rocket','Fusée',['#b07cff','#ff4fd8']],['chart','Graphique',['#4d9bff','#2ee88f']],['case','Mallette',['#ffb020','#ff7a3d']],['calc','Calculatrice',['#8f5cff','#4d9bff']],['owl','Hibou',['#ff8a3d','#ff4fd8']],['gem','Diamant',['#4de1ff','#8f5cff']],['globe','Globe',['#2ee88f','#ffd166']],['bolt','Éclair',['#ffd166','#ff5468']],['crown','Couronne',['#ffb020','#b07cff']],['moon','Lune',['#6f7cff','#b07cff']]];
+const AVATARS=[   // [id, nom, rareté, XP minimum (= seuil de grade), [dégradé]]
+  ['bull','Taureau','c',0,['#2ee88f','#4d9bff']],['bear','Ours','c',0,['#ff5468','#ff8a3d']],['case','Mallette','c',0,['#ffb020','#ff7a3d']],['calc','Calculatrice','c',0,['#8f5cff','#4d9bff']],
+  ['chart','Graphique','c',100,['#4d9bff','#2ee88f']],['globe','Globe','c',100,['#2ee88f','#ffd166']],['fox','Renard','c',100,['#ff8a3d','#ffb020']],['owl','Hibou','c',100,['#ff8a3d','#ff4fd8']],
+  ['wolf','Loup','r',300,['#4d9bff','#8f5cff']],['rocket','Fusée','r',300,['#b07cff','#ff4fd8']],['bolt','Éclair','r',300,['#ffd166','#ff5468']],['eagle','Aigle','r',300,['#4de1ff','#4d9bff']],
+  ['shark','Requin','r',700,['#4de1ff','#2e6bff']],['gem','Diamant','r',700,['#4de1ff','#8f5cff']],['lion','Lion','r',700,['#ffb020','#ff5468']],['moon','Lune','r',700,['#6f7cff','#b07cff']],
+  ['panther','Panthère','e',1300,['#8f5cff','#ff4fd8']],['dragon','Dragon','e',1300,['#ff5468','#8f5cff']],['robot','Robot','e',1300,['#4de1ff','#b07cff']],
+  ['phoenix','Phénix','e',2200,['#ff8a3d','#ff4fd8']],['unicorn','Licorne','e',2200,['#ff4fd8','#4de1ff']],['yeti','Yéti','e',2200,['#8fd3ff','#b07cff']],
+  ['crown','Couronne','l',3500,['#ffd166','#ff8a3d']],['galaxy','Galaxie','l',3500,['#6f7cff','#ff4fd8']],['trophy','Trophée','l',3500,['#ffe08a','#ffa51f']]
+];
+const AV_RAR={c:'Commun',r:'Rare',e:'Épique',l:'Légendaire'};
+const avOpen=a=>(gami.xp_total||0)>=a[3];
+const avGrade=a=>{let n=GRADES[0][0];GRADES.forEach(g=>{if(a[3]>=g[1])n=g[0];});return n;};
 const avDef=id=>AVATARS.find(a=>a[0]===id);
+const avRar=id=>avDef(id)?.[2]||'';
 function avatarInner(id,ini){
   const d=avDef(id);if(!d)return libEsc(ini||'?');
   const g=AV_X[id]||BADGE_GLYPH[id]||'';
-  return `<span class="av-in" style="background:linear-gradient(135deg,${d[2][0]},${d[2][1]})"><svg viewBox="0 0 24 24" fill="#fff" stroke="#fff" stroke-linejoin="round" stroke-linecap="round" stroke-width="1" aria-hidden="true">${g}</svg></span>`;
+  return `<span class="av-in" style="background:linear-gradient(135deg,${d[4][0]},${d[4][1]})"><svg viewBox="0 0 24 24" fill="#fff" stroke="#fff" stroke-linejoin="round" stroke-linecap="round" stroke-width="1" aria-hidden="true">${g}</svg></span>`;
 }
 function avDisc(id,name,cls){   // pastille ronde : avatar choisi, sinon initiales sur dégradé dérivé du nom
   const nm=String(name||'?').trim(),p=nm.split(/\s+/),ini=((p[0]||'?')[0]+(p[1]?p[1][0]:'')).toUpperCase(),d=avDef(id);
-  if(d){const g=AV_X[id]||BADGE_GLYPH[id]||'';return `<span class="av-disc ${cls||''}" style="background:linear-gradient(135deg,${d[2][0]},${d[2][1]})"><svg viewBox="0 0 24 24" fill="#fff" stroke="#fff" stroke-linejoin="round" stroke-linecap="round" stroke-width="1" aria-hidden="true">${g}</svg></span>`;}
-  const hh=lbHue(nm);return `<span class="av-disc ${cls||''}" style="background:linear-gradient(135deg,hsl(${hh} 85% 62%),hsl(${(hh+70)%360} 90% 60%))">${libEsc(ini)}</span>`;
+  if(d){const g=AV_X[id]||BADGE_GLYPH[id]||'';return `<span class="av-disc r-${d[2]} ${cls||''}" style="--g:linear-gradient(135deg,${d[4][0]},${d[4][1]})"><svg viewBox="0 0 24 24" fill="#fff" stroke="#fff" stroke-linejoin="round" stroke-linecap="round" stroke-width="1" aria-hidden="true">${g}</svg></span>`;}
+  const hh=lbHue(nm);return `<span class="av-disc ${cls||''}" style="--g:linear-gradient(135deg,hsl(${hh} 85% 62%),hsl(${(hh+70)%360} 90% 60%))">${libEsc(ini)}</span>`;
 }
 const badgeMini=id=>{const b=BADGES.find(x=>x[0]===id);if(!b)return '';badgeDefs();return `<span title="${libEsc(b[1])}">${badgeSVG(b,true)}</span>`;};
 
 let pf=null;
 function renderProfile(){
   const u=currentUser;if(!u)return;
-  pf={first:u.first||'',last:u.last||'',job:u.job||'',bio:u.bio||'',avatar:u.avatar||'',badge:u.badge||'',priv:!!u.priv};
+  pf={first:u.first||'',last:u.last||'',job:u.job||'',avatar:u.avatar||'',badge:u.badge||'',priv:!!u.priv};
   document.getElementById('pf-first').value=pf.first;document.getElementById('pf-last').value=pf.last;
-  document.getElementById('pf-job').value=pf.job;document.getElementById('pf-bio').value=pf.bio;document.getElementById('pf-priv').checked=pf.priv;
+  document.getElementById('pf-job').value=pf.job;document.getElementById('pf-priv').checked=pf.priv;
   const m=document.getElementById('pf-msg');
   m.className='ad-msg';m.textContent='';
   if(!profCols){m.className='ad-msg err';m.style.display='block';m.textContent='Colonnes de profil absentes en base : exécute supabase/add_profile.sql dans le SQL Editor.';}
   profLists();profPreview();
 }
-function profLists(){
+function profNext(){
+  const nx=AVATARS.filter(a=>!avOpen(a)).sort((a,b)=>a[3]-b[3])[0],el=document.getElementById('pf-nx');if(!el)return;
+  el.innerHTML=nx?`Prochains avatars au grade <b>${libEsc(avGrade(nx))}</b> : encore ${nx[3]-(gami.xp_total||0)} XP.`:'Tous les avatars sont débloqués.';
+}
+function profLists(){profNext();
   const ini=((pf.first||'?')[0]+(pf.last?pf.last[0]:'')).toUpperCase();
-  document.getElementById('pf-av').innerHTML=`<button type="button" data-a="" class="${pf.avatar?'':'on'}" title="Initiales">${avDisc('',(pf.first+' '+pf.last).trim(),'')}</button>`+AVATARS.map(a=>`<button type="button" data-a="${a[0]}" class="${pf.avatar===a[0]?'on':''}" title="${libEsc(a[1])}">${avDisc(a[0],'','')}</button>`).join('');
+  const nOpen=AVATARS.filter(avOpen).length;
+  document.getElementById('pf-avc').textContent=nOpen+' / '+AVATARS.length+' débloqués';
+  document.getElementById('pf-av').innerHTML=`<button type="button" data-a="" class="${pf.avatar?'':'on'}" title="Initiales">${avDisc('',(pf.first+' '+pf.last).trim(),'')}</button>`+AVATARS.map(a=>{const o=avOpen(a);return `<button type="button" data-a="${a[0]}" class="${pf.avatar===a[0]?'on':''}${o?'':' lock'}" title="${libEsc(a[1])} · ${AV_RAR[a[2]]}${o?'':' · grade '+libEsc(avGrade(a))}">${avDisc(a[0],'','')}${o?'':'<i>'+LOCK_SVG+'</i>'}</button>`;}).join('');
   const on=badgeSet();badgeDefs();
   const mine=BADGES.filter(b=>on.has(b[0]));
   document.getElementById('pf-bd').innerHTML=`<button type="button" data-b="" class="${pf.badge?'':'on'}"><span class="pf-none">∅</span>Aucun</button>`+mine.map(b=>`<button type="button" data-b="${b[0]}" class="${pf.badge===b[0]?'on':''}" title="${libEsc(b[2])}">${badgeSVG(b,true)}<span>${libEsc(b[1])}</span></button>`).join('');
 }
 function profPreview(){
   const nm=((pf.first||'')+' '+(pf.last||'')).trim()||'Ton nom',g=gradeOf(gami.xp_total),b=BADGES.find(x=>x[0]===pf.badge);
-  document.getElementById('pf-cnt').textContent=pf.bio.length+' / 280';
   document.getElementById('pf-card').innerHTML=`${avDisc(pf.avatar,nm,'')}<h2>${libEsc(nm)}</h2>${pf.job?`<div class="pj">${libEsc(pf.job)}</div>`:''}`+
     (b?`<div class="pbd">${badgeSVG(b,true)}${libEsc(b[1])}</div>`:'')+
-    `<div class="pg"><span class="pgr">${libEsc(g.name)}</span><span class="pgr">${(gami.xp_total||0).toLocaleString('fr-FR')} XP</span></div>${pf.bio?`<p class="pb">${libEsc(pf.bio)}</p>`:''}<div class="pf-priv${pf.priv?' on':''}">Profil privé : les autres joueurs te voient comme « Anonyme ».</div>`;
+    `<div class="pg"><span class="pgr">${libEsc(g.name)}</span><span class="pgr">${(gami.xp_total||0).toLocaleString('fr-FR')} XP</span></div><div class="pf-priv${pf.priv?' on':''}">Profil privé : les autres joueurs te voient comme « Anonyme ».</div>`;
 }
 async function profSave(e){
   e.preventDefault();
@@ -3009,10 +3046,10 @@ async function profSave(e){
   if(!name){fail('Renseigne au moins un prénom ou un nom.');return;}
   btn.disabled=true;btn.textContent='Enregistrement…';
   try{
-    const body={name,first_name:first,last_name:last,job:pf.job.trim(),bio:pf.bio.trim(),avatar:pf.avatar||null,badge:pf.badge||null,is_private:pf.priv};
+    const body={name,first_name:first,last_name:last,job:pf.job.trim(),avatar:pf.avatar||null,badge:pf.badge||null,is_private:pf.priv};
     const r=await fetch(SB_URL+'/rest/v1/profiles?id=eq.'+sbSession.user_id,{method:'PATCH',headers:{...sbHeaders(),'Prefer':'return=minimal'},body:JSON.stringify(body)});
     if(!r.ok){let t='HTTP '+r.status;try{const j=await r.json();t=j.message||t;if(/column|schema cache/i.test(t))t='Colonnes de profil absentes : exécute supabase/add_profile.sql.';}catch(_){}throw new Error(t);}
-    Object.assign(currentUser,{name,first,last,job:body.job,bio:body.bio,avatar:pf.avatar,badge:pf.badge,priv:pf.priv});
+    Object.assign(currentUser,{name,first,last,job:body.job,avatar:pf.avatar,badge:pf.badge,priv:pf.priv});
     updateUserUI();lb.me0=0;
     m.className='ad-msg ok';m.style.display='block';m.textContent='Profil enregistré.';sparkBurst(btn);
   }catch(err){fail('Erreur : '+err.message);}
@@ -3020,9 +3057,9 @@ async function profSave(e){
 }
 (function(){
   const bind=(id,k)=>document.getElementById(id).addEventListener('input',e=>{pf[k]=e.target.value;if(k==='first'||k==='last')profLists();profPreview();});
-  bind('pf-first','first');bind('pf-last','last');bind('pf-job','job');bind('pf-bio','bio');
+  bind('pf-first','first');bind('pf-last','last');bind('pf-job','job');
   document.getElementById('pf-priv').addEventListener('change',e=>{pf.priv=e.target.checked;profPreview();});
-  document.getElementById('pf-av').addEventListener('click',e=>{const b=e.target.closest('button');if(b){pf.avatar=b.dataset.a;profLists();profPreview();}});
+  document.getElementById('pf-av').addEventListener('click',e=>{const b=e.target.closest('button');if(b){const a=avDef(b.dataset.a);if(a&&!avOpen(a)){const m=document.getElementById('pf-msg');m.className='ad-msg err';m.style.display='block';m.textContent=`Avatar verrouillé : il faut le grade ${avGrade(a)} (${a[3]} XP).`;return;}pf.avatar=b.dataset.a;profLists();profPreview();}});
   document.getElementById('pf-bd').addEventListener('click',e=>{const b=e.target.closest('button');if(b){pf.badge=b.dataset.b;profLists();profPreview();}});
 })();
 
@@ -3034,7 +3071,7 @@ async function openFiche(uid){
   try{
     const p=await rpc('public_profile',{uid}),g=gradeOf(p.xp_total),b=BADGES.find(x=>x[0]===p.badge);
     box.innerHTML=`<div class="pf-card">${avDisc(p.avatar,p.name,'')}<h2>${libEsc(p.name)}</h2>${p.job?`<div class="pj">${libEsc(p.job)}</div>`:''}`+(b?`<div class="pbd">${(badgeDefs(),badgeSVG(b,true))}${libEsc(b[1])}</div>`:'')+
-      (p.private?'<p class="pb">Ce profil est privé.</p>':`<div class="pg"><span class="pgr">${libEsc(g.name)}</span><span class="pgr">${(+p.xp_total||0).toLocaleString('fr-FR')} XP</span><span class="pgr">${p.mastered||0} maîtrisées</span></div>${p.bio?`<p class="pb">${libEsc(p.bio)}</p>`:''}`)+'</div>';
+      (p.private?'<p class="pb">Ce profil est privé.</p>':`<div class="pg"><span class="pgr">${libEsc(g.name)}</span><span class="pgr">${(+p.xp_total||0).toLocaleString('fr-FR')} XP</span><span class="pgr">${p.mastered||0} maîtrisées</span></div>`)+'</div>';
   }catch(e){box.innerHTML=`<div class="pf-card"><div class="pj">${libEsc(e.message==='MISSING_SQL'?'Base à mettre à jour (add_profile.sql)':e.message)}</div></div>`;}
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.getElementById('pf-modal')?.classList.remove('on');});
