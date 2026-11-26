@@ -788,6 +788,13 @@
   .pd .xp{font-family:var(--dots);font-weight:800;font-size:26px;color:#fff;letter-spacing:.02em;} .pd .xp small{font-family:var(--font);font-weight:500;font-size:12px;color:var(--text3);margin-left:5px;}
   .pd.empty{opacity:.45;border-style:dashed;} .pd.empty .n{-webkit-text-fill-color:var(--text3);background:none;color:var(--text3);}
   #lb-body{transition:opacity .15s;} #lb-body.lb-busy{opacity:.45;pointer-events:none;}
+  .lb-bdf{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:2px 0 14px;} .lb-bdf button{border:1px solid var(--border-mid);background:none;color:var(--text2);font:inherit;font-size:13px;padding:5px 13px;border-radius:999px;cursor:pointer;} .lb-bdf button.on{background:#fff;color:#000;border-color:#fff;} .bd-count{font-size:13.5px;color:var(--text3);margin-right:10px;} .bd-count b{font-family:var(--dots);font-weight:800;font-size:22px;color:#fff;}
+  .lb-badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;}
+  .bd{position:relative;display:flex;gap:14px;align-items:center;padding:14px 16px;background:var(--bg2);border:1px solid var(--border);border-radius:16px;transition:transform .2s,border-color .2s;} .bd:hover{transform:translateY(-2px);border-color:var(--border2);} .bd.off{border-style:dashed;} .bd.off b,.bd.off span{opacity:.6}
+  .bd.r-e{border-color:rgba(176,124,255,.4);} .bd.r-s{border-color:rgba(255,170,60,.45);background:linear-gradient(135deg,rgba(255,170,60,.07),var(--bg2));}
+  .bdg{flex-shrink:0;width:46px;height:54px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45));} .bd.r-e .bdg{filter:drop-shadow(0 0 10px rgba(176,124,255,.5));} .bd.r-s .bdg{filter:drop-shadow(0 0 10px rgba(255,170,60,.55));} .bd.off .bdg{filter:none}
+  .bd b{display:block;color:#fff;font-size:14px;font-weight:600;} .bd span{display:block;font-size:12.5px;color:var(--text3);line-height:1.4;} .bd em{display:block;font-style:normal;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);margin-top:3px;} .bd.r-e em{color:#c9a8ff} .bd.r-s em{color:#ffb866} .bd.r-r em{color:#8ec1ff}
+  .bdg-sm{width:22px;height:26px;vertical-align:middle;margin-right:6px;}
   .lb-list{display:flex;flex-direction:column;gap:6px;}
   .lb-row{display:grid;grid-template-columns:52px 1fr auto auto;gap:14px;align-items:center;padding:12px 18px;background:var(--bg2);border:1px solid var(--border);border-radius:14px;} .lb-row.me{border-color:#fff;}
   .lb-row .r{font-family:var(--dots);font-weight:800;font-size:22px;color:var(--text2);letter-spacing:.02em;}
@@ -796,9 +803,6 @@
   .lb-me-tag{font-size:11px;font-weight:700;color:#000;background:#fff;border-radius:999px;padding:1px 8px;margin-left:8px;}
   .lb-empty{color:var(--text3);text-align:center;padding:46px 10px;font-size:15px;line-height:2;} .lb-empty .spark{position:static;display:block;margin:0 auto 14px;width:30px;height:30px;} .lb-empty .kk{display:block;font-family:var(--mono);color:#a48bff;} .lb-empty .kk b{color:#fff;font-weight:500;}
   .lb-badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-top:6px;}
-  .bd{position:relative;display:flex;gap:12px;align-items:center;padding:14px 16px;background:var(--bg2);border:1px solid var(--border);border-radius:16px;} .bd.off{opacity:.5;border-style:dashed;}
-  .bd .ic{flex-shrink:0;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#8f5cff,#ff4fd8 55%,#ff8a3d);color:#000;} .bd.off .ic{background:#26262b;color:var(--text3);} .bd .ic .spark{position:static;width:18px;height:18px;animation:none;fill:#000;}
-  .bd b{display:block;color:#fff;font-size:14px;font-weight:600;} .bd span{font-size:12.5px;color:var(--text3);line-height:1.4;}
   .qz-daily{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:22px;padding:18px 22px;background:var(--bg2);border:1px solid var(--border);border-radius:18px;position:relative;overflow:hidden;}
   .qz-daily::before{content:'';position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(rgba(255,255,255,.08) 1px,transparent 1.3px);background-size:9px 9px;-webkit-mask-image:linear-gradient(100deg,transparent 45%,#000);mask-image:linear-gradient(100deg,transparent 45%,#000);} .qz-daily>*{position:relative;}
   .qz-daily .t{flex:1;min-width:200px;} .qz-daily .t b{display:block;color:#fff;font-size:17px;font-weight:600;letter-spacing:-.02em;} .qz-daily .t span{font-size:13.5px;color:var(--text2);}
@@ -1434,6 +1438,7 @@ ST = S0 * np.<span class="f">exp</span>((mu - <span class="n">0.5</span>*sigma**
       <div class="lb-me" id="lb-me"></div>
       <div id="lb-body"><div class="lb-empty">Chargement&#8230;</div></div>
       <div class="qz-hr" style="margin-top:34px"><h3 class="qz-h">Tes succ&#232;s</h3></div>
+      <div class="lb-bdf" id="lb-bdf"></div>
       <div class="lb-badges" id="lb-badges"></div>
     </div>
 
@@ -1577,7 +1582,9 @@ async function loadProgress(){
   try{
     const [p,s]=await Promise.all([rpc('my_progress'),rpc('my_stats')]);
     userProgress={};p.forEach(r=>{userProgress[r.question_id]={seen:true,correct:!!r.correct_ever,attempts:r.attempts};});
-    gami={...GAMI0,...s};renderGradeMenu();
+    gami={...GAMI0,...s};
+    try{gami.x=await rpc('my_extra');}catch(e){gami.x={};}   // indicateurs des blasons (add_profile.sql)
+    renderGradeMenu();
   }catch(e){userProgress={};gami={...GAMI0};if(e.message==='MISSING_SQL')sqlMissing();else console.warn('Progression non chargée',e);}
 }
 
@@ -2350,7 +2357,7 @@ function showResults(){
   else{vs.textContent='';vs.className='rs-vs';}
   document.getElementById('rs-note').textContent='';
   {const g=gradeOf(gami.xp_total),up=g.i>(state.gradeBefore??g.i),nb=[...badgeSet()].filter(id=>!(state.badges||new Set()).has(id));
-   document.getElementById('rs-grade2').innerHTML=`<div>${up?`<span class="up">Promotion ! </span>`:''}<b>${libEsc(g.name)}</b> · ${(gami.xp_total||0).toLocaleString('fr-FR')} XP</div><div class="lb-gbar"><i style="width:${g.pct}%"></i></div><div style="font-size:12.5px;color:var(--text3)">${g.next?`Encore ${g.left} XP avant ${libEsc(g.next)}`:'Grade maximum atteint'}</div>`+(nb.length?`<div class="rs-new">Succès débloqué${nb.length>1?'s':''} : ${nb.map(id=>libEsc(BADGES.find(b=>b[0]===id)[1])).join(', ')}</div>`:'')+(state.daily?`<div class="rs-new"><button class="lib-link" onclick="lbOpen('daily')">Voir le classement du jour →</button></div>`:'');
+   document.getElementById('rs-grade2').innerHTML=`<div>${up?`<span class="up">Promotion ! </span>`:''}<b>${libEsc(g.name)}</b> · ${(gami.xp_total||0).toLocaleString('fr-FR')} XP</div><div class="lb-gbar"><i style="width:${g.pct}%"></i></div><div style="font-size:12.5px;color:var(--text3)">${g.next?`Encore ${g.left} XP avant ${libEsc(g.next)}`:'Grade maximum atteint'}</div>`+(nb.length?`<div class="rs-new">Succès débloqué${nb.length>1?'s':''} : ${nb.map(id=>{const b=BADGES.find(x=>x[0]===id);badgeDefs();return badgeSVG(b,true).replace('class="bdg ','class="bdg bdg-sm ')+libEsc(b[1]);}).join(' &nbsp; ')}</div>`:'')+(state.daily?`<div class="rs-new"><button class="lib-link" onclick="lbOpen('daily')">Voir le classement du jour →</button></div>`:'');
    renderGradeMenu();if(up||nb.length)setTimeout(()=>sparkBurst(document.getElementById('rs-ring')),600);}
   const ring=document.getElementById('ring-fill');ring.style.transition='none';ring.style.strokeDashoffset=440;void ring.getBoundingClientRect();ring.style.transition='';
   setTimeout(()=>{const c=2*Math.PI*70;ring.style.strokeDasharray=c;ring.style.strokeDashoffset=c*(1-pct/100);},200);
@@ -2805,28 +2812,80 @@ function gradeOf(xp){
   return {i,name:g[0],min:g[1],next:nx?nx[0]:null,nextMin:nx?nx[1]:null,pct:nx?Math.round((xp-g[1])/(nx[1]-g[1])*100):100,left:nx?nx[1]-xp:0};
 }
 function badgeCtx(){
-  const ps=Object.entries(userProgress),themes=new Map();
+  const ps=Object.entries(userProgress),themes=new Map(),x=gami.x||{};
   libAll().forEach(q=>{const k=q.cat+'|'+q.topic;const t=themes.get(k)||{n:0,ok:0};t.n++;if(userProgress[q.id]?.correct)t.ok++;themes.set(k,t);});
   const cats=new Set(libAll().filter(q=>userProgress[q.id]).map(q=>q.cat));
-  return {mastered:gami.mastered||0,answered:gami.answered||ps.length,streak:gami.streak||0,xp:gami.xp_total||0,
-    themeFull:[...themes.values()].some(t=>t.n>=3&&t.ok===t.n),fixed:ps.filter(([,p])=>p.attempts>1&&p.correct).length,cats:cats.size};
+  return {mastered:gami.mastered||0,answered:gami.answered||ps.length,streak:gami.streak||0,xp:gami.xp_total||0,grade:gradeOf(gami.xp_total).i,
+    themesDone:[...themes.values()].filter(t=>t.n>=3&&t.ok===t.n).length,fixed:ps.filter(([,p])=>p.attempts>1&&p.correct).length,cats:cats.size,
+    hard:x.hard||0,night:!!x.night,weekend:!!x.weekend,run:x.best_run||0,marathon:x.marathon||0,dAny:!!x.daily_any,dPerf:!!x.daily_perfect,
+    podium:localStorage.getItem('arb_podium_'+(currentUser?.email||''))==='1'};
 }
+// [id, nom, description, test, rareté (c/r/e/s), glyphe, indice (secrets)]
+const RARITY={c:'Commun',r:'Rare',e:'Épique',s:'Secret'};
 const BADGES=[
-  ['first','Premier pas','Réponds à ta première question',c=>c.answered>=1],
-  ['m10','10 maîtrisées','Réussis 10 questions',c=>c.mastered>=10],
-  ['m50','50 maîtrisées','Réussis 50 questions',c=>c.mastered>=50],
-  ['m100','Centurion','Réussis 100 questions',c=>c.mastered>=100],
-  ['s3','Série de 3','3 jours d’affilée',c=>c.streak>=3],
-  ['s7','Série de 7','7 jours d’affilée',c=>c.streak>=7],
-  ['theme','Thème complet','Réussis toutes les questions d’un thème (3 minimum)',c=>c.themeFull],
-  ['fix','Chasseur d’erreurs','Re-réussis 3 questions ratées',c=>c.fixed>=3],
-  ['all','Touche-à-tout','Réponds dans 3 catégories',c=>c.cats>=3],
-  ['analyst','Analyst','Atteins le grade Analyst',c=>c.xp>=300]
+  ['first','Premier pas','Réponds à ta première question',c=>c.answered>=1,'c','star'],
+  ['m10','10 maîtrisées','Réussis 10 questions',c=>c.mastered>=10,'c','book'],
+  ['all','Touche-à-tout','Réponds dans 3 catégories',c=>c.cats>=3,'c','globe'],
+  ['s3','Série de 3','3 jours d’affilée',c=>c.streak>=3,'c','flame'],
+  ['analyst','Analyst','Atteins le grade Analyst',c=>c.grade>=2,'c','chart'],
+  ['daily','Premier défi','Joue un défi du jour',c=>c.dAny,'c','cal'],
+  ['m50','50 maîtrisées','Réussis 50 questions',c=>c.mastered>=50,'r','book'],
+  ['m100','Centurion','Réussis 100 questions',c=>c.mastered>=100,'r','trophy'],
+  ['s7','Série de 7','7 jours d’affilée',c=>c.streak>=7,'r','flame'],
+  ['theme','Thème complet','Réussis toutes les questions d’un thème (3 minimum)',c=>c.themesDone>=1,'r','target'],
+  ['hard10','Têtes brûlées','Réussis 10 questions difficiles',c=>c.hard>=10,'r','bolt'],
+  ['fix','Chasseur d’erreurs','Re-réussis 3 questions ratées',c=>c.fixed>=3,'r','eye'],
+  ['vp','VP','Atteins le grade VP',c=>c.grade>=4,'r','chart'],
+  ['dperf','Défi parfait','5/5 au défi du jour',c=>c.dPerf,'r','bulb'],
+  ['m250','Encyclopédie','Réussis 250 questions',c=>c.mastered>=250,'e','gem'],
+  ['s30','Inarrêtable','30 jours d’affilée',c=>c.streak>=30,'e','flame'],
+  ['theme3','Spécialiste','Complète 3 thèmes',c=>c.themesDone>=3,'e','target'],
+  ['md','MD / Partner','Atteins le grade maximum',c=>c.grade>=6,'e','crown'],
+  ['podium','Podium','Sois dans le top 3 du classement de la semaine',c=>c.podium,'e','trophy'],
+  ['night','Noctambule','Réponds entre minuit et 5 h',c=>c.night,'s','moon','Les marchés ne dorment jamais…'],
+  ['weekend','Week-end warrior','Réponds un samedi et un dimanche de suite',c=>c.weekend,'s','rocket','Pas de repos le week-end…'],
+  ['run10','Sans faute','10 bonnes réponses d’affilée',c=>c.run>=10,'s','gem','Une série parfaite…'],
+  ['marathon','Marathon','30 réponses en une seule journée',c=>c.marathon>=30,'s','bolt','Un effort hors du commun…'],
+  ['collect','Collectionneur','Débloque 15 blasons',c=>c.badges>=15,'s','key','Le vrai joueur les veut tous…']
 ];
-const badgeSet=()=>{const c=badgeCtx();return new Set(BADGES.filter(b=>b[3](c)).map(b=>b[0]));};
+const BADGE_GLYPH={
+  star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+  flame:'<path d="M12 2.5c.8 3.8 5.2 5.6 5.2 10.3a5.2 5.2 0 01-10.4 0c0-2.2 1-3.6 2.2-4.8.1 2 1 3 2 3.2-.6-3.2.1-5.6 1-8.7z"/>',
+  book:'<path d="M3.5 5.5H10a2 2 0 012 2v12a2 2 0 00-2-2H3.5zM20.5 5.5H14a2 2 0 00-2 2v12a2 2 0 012-2h6.5z"/>',
+  target:'<circle cx="12" cy="12" r="8.5" fill="none" stroke-width="2"/><circle cx="12" cy="12" r="4.6" fill="none" stroke-width="2"/><circle cx="12" cy="12" r="1.6"/>',
+  crown:'<path d="M3 8.5l4.5 4 4.5-7 4.5 7 4.5-4-2 10.5H5z"/>',
+  bolt:'<path d="M13.5 2L4.5 13.5h6.5l-1.2 8.5 9.2-11.8h-6.7z"/>',
+  moon:'<path d="M20 14.5A8.5 8.5 0 119.5 4a7 7 0 0010.5 10.5z"/>',
+  trophy:'<path d="M7 3.5h10V9a5 5 0 01-10 0z"/><path d="M7 5.5H3.8A3.2 3.2 0 007 10M17 5.5h3.2A3.2 3.2 0 0117 10" fill="none" stroke-width="1.8"/><path d="M11 14h2v4h-2zM7.5 20.5h9v-2h-9z"/>',
+  chart:'<path d="M4 19.5V4.5" fill="none" stroke-width="2"/><path d="M4 19.5h16" fill="none" stroke-width="2"/><path d="M7.5 15l3.5-4.5 3 2.5 5-6.5" fill="none" stroke-width="2.2"/>',
+  gem:'<path d="M7 4h10l4 5.5-9 10.5L3 9.5z"/>',
+  globe:'<circle cx="12" cy="12" r="8.5" fill="none" stroke-width="2"/><path d="M3.5 12h17M12 3.5c3 3.3 3 13.7 0 17M12 3.5c-3 3.3-3 13.7 0 17" fill="none" stroke-width="1.6"/>',
+  eye:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" fill="none" stroke-width="2"/><circle cx="12" cy="12" r="3"/>',
+  bulb:'<path d="M12 3a6 6 0 00-3.5 10.9V17h7v-3.1A6 6 0 0012 3z"/><path d="M9.5 20h5M10.5 22h3" fill="none" stroke-width="1.8"/>',
+  cal:'<rect x="4" y="5.5" width="16" height="14.5" rx="2.5" fill="none" stroke-width="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4" fill="none" stroke-width="2"/><circle cx="12" cy="15" r="1.7"/>',
+  rocket:'<path d="M12 2.5c3.5 2 5 6 4.2 10.5H7.8C7 8.500 8.500 4.500 12 2.500z"/><path d="M7.800 13l-3 3.500 3.200-.5zM16.200 13l3 3.500-3.200-.5z"/><path d="M10 15.500h4l-2 5.500z"/>',
+  key:'<circle cx="8" cy="12" r="4.200" fill="none" stroke-width="2.200"/><path d="M12 12h9M18 12v3.500M15 12v2.500" fill="none" stroke-width="2.200"/>'
+};
+function badgeSVG(b,on){
+  const r=on?b[4]:'off',g=BADGE_GLYPH[b[5]]||'';
+  return `<svg class="bdg r-${r}" viewBox="0 0 48 56" aria-hidden="true"><path d="M24 2.500l19 6v16.500c0 14-8 23.500-19 29C13 48.500 5 39 5 25V8.500z" fill="url(#bgr-${r})" stroke="rgba(255,255,255,${on?.45:.18})" stroke-width="1.5"/><path d="M24 7l14.500 4.600V25c0 11-6 18.600-14.500 23.200C15.500 43.600 9.500 36 9.500 25V11.600z" fill="none" stroke="rgba(0,0,0,.28)" stroke-width="1"/><g transform="translate(12 13)" fill="${on?'#0b0b0e':'#5d5d66'}" stroke="${on?'#0b0b0e':'#5d5d66'}" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" fill-opacity="${on?.88:.9}">${on?g:'<rect x="5" y="10.500" width="14" height="9.500" rx="2"/><path d="M8 10.500V8a4 4 0 018 0v2.500" fill="none" stroke-width="2"/>'}</g></svg>`;
+}
+let bdgDefs=false;
+function badgeDefs(){
+  if(bdgDefs)return;bdgDefs=true;
+  const d=(id,a,b)=>`<linearGradient id="bgr-${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
+  document.body.insertAdjacentHTML('beforeend',`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${d('c','#e6e7ee','#8f909c')+d('r','#6fb2ff','#3b6dff')+d('e','#b07cff','#ff4fd8')+d('s','#ffd166','#ff7a3d')+d('off','#2a2a30','#1c1c20')}</defs></svg>`);
+}
+const badgeSet=()=>{const c=badgeCtx();let s=new Set(BADGES.filter(b=>b[0]!=='collect'&&b[3](c)).map(b=>b[0]));c.badges=s.size;if(BADGES.find(b=>b[0]==='collect')[3](c))s.add('collect');return s;};
+let bdFilter='';
 function renderBadges(){
-  const on=badgeSet(),box=document.getElementById('lb-badges');if(!box)return;
-  box.innerHTML=BADGES.map(([id,n,d])=>`<div class="bd${on.has(id)?'':' off'}"><span class="ic">${on.has(id)?SPARK_SVG:LOCK_SVG}</span><div><b>${libEsc(n)}</b><span>${libEsc(d)}</span></div></div>`).join('');
+  const on=badgeSet(),box=document.getElementById('lb-badges');if(!box)return;badgeDefs();
+  const fl=document.getElementById('lb-bdf');
+  if(fl)fl.innerHTML=`<span class="bd-count"><b>${on.size}</b> / ${BADGES.length}</span>`+[['','Tous'],['c','Communs'],['r','Rares'],['e','Épiques'],['s','Secrets']].map(([k,n])=>`<button data-k="${k}" class="${bdFilter===k?'on':''}">${n}</button>`).join('');
+  box.innerHTML=BADGES.filter(b=>!bdFilter||b[4]===bdFilter).map(b=>{
+    const u=on.has(b[0]),sec=b[4]==='s'&&!u;
+    return `<div class="bd${u?'':' off'} r-${u?b[4]:'off'}" title="${libEsc(RARITY[b[4]])}">${badgeSVG(b,u)}<div><b>${sec?'???':libEsc(b[1])}</b><span>${libEsc(sec?(b[6]||'Secret'):b[2])}</span><em>${libEsc(RARITY[b[4]])}</em></div></div>`;
+  }).join('');
 }
 function renderGradeMenu(){
   const g=gradeOf(gami.xp_total);let el=document.getElementById('hd-grade');
@@ -2864,7 +2923,7 @@ async function renderLeaderboard(){
   try{
     const rows=lb.tab==='daily'?await rpc('daily_board'):await rpc('leaderboard',{period:lb.tab,cat:lb.cat||null,lim:10});
     if(tok!==lb.tok)return;   // un clic plus récent a pris le relais
-    lb.rows=rows;body.classList.remove('lb-busy');renderLbBody();body.style.minHeight='';renderLbMe();
+    lb.rows=rows;if(lb.tab==='week'&&!lb.cat){const m=rows.find(r=>r.me);if(m&&m.rnk<=3&&currentUser)localStorage.setItem('arb_podium_'+currentUser.email,'1');}body.classList.remove('lb-busy');renderLbBody();body.style.minHeight='';renderLbMe();
   }catch(e){
     if(tok!==lb.tok)return;body.classList.remove('lb-busy');body.style.minHeight='';lb.rows=[];
     document.getElementById('lb-body').innerHTML=`<div class="lb-empty"><span class="kk">{ <b>erreur</b> }</span>${libEsc(e.message==='MISSING_SQL'?'Base à mettre à jour : exécute supabase/add_gamification.sql dans le SQL Editor.':e.message)}</div>`;
@@ -2897,6 +2956,7 @@ function renderLbMe(){
   requestAnimationFrame(()=>ditherChart(document.getElementById('lb-dith'),v,{max:Math.max(20,...v)}));
 }
 (function(){
+  document.getElementById('lb-bdf').addEventListener('click',e=>{const b=e.target.closest('button');if(b){bdFilter=b.dataset.k;renderBadges();}});
   document.getElementById('lb-tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){lb.tab=b.dataset.t;renderLeaderboard();}});
   document.getElementById('lb-cats').addEventListener('click',e=>{const b=e.target.closest('button');if(b){lb.cat=b.dataset.c;renderLeaderboard();}});
 })();
