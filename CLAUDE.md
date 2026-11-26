@@ -19,7 +19,7 @@ Arbitrage/
 │   └── front.html          ← App principale (FICHIER UNIQUE — tout est ici)
 ├── backend/
 │   ├── questions.csv       ← CSV source des questions (140 lignes, séparateur ;)
-│   ├── quizz_engine/       ← App Django (modèles, API Django Ninja)
+│   ├── quizz_engine/       ← App Django LEGACY : ses migrations définissent les tables quizz_engine_* (API Ninja non utilisée par le front)
 │   └── core/               ← Settings Django
 ├── import_questions.py     ← Script d'import CSV en masse → Supabase (nécessite SUPABASE_SERVICE_KEY)
 ├── supabase/schema.sql     ← Schéma + RLS du projet Supabase (à exécuter dans SQL Editor d'un projet vierge)
@@ -43,115 +43,102 @@ La transition est gérée par les classes CSS `.page-out` et `.page-in`.
 
 ### Écrans dans #page-app
 ```
-#screen-welcome     ← Accueil avec sélection de catégorie
-#screen-revision    ← Mode révision (questions dépliables, explication seule — pas de QCM)
-#screen-explorer    ← Explorateur de thèmes
+#screen-dashboard   ← ACCUEIL après connexion : dashboard marché modulable (design + layout, données d'exemple)
+#screen-welcome     ← Onglet QUIZ : sélection de catégorie
+#screen-library     ← BIBLIOTHÈQUE (ex-Révision + Thèmes) : filtres, questions dépliables, vue Thèmes, quiz sur sélection
 #screen-quiz        ← Quiz interactif avec timer
 #screen-results     ← Résultats après quiz
 #screen-leaderboard ← Classement global + par catégorie
 #screen-admin       ← Panneau admin : ajout de questions directement en base
 ```
 
-### Navigation (onglets en haut)
+### Navigation et header (v2, style jetbrains.com)
 ```
-QUIZ | RÉVISION | THÈMES | CLASSEMENT | + ADMIN
+Logo | Marchés  Quiz  Bibliothèque  Classement          [Rechercher ⌘K] [Passer Pro] (KC)
 ```
-L'onglet ADMIN est affiché en or. À terme, le masquer pour les non-dev via `updateUserUI()` selon `currentUser.plan`.
+- Header **collant** (`#app-header`, fond noir translucide + flou, bordure au défilement via `#page-app` scroll), liens en **Inter 15 px** casse normale (classe `.nav-tab`, ids `nav-…` inchangés, actif = blanc + trait), burger ≤ 980 px (`toggleNavMenu`).
+- **Passer Pro** (`#btn-upgrade`) : pilule sombre à contour dégradé, Free seulement. **Avatar** à initiales (`renderAccount()`) + menu (`#hd-menu` : nom, e-mail, plan, Mon espace, Classement, **Admin** (`#nav-admin`, admin seulement), Passer Pro, Se déconnecter).
+- **Recherche globale** : bouton du header et Ctrl/Cmd K → `window.dashSearch()` (palette du dashboard) depuis n'importe quel écran.
+- `#page-app.page-in` n'a plus de `transform` (sinon les éléments `position:fixed` du dashboard — tiroir, détail, palette — défilent avec la page).
 
 ---
 
 ## Design System
 
-### Couleurs CSS (variables dans :root)
+Langage visuel inspiré de **jetbrains.com/fr-fr** : noir + blanc, surfaces pleines `#19191C`, couleur uniquement dans les **tuiles/icônes de catégorie** (dégradés) et le bandeau violet.
+
+### Tokens (variables dans :root)
 ```css
---bg: #03060c          /* Fond principal (mis à jour) */
---bg2: #070b12         /* Fond secondaire (header, cards) */
---bg3: #0d1219         /* Fond tertiaire (inputs, badges) */
---border: rgba(255,255,255,0.08)   /* Bordures */
---gold: #f0b429        /* Couleur accent principale (jaune-or) */
---gold2: #e09800       /* Accent hover */
---gold-dim: rgba(240,180,41,0.10)
---green: #00d97e       /* Correct / positif */
---red: #ff4757         /* Incorrect / négatif */
---blue: #3d9df3
---purple: #a78bfa
---text: rgba(255,255,255,0.70)
---text2: rgba(255,255,255,0.50)
---text3: rgba(255,255,255,0.30)
---white: #ffffff
---glass: rgba(255,255,255,0.03)
+--bg:#000  --bg2:#19191C (header, cartes)  --bg3:#232327
+--border: rgba(255,255,255,.12)  --border-mid:.18  --border2:.28
+--text:.80  --text2:.58  --text3:.38  --white:#fff
+--green:#2ee88f (juste)  --red:#ff5468 (faux)
+--c-market:#ff8a3d  --c-macro:#4d9bff  --c-python:#2ee88f  --c-brain:#b07cff   (+ -a / -b pour les dégradés de tuile)
+--gold/--gold2/--gold-dim  → alias redéfinis en BLANC (plus de jaune)
 ```
 
 ### Typographie
-- `General Sans` — police principale (remplace IBM Plex Mono)
-- `IBM Plex Mono` / `IBM Plex Sans` — plus utilisées
+- `Inter` — texte (repli officiel de JetBrains Sans), titres 600, espacement serré (`letter-spacing:-0.03em`)
+- `JetBrains Mono` — labels, boutons, chiffres, timer, badges (majuscules, `letter-spacing:.1em`)
+- `Doto` (matrice de points) — mot-marque « arbitrage » du hero uniquement
+- Google Fonts (Inter, JetBrains Mono, Doto). General Sans / IBM Plex ne sont plus utilisées.
+
+### Composants
+- Boutons principaux : pill **blanche** texte noir, hover → contour blanc ; nav/onglets/difficulté/classement : **segmented control** (pill blanche = actif)
+- Cartes : `#19191C`, bordure 1 px, rayon 16 px, pas de blur
+- **Médaillon rond** (`.tile` + `.t-market|macro|python|brain|nb|dash`) : disque à dégradé, disque noir intérieur, 2 lettres mono (MK, MC, PY, BR, QZ, RV, TH, CL, NB, DB) et petite barre blanche. Variante `.tile.sm` (30 px) pour les badges.
+- **Section scroll** `#showcase` (`.sc-item` à gauche avec un **rail continu** `.sc-rail` — remplissage dégradé + pastille qui suivent la position de scroll via `--p` —, `.sc-panel` à droite en sticky avec badge lumineux + fausse fenêtre `.win`) : un `IntersectionObserver` (rootMargin -45 %) active l'item centré et son panneau. Panneaux : Quiz, Bibliothèque, Classement, Notebooks (GBM simulé, « Bientôt »), Dashboard (données d'exemple, « Bientôt »).
+- **Bandeau `.firms`** « Prépare tes entretiens chez » : défilement CSS infini (`@keyframes marquee`, pause au survol), généré en JS : logo `frontend/logos/<slug>.png` (affiché en blanc) s'il existe, sinon nom en texte ; mention « aucune affiliation ».
+- **Marque Premium** `.pmark` : petit disque dégradé avec un **Γ** (gamma : lettre des options et glyphe du logo). Remplace tout emoji (⭐) dans l'UI.
+- **Touches de couleur** : `.hl` (texte dégradé violet→rose→orange), chiffres `.big-num.n1-n4` aux dégradés de catégories, accolades `{ }` violettes, étincelles `.spark` (dégradé `#g-spark`), pastilles de couleur dans les `.chip`.
+- Titres de section de la landing : `.sec-kicker` (`{candidats}`) + `.sec-title` géant ; `.reveal` = apparition au scroll (IntersectionObserver)
+- Bandeau violet `.top-banner` (fermable) sur la landing
 
 ### Logo
-- Fichier : `frontend/logo.png` (fond transparent)
-- Référencé en HTML avec `src="logo.png?v=2"` (cache-busting)
-- Dans le header app : `height: 58px`
-- Dans le header login : `width: 187px; height: auto`
-- **Attention** : le chemin doit être `src="logo.png"` (relatif à `front.html`), **pas** `src="frontend/logo.png"`
+- `frontend/logo-white.png` (recadré, fond transparent, blanc) référencé `src="logo-white.png?v=3"` ; hauteur 22 px dans les deux headers. L'ancien `logo.png` (jaune) est conservé mais n'est plus utilisé.
+- Le chemin doit rester `logo-white.png` (relatif à `front.html`).
 
 ---
 
 ## Architecture visuelle (fond + animations)
 
-### Fond commun aux deux pages — Deep Market Nebula
-Les deux pages (`#page-login` et `#page-app`) ont `background: transparent`.
-Le fond est rendu par une `<div class="nebula-bg">` placée directement dans `<body>` (z-index:1), **avant** les deux divs de page.
-
-```css
-/* Couche statique : 4 gradients elliptiques colorés + linear-gradient de base */
-.nebula-bg { background: radial-gradient(or) + radial-gradient(bleu) + ... + linear-gradient(#03060c→#060b14); }
-
-/* Couche animée : pseudo-élément ::after qui cross-fade en 28s */
-.nebula-bg::after { animation: nebulaShift 28s ease-in-out infinite; }
-@keyframes nebulaShift { 0%,100%{opacity:0} 50%{opacity:1;transform:scale(1.06)} }
-```
-
-### Surface de vol WebGL — login uniquement
-- `<canvas id="volsurface-canvas">` est à l'intérieur de `#page-login` (z-index:0 dans ce contexte)
-- `background: transparent`, WebGL initialisé avec `alpha:true, premultipliedAlpha:false`, `clearColor(0,0,0,0)` → la nebula est visible entre les zones vides du mesh
-- Caméra en orbite : `angle = t * 0.14`, `camH = 2.1 + sin(t*0.11)*0.55`, `camDist = 4.6 + sin(t*0.07)*0.5`
-- Un `MutationObserver` stoppe l'animation (`cancelAnimationFrame`) quand `#page-login` reçoit la classe `page-out`
-
-### Lueurs sporadiques — communes aux deux pages
-6 divs `.glow-spot` (`.gs1`→`.gs6`) dans `<body>` au z-index:60 (au-dessus des deux pages).
-- Blanches : `rgba(255,255,255,0.20)`, `mix-blend-mode: screen` (effet d'éclaircissement)
-- Grandes (200–420px), formes non-circulaires (width ≠ height)
-- **Une seule animation par spot** : `@keyframes gsWave` fusionne opacité + morphing border-radius + scale
-- `ease-in-out` sur toute la keyframe → courbe sinusoïdale douce, zéro scintillement
-- `will-change: opacity, transform` pour compositing GPU
-- Délais décalés (0s→15s) et durées variées (16s→29s) : elles n'apparaissent jamais en même temps
-
-```css
-@keyframes gsWave {
-  0%  { opacity:0;    transform:scale(0.88); border-radius:58% 42% 62% 38% / 48% 64% 36% 52%; }
-  50% { opacity:0.42; transform:scale(1.06); border-radius:44% 56% 48% 52% / 64% 38% 60% 40%; }
-  100%{ opacity:0;    transform:scale(0.88); border-radius:58% 42% 62% 38% / 48% 64% 36% 52%; }
-}
-```
+- Fond **noir uni** ; `#page-login` ajoute une grille de points très discrète (radial-gradient). Plus de nébuleuse ni de lueurs `.glow-spot`.
+- **Surface de vol WebGL** : `<canvas id="volsurface-canvas">` dans `.hero-visual` (cadre arrondi sous le hero). Rendu en **basse résolution** (`PX = 4` px CSS par pixel, `image-rendering:pixelated`) avec **tramage de Bayer 4×4** et palette noir → bleu → blanc : look pixelisé façon hero JetBrains. **Carrousel de 5 vues** (bulles + flèches, auto 9 s, glissement/clavier/molette, pause au survol et hors écran) : surface de vol, Gamma d'un call, courbe des taux (Nelson-Siegel) en WebGL (`uMode`), Monte Carlo et frontière efficiente (8 actifs, CML, tangent, min-variance) en canvas 2D `#viz2d` tramé avec la même palette. Caméra en orbite ; un `MutationObserver` stoppe l'animation quand `#page-login` reçoit `page-out` ; `prefers-reduced-motion` → une seule image.
+- `@media (prefers-reduced-motion)` coupe animations et transitions.
 
 ### Structure HTML du body
 ```html
 <body>
-  <div class="nebula-bg"></div>          <!-- fond, z-index:1 -->
-  <div class="glow-spot gs1"></div>      <!-- lueurs, z-index:60 -->
-  ...
-  <div class="glow-spot gs6"></div>
-
-  <div id="page-login">                  <!-- z-index:50, background:transparent -->
-    <canvas id="volsurface-canvas"></canvas>
-    <div class="login-video-overlay"></div>
-    ...
+  <div id="page-login">                  <!-- z-index:50, fond noir + grille de points -->
+    <div class="top-banner">…</div>
+    <header class="login-header">…</header>
+    <div class="login-body"><div class="login-wrap">
+      hero + .hero-visual (canvas WebGL) + chiffres + features + équipe + auth
+    </div></div>
   </div>
 
-  <div id="page-app">                    <!-- z-index:40, background:transparent -->
+  <div id="page-app">                    <!-- z-index:40, fond noir -->
     ...
   </div>
 </body>
 ```
+
+
+---
+
+## Dashboard marché (`#screen-dashboard`)
+Accueil après connexion (`goHome()`/`finishLogin()` → `showNav('dashboard')`). Terminal de chiffres : tableaux/matrices denses, **cellules qui clignotent à chaque tick**, courbe seulement au clic. **Données et ticks SIMULÉS** (pastille « Simulation »).
+- **Un seul espace personnel à pages nommées** (onglets en haut : double-clic = renommer, `⋯` = renommer/dupliquer/déplacer/supprimer, `+` = page vide ou modèle **Actions** / **Macro**). Plus de KPI ni de ruban. Grille 12 colonnes (Éditer : glisser, redimensionner, retirer ; `+ Widget` = galerie, un widget peut être posé plusieurs fois). État : `localStorage['arb_dash_v3_'+email]` = `{pages:[{id,name,tpl,items:[{uid,type,x,y,w,h,cfg}]}],active}`. ≤ 900 px : colonne unique.
+- **Widgets configurables** : `cfg` par instance. `+` dans l'en-tête → sélecteur cherchable (ticker/nom, ↑↓ Entrée) ; `×` au survol d'une ligne. Listes de symboles (`cfg.syms`) : indices, matières, crédit, vol, watchlist (tout instrument), corrélations ; govies (`cfg.ctry`, `cfg.mats`), fx-matrix (`cfg.ccys`) ; heatmap et movers ont un sélecteur d'indice (`cfg.index` : SP, NQ, CAC, DAX, FTSE, STX). Heatmap = treemap (surface = capitalisation, couleur = variation).
+- **Catalogue** `CAT_RAW` (~150 actions US + Europe, valeurs fictives) → symboles `EQ.<TICKER>` ; `members(indice)` ; recherche `search(q,types)`.
+- **Bandeau d'en-tête `#mk-strip`** : bandeau « À la une » (titres qui défilent, pause au survol, point rouge = flash, clic → fiche de l'instrument) + cartes Marchés ouverts/fermés (5 places, horloges `Intl`, horaires indicatifs), Prochain événement (compte à rebours depuis `EVS`) et Humeur du marché (score risk-on/off). News **simulées** : `NewsFeed.setAdapter({connect(push){ push({id,ts,title,tag,imp,sym,src}) }, disconnect(){}})` pour brancher une source sous licence. Free = news avec **15 min de retard**, Pro = temps réel. Le widget Actualités lit le même flux.
+- **Ctrl/Cmd + K** : palette (instruments, ajout de widget, pages). Fiche action : fondamentaux simulés. **Lien quiz** : bouton « S'entraîner » (fiche) et widget `quiz-market` → `quizFor(sym)` (table `QT` sujet → thèmes, appelle `startThemeQuiz`).
+- **Limites Free / Pro** (`LIM`, interface seulement) : **1 page, 5 widgets, 15 instruments ajoutés** ; dépassement → fenêtre « Passe en Pro » (`buyPremium()`). Modèle de départ unique `TPL.start` (Watchlist, Indices, Taux souverains, Devises, Heatmap) ; modèles Actions/Macro et pages multiples réservés Pro.
+- **Drapeaux** : `ctryOf(sym)` → code pays/zone, `iconOf(sym)` (drapeau CSS ou logo), `nameOf(sym)` ; présents sur taux, crédit, indices, vol, swaps, inflation, taux directeurs, calendrier, FX. **Swaps** par taux de référence (`SWC` : Euribor 3M/6M, €STR, SOFR, SONIA, SARON, TONA, CORRA, AONIA). Tous les widgets ont un `+` (listes via `cands/add/rm`, `dualPick` pour les matrices ; banques centrales, pays du calendrier, thèmes d'actualités).
+- **Logos d'actions** : `DOM` (ticker → domaine) + `LOGO_PROVIDER(domaine)` (par défaut favicons Google, sans clé ; pour la vente, passer à logo.dev/Brandfetch avec clé publique et vérifier les conditions d'usage). Repli : pastille à initiales. Seuls des noms de domaine d'entreprises sont envoyés au service.
+- Moteur `Feed` + registre `S` (symboles `IDX.*`, `GOV.<pays>.<mat>`, `X.<base><cotée>` dérivés de `FX.<devise>`, `CMD.*`, `CRD.*`, `VOL.*`, `SWP.*`, `BE.*`, `EQ.*`, `SEC.*`). Couleur vert/rouge = dernier vs ouverture ; flash WAAPI à chaque tick ; mises à jour batchées (rAF). **Seuls les symboles affichés tiquent** (`wanted`, recalculé par `reindex()`).
+- Cellules vivantes : `data-s="SYM" data-f="last|chg|pct|bp|open|hi|lo"` (+ `data-fl` flash, `data-nc` sans couleur) ; `data-open="SYM"` → `openInstrument(sym)` ; `data-tile` = fond de tuile.
+- **Brancher un vrai flux (à faire)** : `Feed.setAdapter({connect(push){ /* WebSocket → push(sym, prix) */ }, subscribe(syms){ /* n'abonner que ces symboles */ }, disconnect(){}})` à la place de `SimAdapter` ; API de données sous licence (redistribution), + recherche de symboles réelle à la place de `CAT_RAW`. Les historiques (`hist()`) sont aussi simulés.
 
 ---
 
@@ -187,7 +174,7 @@ Les tables questions sont créées par les migrations Django (préfixe `quizz_en
 | `quizz_engine_theme` | Sous-thèmes (options, grecques, taux, obligations...) |
 | `quizz_engine_question` | Questions (id UUID, content, explanation, difficulty, is_premium, category_id, theme_id) |
 | `quizz_engine_choice` | Choix de réponse (text, is_correct, question_id) |
-| `scores` | Scores du leaderboard (email, name, score, total, category, created_at) |
+| `scores` | **Obsolète** (remplacée par `answers` + RPC `leaderboard`) ; plus utilisée par le front |
 
 ### Mapping catégorie Supabase → clé frontend
 ```js
@@ -205,7 +192,7 @@ const CAT_SLUG_MAP = {
 | `profiles` | son propre profil | `name` uniquement (son propre profil) |
 | `category`, `theme` | publique | admin |
 | `question`, `choice` | non-premium : tous ; **premium : Pro/admin seulement** | admin |
-| `scores` | utilisateurs connectés | insert de ses propres scores (`user_id = auth.uid()`, email du JWT) |
+| `scores` | obsolète — voir « Gamification, anti-triche et Classement » |
 Erreur `42501` → le schéma/les policies n'ont pas été appliqués ou l'utilisateur n'est pas connecté/admin.
 
 ---
@@ -266,21 +253,17 @@ python import_questions.py backend/questions.csv
 | `startQuiz()` | Lance un quiz selon catégorie/difficulté |
 | `renderQuestion()` | Affiche la question courante |
 | `showResults()` | Affiche les résultats + appelle submitScore() |
-| `submitScore(data)` | POST vers Supabase /rest/v1/scores |
-| `renderLeaderboard()` | Fetch scores Supabase + affichage classement |
-| `aggregateScores(rows, filterCat)` | Groupe les scores par user, calcule best/avg/count |
+| `renderLeaderboard()` | Classement via RPC `leaderboard` (voir section Gamification) |
 | `renderMyRank(rows)` | Affiche le rang du user courant |
 | `lbSetTab(tab)` | Switche entre onglets Global/Macro/Marché/Python/Brain |
-| `renderRevision()` | Mode révision avec filtres par thème |
-| `revSetCat(el)` | Sélectionne une catégorie (surbrillance couleur par catégorie) |
-| `renderRevisionCards()` | Génère les cards dépliables (affiche explication seule, pas de QCM) |
-| `toggleRevCard()` | Déplie/replie une réponse |
-| `renderThemeExplorer()` | Explorateur de thèmes |
+| `renderLibrary()` / `libRender()` | Bibliothèque : cartes catégories, colonne de filtres (`lib.f` = Sets par groupe : cat, theme, company, job, desk, diff, status ; OU dans un groupe, ET entre groupes, compteurs par facette), liste/Thèmes |
+| `libInitNew()` / `updateNewBadge()` | Balise « Nouveau » : `fq_known_<email>` (ids connus) et `fq_new_<email>` (ids nouveaux non vus) ; 1re visite = rien de nouveau |
+| `libQuiz(qs)` | Quiz sur la sélection (25 max, non vues d'abord) via `startThemeQuiz` |
 | `loadProgress()` / `saveProgress()` | localStorage par user email |
-| `submitNewQuestion(e)` | **async** — crée (POST) ou modifie (PATCH) une question selon le mode actif |
+| `adminSubmit(e)` / `admSaveQuestion(d,id)` | **async** — crée (POST) ou modifie (PATCH + remplacement des choix) une question |
 | `adminSearch(val)` | Filtre les questions en live par mot-clé (titre, contenu, thème), affiche jusqu'à 10 résultats |
-| `adminSelectQuestion(id)` | Charge une question dans le formulaire et passe en mode édition |
-| `adminCancelEdit()` | Remet le formulaire en mode création |
+| `adminSelectQuestion(id)` / `adminOpen(id,origin)` | Charge une question dans l'éditeur (choix non mélangés depuis la base) ; `adminOpen` vient aussi du crayon / bouton « + Question » de la Bibliothèque |
+| `adminNew()` | Remet l'éditeur en mode création |
 | `showAdmFeedback(msg, ok)` | Affiche un message de succès/erreur dans le formulaire admin |
 
 ---
@@ -310,6 +293,9 @@ choice_1;is_correct_1;choice_2;is_correct_2;choice_3;is_correct_3;choice_4;is_co
 
 ## État d'avancement du projet
 
+### Tests
+`cd tests && npm i && npm test` : smoke test navigateur (Chrome local via playwright-core, `tests/mock.js` simule Supabase) ; `supabase/recette.sql` pour la base.
+
 ### Fait ✅
 - SPA complète avec login + 7 écrans (+ admin)
 - Transitions CSS entre pages (translateY)
@@ -336,6 +322,7 @@ choice_1;is_correct_1;choice_2;is_correct_2;choice_3;is_correct_3;choice_4;is_co
   - 6 lueurs blanches sporadiques (`mix-blend-mode:screen`, formes organiques liquides, animation sinusoïdale sans scintillement)
   - Logo agrandi à 58px dans le header app, cache-busting `?v=2`
 
+- **[Session redesign JetBrains]** (branche `redesign`) : refonte complète du front — noir/blanc + surfaces `#19191C`, Inter + JetBrains Mono + Doto, médaillons ronds (dégradé + disque noir + lettres), section scroll avec visuels, bandeau d'entreprises, touches de couleur, segmented controls, surface de vol pixelisée/tramée dans un cadre, logo blanc, apparition au scroll. Aucune modification de la logique JS.
 - **[Session sécurité / nouvelle base]** `.env` retiré de git, clé Stripe passée en variable d'env, webhook Stripe (plan attribué côté serveur), RLS stricte (`supabase/schema.sql`), plan non modifiable par le client, scores non falsifiables, admin réservé au plan `admin`, photos compressées, doublons (`app.html`, `quizz_engine/scripts/`) supprimés, settings Django via variables d'env.
 
 ### En cours / À faire 🔧
@@ -343,7 +330,7 @@ choice_1;is_correct_1;choice_2;is_correct_2;choice_3;is_correct_3;choice_4;is_co
 - **Régénérer la clé Stripe** (l'ancienne `sk_test_` a été committée) et créer un prix récurrent → `STRIPE_PRICE_ID`
 - Importer les questions `python`
 - Teaser premium pour les comptes Free (RPC `premium_counts()` déjà dans le schéma, pas encore utilisée par le front)
-- Refresh token Supabase (la session expire au bout d'1 h) ; échapper `user_name` dans le leaderboard (innerHTML)
+- Échapper `user_name` dans le leaderboard (innerHTML)
 - Déploiement public (remplacer `CHECKOUT_API`, `FRONTEND_URL`, `ALLOWED_ORIGINS`)
 
 ---
@@ -355,7 +342,6 @@ choice_1;is_correct_1;choice_2;is_correct_2;choice_3;is_correct_3;choice_4;is_co
 | Plan Pro non attribué après paiement | Webhook non reçu | Vérifier `stripe listen` / `STRIPE_WEBHOOK_SECRET` |
 | Boucle de redirect infinie | `sessionStorage` + redirect entre fichiers | Tout dans un seul fichier, pas de sessionStorage |
 | `{"code":"42501"}` sur les questions | RLS ou permissions manquantes | Relancer le SQL GRANT SELECT sur les tables quizz_engine_* |
-| `{"code":"42501"}` sur scores | RLS manquante | Relancer le SQL de permissions scores |
 | `{"code":"42501"}` sur INSERT admin | Permissions INSERT manquantes | Relancer le SQL GRANT INSERT + policies admin |
 | Questions non chargées (compteurs à `—`) | `loadQuestions()` a échoué | Ouvrir la console navigateur pour voir l'erreur |
 | Quiz Python ne se lance pas | Catégorie Python non importée en base → pool vide | `startQuiz()` garde contre pool vide ; importer les questions Python |
@@ -388,3 +374,69 @@ data[:,:,3] = np.where(mask, 0, data[:,:,3])
 Image.fromarray(data,'RGBA').save('logo.png')
 "
 ```
+
+---
+
+## Bibliothèque (`#screen-library`)
+Remplace Révision + Thèmes. Colonne de filtres à gauche (panneau « Filtres » ≤ 900 px), liste à droite : recherche, catégorie, thème, **entreprise** (logo `frontend/logos/<slug>.png` sur pastille blanche si présent), **métier**, **desk**, difficulté, statut (nouvelles / non vues / vues / à revoir). Statut par question depuis `userProgress` (ouvrir une carte = vue ; réponse fausse en quiz = « À revoir »). Balise **Nouveau** + compteur sur l'onglet.
+- Étiquettes en base : colonnes `companies`, `jobs`, `desks` (`text[]`) sur `quizz_engine_question` → **exécuter `supabase/add_tags.sql`** sur une base existante. Sans elles, `loadQuestions()` retombe sur l'ancienne requête (pas d'étiquettes) et l'admin affiche un avertissement.
+- CSV d'import : colonnes optionnelles `companies;jobs;desks` (valeurs séparées par `|`).
+- Admin : étiquettes (Entreprises / Métiers / Desks) en **combo box** : on choisit une valeur existante (menu filtrable, ↑↓ Entrée) ou on la crée via « + Créer » ; la graphie existante est toujours réutilisée (`admAddTag`, `cbItems`), rien n'est ajouté sans choix explicite.
+
+---
+
+## Quiz (`#screen-welcome` → `#screen-quiz` → `#screen-results`)
+- **Réglages** (`qcfg`, `renderQuizSetup()`) : catégories multi-sélection (aucune = toutes), mode (Toutes / Non vues / À revoir), niveau des questions (Mixte / 1 / 2 / 3 = difficulté en base), chrono (45/30/20 s ou sans), longueur (10/20/30/tout). Section **Affiner** (Pro/admin ; verrou Γ pour Free → `buyPremium()`) : thème, desk, entreprise, métier. `qzMatch()` / `qzPool()` construisent le pool (non vues d'abord).
+- **Récap** : `fq_quizmeta_<email>` = `{last:{cfg,score,total,pct,cat,ts}, days:{'YYYY-MM-DD':nb répondues}}` → dernier quiz, série (`quizStreak`), objectif du jour (10 questions), bouton « Reprendre » (`quizResume`).
+- **Moteur** : `quizLaunch(pool,{timer,level,cfg,nav})` ; `state.timer` (0 = sans chrono) et `state.level` remplacent l'ancien `state.difficulty`. `startThemeQuiz` (Bibliothèque / dashboard) = chrono 30 s. Raccourcis clavier 1-4 / A-D / Entrée.
+- **Résultats** : comparaison avec le dernier quiz, réussite par thème, revue dépliable (filtre erreurs), « Refaire les erreurs », « Rejouer », « Erreurs en Bibliothèque ».
+- **Classement** : le score n'est envoyé que si le quiz compte ≥ 10 questions (`QZ_MIN_RANKED`) ; `difficulty` = « niveau|chrono ».
+
+---
+
+## Admin et LaTeX
+- **LaTeX** : KaTeX 0.16 chargé depuis jsDelivr (`<head>`). `rt(texte)` → HTML sûr (texte échappé, maths rendues) ; délimiteurs `$…$`, `\(…\)` en ligne, `$$…$$`, `\[…\]` en bloc, `\$` = dollar littéral ; `rtCheck()` renvoie les erreurs de syntaxe. Utilisé pour énoncés, réponses et corrections (quiz, Bibliothèque, revue des résultats, aperçu admin). Sans KaTeX (hors ligne) le texte s'affiche brut.
+- **Éditeur** (`#screen-admin`, onglet « Éditeur ») : deux colonnes, saisie à gauche (classement, énoncé + insertions LaTeX rapides, 4 réponses dont la bonne se choisit en cliquant la lettre, correction, étiquettes), aperçu en direct à droite (vue Quiz / Bibliothèque) et contrôles (champs, LaTeX, doublon) ; `Ctrl/⌘ + Entrée` enregistre. Accessible par le menu avatar, par « + Question » (en-tête de la Bibliothèque) et par le crayon de chaque carte (admin seulement).
+- **Import en masse** (onglet « Import en masse ») : CSV collé ou fichier, même format que `import_questions.py` (+ `companies;jobs;desks` séparés par `|`), parseur CSV avec guillemets, aperçu ligne par ligne (valide / erreur / déjà en base), import par paquets de 50 avec annulation du paquet si l'insertion des choix échoue.
+
+## ADN landing dans l'app
+Briques réutilisées sur Bibliothèque, Quiz, Résultats et Admin : kicker `{ mot }` + étincelle (`.sec-kicker`, `SPARK_SVG`), mot en dégradé `.hl` dans les titres, chiffres en police pixel (`.dots` / `var(--dots)` : récap, chrono, score, stats, compteurs des cartes catégories avec dégradé de catégorie), motif de points sur `.lib-cat`, étincelle + halo sur bonne réponse (`.spark.spk-pop`), score des résultats en dégradé avec étoiles ≥ 80 %, barres par thème au dégradé de la catégorie, confettis d'étincelles à l'enregistrement admin (`sparkBurst`), cadre « fenêtre » pour l'aperçu admin, mini graphique tramé Bayer (`ditherChart(canvas,valeurs,{max})`) : activité 14 jours dans le récap Quiz, progression des derniers quiz dans les Résultats (`quizMeta.hist`, 14 derniers %). Piège : ne pas nommer une classe `pop`, `hl` ou `sel` sans vérifier les collisions (`.pop` = menus du dashboard, `.hl` = texte dégradé).
+
+**Marchés (même ADN)** : en-tête `.dash-head` (kicker `{ marchés }`, titre au mot en dégradé, pastille Simulation), cartes du haut avec motif de points, nombre de places ouvertes / compte à rebours / score d'humeur en Doto (`.mk-cd`, `.mk-sc`), jauge d'humeur au dégradé de marque, bandeau `{ à la une }` avec séparateurs en losange et étincelle (`.nw-sp`) sur les flashs, onglet de page actif souligné en dégradé, bouton Éditer en dégradé, étincelles + halo à l'ajout d'un widget ou d'une page, `EMPTY` illustré, tiroir avec kicker `{ widgets }`.
+
+---
+
+## Gamification, anti-triche et Classement
+**À exécuter dans le SQL Editor avant de déployer le front : `supabase/add_tags.sql` puis `supabase/add_gamification.sql`** (sans lui, bannière « exécute add_gamification.sql » et quiz/classement inopérants).
+- **Validation côté serveur** : `content`/`explanation`/`quizz_engine_choice` ne sont plus lisibles directement. `loadQuestions()` ne charge que les métadonnées. RPC (`rpc(name,args)` ; `MISSING_SQL` si 404) : `quiz_fetch(ids)` (énoncé + choix sans bonne réponse), `quiz_answer(qid,choice)` (valide, calcule l'XP, enregistre dans `answers`), `my_progress()`, `my_stats()`, `get_question(qid)` (seulement si déjà répondue, ou admin), `leaderboard(period,cat,lim)`, `daily_ids()`, `daily_board()`, `admin_dup_check(texts,except_id)`. Plus de `submitScore`/table `scores` côté front.
+- **XP** : base par difficulté (1:10, 2:20, 3:40, 4:60). 1er essai réussi = 100 %, ratée puis réussie un autre jour = 50 %, déjà réussie ou déjà répondue aujourd'hui = 0. **Aucun point lié au temps** ; le chrono est une option (défaut « sans chrono »).
+- **Bibliothèque verrouillée** : titre/tags/difficulté/statut visibles, énoncé + correction seulement après passage en quiz (`libUnlocked`, `libLoad` → `get_question`, cache `libContent`). « Vue » = répondue en quiz ; la recherche ne porte plus sur l'énoncé.
+- **Grades** `GRADES` (Stagiaire café → MD / Partner, seuils d'XP à calibrer), **succès** `BADGES` (calculés côté client depuis la progression), série et objectif du jour depuis `my_stats().days` (jours UTC, `dkeyU`). Grade dans le menu avatar, les résultats et le classement.
+- **Défi du jour** (`#qz-daily`, `startDaily`) : 5 questions communes, classement du jour.
+- **Classement** (`#screen-leaderboard`, `lb`, `renderLeaderboard`) : onglets Semaine / Cumulé / Défi du jour + catégories, carte « Ton rang » (grade, barre, `ditherChart` XP 14 jours), podium top 3, liste, succès. Noms échappés (`libEsc`), jamais d'e-mail.
+- Admin : contenu via `get_question`, doublons via `admin_dup_check`.
+- Départ à zéro : l'ancienne progression localStorage n'est pas migrée.
+
+---
+
+## Blasons et profil
+**À exécuter : `supabase/add_profile.sql`** (après `add_gamification.sql`) : colonnes `profiles` (`first_name,last_name,job,avatar,badge,is_private` ; `bio` supprimée par `add_avatars.sql` ; `plan` reste non modifiable), `leaderboard`/`daily_board` enrichies (`user_id,avatar,badge,job`, masqués si privé), `public_profile(uid)`, `my_extra()` (indicateurs des blasons secrets).
+- **Blasons** : `BADGES` (24, raretés c/r/e/s, glyphe, indice pour les secrets), `badgeCtx()` (progression + `gami.x` = `my_extra`), `badgeSVG(b,on)` = écu SVG à dégradé par rareté + emblème (`BADGE_GLYPH`), `badgeDefs()` injecte les dégradés, `renderBadges()` (compteur + filtre par rareté, dans le Classement). Secrets affichés « ??? » + indice. « Podium » mémorisé dans `localStorage['arb_podium_<email>']` quand on est top 3 de la semaine.
+- **Profil** (`#screen-profile`, `accGo('profile')`, entrée « Mon profil » du menu avatar) : prénom, nom, poste, description (280), avatar prédéfini (`AVATARS`, 12 : `AV_X` + glyphes des blasons), blason affiché (parmi les débloqués), profil privé ; aperçu en direct ; `profSave()` PATCH `profiles`. `currentUser` porte `first,last,job,bio,avatar,badge,priv` (`profExtra()` ; `profCols=false` si les colonnes n'existent pas). `avDisc(id,name,cls)` = pastille d'avatar/initiales.
+- Classement : avatar + blason + poste, clic sur une ligne/podium → fiche (`openFiche` → `public_profile`). Un profil privé apparaît « Anonyme » sans avatar ni fiche.
+- Limite : le blason affiché est choisi côté client (le serveur ne vérifie que le format).
+- **Avatars à débloquer** (`supabase/add_avatars.sql`, à exécuter après `add_profile.sql`) : `AVATARS` (25 : `[id,nom,rareté c/r/e/l,XP minimum,dégradé]`, seuils = ceux de `GRADES`), `avOpen`, `avGrade`. Cadre par rareté (`.av-disc.r-*`, header `.hd-av.r-*` ; légendaire = anneau doré animé). Grille du profil : verrous + « grade X requis », compteur, prochain déblocage ; message « Avatar débloqué » à la promotion (résultats). Serveur : `avatar_min_xp()` + trigger `check_avatar` refusent un avatar verrouillé. Plus de description de profil.
+
+---
+
+## Questions numériques
+**À exécuter : `supabase/add_numeric.sql`** (après `add_gamification.sql`) : colonnes `quizz_engine_question` `kind('mcq'|'numeric'), answer_value, tolerance, tolerance_mode('abs'|'pct'), unit` ; `answer_value`/`tolerance*` non lisibles directement (seuls `kind`, `unit` le sont) ; `parse_num(text)` (virgule/point, espaces, `%` ignoré) ; `quiz_fetch` (+`kind`,`unit`), `quiz_answer(qid, choice, val)`, `get_question` étendus. XP identique aux QCM ; `answers.given_value` conserve la valeur saisie.
+- Quiz : `renderNumInput()` (champ `#qn-in`, unité, Entrée valide, pas de raccourcis A-D), `submitNumeric()` → `quiz_answer({qid,val})`, affichage vert/rouge + « Valeur attendue 0,52 (± 0,01) » (`numAns`, `fmtNum`), chrono → `autoFail` (val null). Résultats : « Ta réponse / Valeur attendue ». Bibliothèque : `libBody` gère `kind:'numeric'` ; pastille « Numérique » (`.lq-tag.num`). `loadQuestions` : replis si `kind`/étiquettes absents (`numCols`, `tagCols`).
+- Admin : sélecteur « Type de question » (QCM / Numérique) → carte valeur attendue + tolérance (absolue/%) + unité (`admKind`, `admNm`, `parseNum`), aperçu en direct, pas de choix insérés ; édition via `get_question`. Import CSV : colonnes optionnelles `kind;answer;tolerance;tolerance_mode;unit` (modèle mis à jour).
+
+---
+
+## Robustesse et accessibilité
+- **Réseau** : `rpc()` a un délai de 15 s (`AbortController`), des messages clairs (hors ligne / trop lent) et traite un 401 non renouvelable par `sessionExpired()` (retour à la connexion). Bandeau `#net-banner` hors ligne. `nextQuestion()` ignore le double-clic ; `state.done` ignore les réponses tardives après « Terminer ». Une réponse dont la confirmation est perdue n'est pas rejouée automatiquement (le serveur ne compte pas l'XP deux fois).
+- **Accessibilité** : bloc « Accessibilité » en fin de script : éléments cliquables non natifs (`.nav-tab,.lq-h,.pd[data-u],.lb-row[data-u],.rv-h`) → `role=button`, `tabindex=0`, Entrée/Espace ; `aria-pressed` (segmented controls), `aria-current` (navigation), `aria-expanded` (cartes dépliables), labels des champs `.ad-f` ; lien d'évitement ; fiche joueur en `role=dialog` (focus, Échap) ; texte caché `.sr-only` « Bonne/Mauvaise réponse » ; `--text3` relevé à .54 (contraste).
+- **Recette** : `supabase/recette.sql` (lecture seule, doit afficher « 0 échec(s) sur 45 ») ; `supabase/fix_parse_num.sql` = correctif déjà intégré à `add_numeric.sql`.

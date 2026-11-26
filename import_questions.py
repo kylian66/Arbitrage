@@ -14,6 +14,11 @@ Nécessite la SERVICE ROLE KEY (pas la clé publique) :
 """
 
 import csv
+
+
+def split_tags(v):
+    """'Goldman Sachs|JP Morgan' -> ['Goldman Sachs', 'JP Morgan'] (colonne optionnelle)."""
+    return [t.strip() for t in (v or '').split('|') if t.strip()]
 import sys
 import os
 import json
@@ -147,6 +152,9 @@ def main():
             'explanation': row['explanation'].strip(),
             'difficulty': difficulty,
             'is_premium': is_premium,
+            'companies': split_tags(row.get('companies')),
+            'jobs': split_tags(row.get('jobs')),
+            'desks': split_tags(row.get('desks')),
         }
 
         q_result = sb_post('quizz_engine_question', q_data)
