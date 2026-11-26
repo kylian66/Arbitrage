@@ -779,6 +779,25 @@
   .spark.burst{position:fixed;z-index:200;width:16px;height:16px;margin:-8px 0 0 -8px;animation:none;}
   @media(prefers-reduced-motion:reduce){.spark,.answer-btn.correct,.answer-btn .spark.spk-pop{animation:none!important;} .answer-btn .spark.spk-pop{opacity:.95;}}
 
+  /* ── Marchés : ADN landing ── */
+  .dash-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin:6px 0 22px;}
+  .dash-head .lib-head{margin:0;} .dash-head .lib-title{font-size:clamp(28px,3.4vw,42px);margin-bottom:0;}
+  .mk-card{position:relative;overflow:hidden;}
+  .mk-card::before{content:'';position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(rgba(255,255,255,.1) 1px,transparent 1.3px);background-size:9px 9px;-webkit-mask-image:linear-gradient(100deg,transparent 55%,#000);mask-image:linear-gradient(100deg,transparent 55%,#000);}
+  .mk-card>*{position:relative;}
+  .mk-h .dots,.mk-cd,.mk-sc{font-family:var(--dots);font-weight:800;letter-spacing:.02em;}
+  .mk-h .dots,.mk-cd{color:#fff;font-size:16px;}
+  .mk-sc{font-size:30px;line-height:1;background:linear-gradient(90deg,#8f5cff,#ff4fd8 55%,#ff8a3d);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;}
+  .mk-g{background:linear-gradient(90deg,#8f5cff,#ff4fd8 55%,#ff8a3d);} .mk-g i{box-shadow:0 0 0 3px rgba(0,0,0,.45);}
+  .nw-lab em{font-style:normal;font-family:var(--mono);color:#a48bff;font-weight:500;}
+  .nw-i{margin-right:0;} .nw-i::after{content:'';flex-shrink:0;width:5px;height:5px;margin:0 22px 0 14px;background:rgba(255,255,255,.28);transform:rotate(45deg);}
+  .nw-sp{position:static;flex-shrink:0;width:13px;height:13px;animation:spin 6s linear infinite;}
+  .dash-pages button.on{position:relative;} .dash-pages button.on::after{content:'';position:absolute;left:20%;right:20%;bottom:3px;height:2px;border-radius:2px;background:linear-gradient(90deg,#8f5cff,#ff4fd8 55%,#ff8a3d);}
+  #dash-edit{background:linear-gradient(90deg,#8f5cff,#ff4fd8 55%,#ff8a3d);color:#fff;border-color:transparent;} #dash-edit:hover{filter:brightness(1.12);}
+  .wd-empty .spark{position:static;display:block;margin:0 auto 10px;width:24px;height:24px;} .wd-empty .kk{display:block;font-family:var(--mono);color:#a48bff;margin-bottom:6px;font-size:13px;} .wd-empty .kk b{color:#fff;font-weight:500;}
+  .dr-head .sec-kicker{display:block;width:max-content;font-size:13px;margin:0 0 -2px;} .dr-head .sec-kicker .spark{width:11px;height:11px;top:-4px;right:-18px;}
+  @media(prefers-reduced-motion:reduce){.nw-sp{animation:none;}}
+
   /* ── LaTeX ── */
   .katex{font-size:1.08em;} .katex-display{margin:.7em 0;overflow-x:auto;overflow-y:hidden;}
   .lq-edit{background:transparent;border:1px solid var(--border-mid);color:var(--text2);width:28px;height:28px;border-radius:50%;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;transition:all .2s;} .lq-edit:hover{border-color:#fff;color:#fff;}
@@ -1269,8 +1288,9 @@ ST = S0 * np.<span class="f">exp</span>((mu - <span class="n">0.5</span>*sigma**
   <div class="main">
     <!-- DASHBOARD -->
     <div class="screen active" id="screen-dashboard">
+      <div class="dash-head"><div class="lib-head"><div class="sec-kicker"><em>{</em> march&#233;s <em>}</em><svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C12.8 7.2 16.8 11.2 24 12 16.8 12.8 12.8 16.8 12 24 11.2 16.8 7.2 12.8 0 12 7.2 11.2 11.2 7.2 12 0Z"/></svg></div><h1 class="lib-title">Les <span class="hl">march&#233;s</span>, en direct</h1></div><span class="sim-chip"><i></i>Simulation &middot; mise &agrave; jour en continu</span></div>
       <div class="mk-strip" id="mk-strip">
-        <div class="nw-bar"><div class="nw-lab"><i></i>&Agrave; la une</div><span class="nw-mode" id="nw-sim">Simulation</span><span class="nw-mode" id="nw-mode"></span><div class="nw-wrap"><div class="nw-track" id="nw-track"></div></div></div>
+        <div class="nw-bar"><div class="nw-lab"><i></i><em>{</em> &agrave; la une <em>}</em></div><span class="nw-mode" id="nw-sim">Simulation</span><span class="nw-mode" id="nw-mode"></span><div class="nw-wrap"><div class="nw-track" id="nw-track"></div></div></div>
         <div class="mk-cards"><div class="mk-card" id="mk-mkts"></div><div class="mk-card" id="mk-ev"></div><div class="mk-card" id="mk-mood"></div></div>
       </div>
       <div class="dash-bar">
@@ -1281,7 +1301,7 @@ ST = S0 * np.<span class="f">exp</span>((mu - <span class="n">0.5</span>*sigma**
           <button class="dbtn ghost" id="dash-reset">R&eacute;initialiser</button>
         </div>
       </div>
-      <div class="dash-meta"><span class="sim-chip"><i></i>Simulation &middot; mise &agrave; jour en continu</span><span class="dash-hint" id="dash-hint">Mode &eacute;dition : glisse l'en-t&ecirc;te pour d&eacute;placer, le coin pour redimensionner. Double-clic sur un onglet pour le renommer.</span></div>
+      <div class="dash-meta"><span class="dash-hint" id="dash-hint">Mode &eacute;dition : glisse l'en-t&ecirc;te pour d&eacute;placer, le coin pour redimensionner. Double-clic sur un onglet pour le renommer.</span></div>
       <div class="dash-grid" id="dash-grid"></div>
       <div class="dash-detail" id="dash-detail" hidden></div>
       <div class="dash-bg" id="dash-bg"></div>
@@ -3592,7 +3612,7 @@ const FAMNAME={mk:'Actions & indices',fi:'Taux & crédit',fx:'Devises & matière
 const W={};
 const tableOf=(head,rows)=>`<table class="tbl"><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`;
 const rxb=k=>`<button class="rx" data-rm="${k}" title="Retirer">×</button>`;
-const EMPTY='<div class="wd-empty">Rien à afficher. Utilise <b>+</b> pour ajouter des instruments.</div>';
+const EMPTY='<div class="wd-empty">'+SPARK_SVG+'<span class="kk">{ <b>rien à afficher</b> }</span>Utilise <b>+</b> pour ajouter des instruments.</div>';
 const fcell=(s,f)=>f==='last'?lvt(s,'last'):(f==='open'||f==='hi'||f==='lo')?`<td class="lv mut" data-s="${s}" data-f="${f}" data-nc></td>`:lv(s,f);
 const nameOf=s=>iconOf(s)+(s.startsWith('EQ.')?`${S[s].n}<span class="tk">${s.slice(3)}</span>`:S[s].n);
 function symTable(it,head,fields){
@@ -3774,9 +3794,9 @@ function openPicker(it,anchor){
 function closeMenus(){$$('.wd-menu').forEach(m=>m.remove());}
 function openMenu(el){closeMenus();const m=document.createElement('div');m.className='wd-menu';m.innerHTML='<button data-act="refresh">Actualiser</button><button data-act="remove">Retirer de la page</button>';el.appendChild(m);}
 function removeW(uidv){curPage().items=cur().filter(i=>i.uid!==uidv);compact(cur());save();renderPage();}
-function addW(type){if(!isPro()&&cur().length>=LIM.widgets){upsell(`${LIM.widgets} widgets`);return;}cur().push(mkItem(type));compact(cur());save();renderPage();fillDrawer();}
+function addW(type){if(!isPro()&&cur().length>=LIM.widgets){upsell(`${LIM.widgets} widgets`);return;}const it=mkItem(type);cur().push(it);compact(cur());save();renderPage();fillDrawer();requestAnimationFrame(()=>{const w=$(`.wd[data-id="${it.uid}"]`,grid);if(w){sparkBurst(w);w.animate([{boxShadow:'0 0 0 2px #a48bff,0 0 44px rgba(164,139,255,.5)'},{boxShadow:'0 0 0 0 rgba(164,139,255,0)'}],{duration:1400});}});}
 function renderDrawer(){const d=$('#dash-drawer');
-  d.innerHTML='<div class="dr-head"><div class="dr-top"><h3>Ajouter un widget</h3><button class="dbtn ghost" id="dr-close">Fermer</button></div><input id="dr-q" placeholder="Rechercher un widget…" autocomplete="off"></div><div class="dr-body" id="dr-list"></div>';
+  d.innerHTML='<div class="dr-head"><div class="sec-kicker"><em>{</em> widgets <em>}</em>'+SPARK_SVG+'</div><div class="dr-top"><h3>Ajouter un <span class="hl">widget</span></h3><button class="dbtn ghost" id="dr-close">Fermer</button></div><input id="dr-q" placeholder="Rechercher un widget…" autocomplete="off"></div><div class="dr-body" id="dr-list"></div>';
   $('#dr-q').addEventListener('input',()=>fillDrawer());fillDrawer();}
 function fillDrawer(){const box=$('#dr-list');if(!box)return;const q=norm(($('#dr-q')||{}).value||'').trim();let n0=0;
   const html=Object.keys(FAMNAME).map(f=>{const ids=Object.keys(W).filter(i=>W[i].f===f&&(!q||norm(W[i].t+' '+W[i].d).includes(q)));if(!ids.length)return '';n0+=ids.length;return `<div class="dr-fam">${FAMNAME[f]}</div>`+ids.map(i=>{const n=cur().filter(x=>x.type===i).length;return `<div class="dr-item"><span class="tile sm ${FAM[f][0]}"><b>${FAM[f][1]}</b></span><div class="tx"><b>${W[i].t}${n?` <em>×${n}</em>`:''}</b><span>${W[i].d}</span></div><button class="dbtn solid" data-add="${i}">Ajouter</button></div>`;}).join('');}).join('');
@@ -3787,7 +3807,7 @@ function toggleDrawer(o){const d=$('#dash-drawer'),bg=$('#dash-bg');clearTimeout
   d.setAttribute('aria-hidden',String(!o));}
 
 // ── Pages : créer, renommer, dupliquer, déplacer, supprimer ──
-function newPage(tpl){if(!isPro()&&st.pages.length>=LIM.pages){upsell(`${LIM.pages} page`);return;}const p=mkPage(tpl,tpl?undefined:'Page '+(st.pages.length+1));if(tpl&&st.pages.some(x=>x.name===p.name))p.name+=' '+(st.pages.length+1);st.pages.push(p);st.active=p.id;save();renderPage();}
+function newPage(tpl){if(!isPro()&&st.pages.length>=LIM.pages){upsell(`${LIM.pages} page`);return;}const p=mkPage(tpl,tpl?undefined:'Page '+(st.pages.length+1));if(tpl&&st.pages.some(x=>x.name===p.name))p.name+=' '+(st.pages.length+1);st.pages.push(p);st.active=p.id;save();renderPage();requestAnimationFrame(()=>{const b=$(`[data-pg="${p.id}"]`);if(b)sparkBurst(b);});}
 function renamePage(id){const b=$(`[data-pg="${id}"]`),p=st.pages.find(x=>x.id===id);if(!b||!p)return;b.innerHTML=`<input class="pg-in" value="${esc(p.name)}" maxlength="24">`;const i=$('input',b);i.focus();i.select();let done=0;const fin=ok=>{if(done)return;done=1;if(ok&&i.value.trim())p.name=i.value.trim();save();renderBar();};i.onblur=()=>fin(true);i.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')fin(true);if(e.key==='Escape')fin(false);};i.onclick=e=>e.stopPropagation();}
 function pageMenu(anchor){const i=st.pages.indexOf(curPage());popAt(anchor,`<button data-pa="rename">Renommer</button><button data-pa="dup">Dupliquer</button><button data-pa="left" ${i===0?'disabled':''}>Déplacer à gauche</button><button data-pa="right" ${i===st.pages.length-1?'disabled':''}>Déplacer à droite</button><button data-pa="del" class="danger" ${st.pages.length<2?'disabled':''}>Supprimer</button>`,'menu').onclick=e=>{const b=e.target.closest('[data-pa]');if(!b||b.disabled)return;const a=b.dataset.pa,p=curPage();
     if(a==='del'&&!b.dataset.c){b.dataset.c=1;b.textContent='Confirmer la suppression';return;}
@@ -3913,7 +3933,7 @@ function renderNews(force){
   $('#nw-mode').textContent=isPro()?'Temps réel':'Retard 15 min';
   if(sig===nwSig&&!force)return;nwSig=sig;
   const a=tr.getAnimations()[0],dur=a?parseFloat(getComputedStyle(tr).animationDuration)*1000:0,frac=a&&dur?(a.currentTime%dur)/dur:0;
-  const one=L.map(n=>`<span class="nw-i" ${n.sym?`data-open="${n.sym}"`:''}>${n.imp>=3&&Date.now()-n.ts<3*3600e3?'<i class="nw-f" title="À la une"></i>':''}<time>${agoS(n.ts)}</time>${n.sym?iconOf(n.sym):''}<b>${esc(n.title)}</b><em class="nw-t">${n.tag}</em></span>`).join('');
+  const one=L.map(n=>`<span class="nw-i" ${n.sym?`data-open="${n.sym}"`:''}>${n.imp>=3&&Date.now()-n.ts<3*3600e3?SPARK_SVG.replace('class="spark"','class="spark nw-sp" title="À la une"'):''}<time>${agoS(n.ts)}</time>${n.sym?iconOf(n.sym):''}<b>${esc(n.title)}</b><em class="nw-t">${n.tag}</em></span>`).join('');
   tr.innerHTML=one?one+one:'<span class="nw-i"><b style="color:var(--text3)">Aucune actualité pour le moment</b></span>';
   const nd=Math.max(30,tr.scrollWidth/2/55);tr.style.animationDuration=nd+'s';
   const na=tr.getAnimations()[0];if(na&&frac)na.currentTime=frac*nd*1000;
@@ -3924,16 +3944,17 @@ function tzNow(tz){const p=new Intl.DateTimeFormat('en-GB',{timeZone:tz,weekday:
 const fmtDur=m=>m>=1440?`${Math.floor(m/1440)} j ${Math.floor(m%1440/60)} h`:m>=60?`${Math.floor(m/60)} h ${String(m%60).padStart(2,'0')}`:`${m} min`;
 const pad2=n=>String(n).padStart(2,'0');
 function renderMarkets(){const el=$('#mk-mkts');if(!el)return;
-  el.innerHTML=`<div class="mk-h"><span>Marchés</span><span>horaires indicatifs</span></div>`+PLACES.map(([n,tz,o,c,z])=>{const t=tzNow(tz),now=t.h*60+t.m,op=o[0]*60+o[1],cl=c[0]*60+c[1],wk=t.dow>=5,open=!wk&&now>=op&&now<cl;let st;
+  let nOpen=0;const rows=PLACES.map(([n,tz,o,c,z])=>{const t=tzNow(tz),now=t.h*60+t.m,op=o[0]*60+o[1],cl=c[0]*60+c[1],wk=t.dow>=5,open=!wk&&now>=op&&now<cl;if(open)nOpen++;let st;
     if(open)st=`Ouvert · ferme dans ${fmtDur(cl-now)}`;else{let d=wk?(t.dow===5?2:1):(now<op?0:(t.dow===4?3:1));st=`Fermé · ouvre dans ${fmtDur(d*1440-now+op)}`;}
-    return `<div class="mk-row"><i class="mk-dot ${open?'on':''}"></i>${flag(z)}<b>${n}</b><span class="mk-time">${pad2(t.h)}:${pad2(t.m)}</span><span class="mk-st">${st}</span></div>`;}).join('');}
+    return `<div class="mk-row"><i class="mk-dot ${open?'on':''}"></i>${flag(z)}<b>${n}</b><span class="mk-time">${pad2(t.h)}:${pad2(t.m)}</span><span class="mk-st">${st}</span></div>`;}).join('');
+  el.innerHTML=`<div class="mk-h"><span>Marchés</span><span><b class="dots">${nOpen}</b>/${PLACES.length} ouverts</span></div>`+rows;}
 const TZ={US:'America/New_York',EU:'Europe/Paris',GB:'Europe/London',JP:'Asia/Tokyo',CH:'Europe/Zurich',CN:'Asia/Shanghai',FR:'Europe/Paris',DE:'Europe/Berlin',CA:'America/Toronto',AU:'Australia/Sydney'};
 function nextEvent(){let best=null;Object.entries(EVS).forEach(([c,L])=>{const n=tzNow(TZ[c]),nm=n.h*60+n.m;L.forEach(([t,e,i])=>{if(i<2)return;const [hh,mm]=t.split(':').map(Number);let d=hh*60+mm-nm;if(d<0)d+=1440;if(!best||d<best.d)best={d,c,e,i,t};});});return best;}
 function renderEvent(){const el=$('#mk-ev');if(!el)return;const e=nextEvent();
-  el.innerHTML=`<div class="mk-h"><span>Prochain événement</span><span>${e?`dans ${fmtDur(e.d)}`:''}</span></div>`+(e?`<div class="mk-big">${flag(e.c)}<span>${esc(e.e)}</span></div><div class="mk-sub"><span class="imp">${[1,2,3].map(k=>`<i class="${k<=e.i?'on':''}"></i>`).join('')}</span> &nbsp;${e.t} heure locale · ${CN2[e.c]}</div>`:'<div class="mk-sub">Aucun événement prévu.</div>');}
+  el.innerHTML=`<div class="mk-h"><span>Prochain événement</span><span>${e?`dans <b class="mk-cd">${fmtDur(e.d)}</b>`:''}</span></div>`+(e?`<div class="mk-big">${flag(e.c)}<span>${esc(e.e)}</span></div><div class="mk-sub"><span class="imp">${[1,2,3].map(k=>`<i class="${k<=e.i?'on':''}"></i>`).join('')}</span> &nbsp;${e.t} heure locale · ${CN2[e.c]}</div>`:'<div class="mk-sub">Aucun événement prévu.</div>');}
 function moodScore(){const p=s=>(S[s].last/S[s].open-1)*100;let up=0;EQL.forEach(e=>{const x=S['EQ.'+e.tk];if(x.last>x.open)up++;});const b=up/EQL.length;return {sc:Math.max(0,Math.min(100,50+20*p('IDX.SPX')+10*p('IDX.NDX')-2*p('VOL.VIX')+30*(b-.5))),b,spx:p('IDX.SPX'),vix:p('VOL.VIX')};}
 function renderMood(){const el=$('#mk-mood');if(!el)return;const m=moodScore(),lab=m.sc<35?'Risk-off':m.sc>65?'Risk-on':'Neutre';
-  el.innerHTML=`<div class="mk-h"><span>Humeur du marché</span><span>indicatif</span></div><div class="mk-big"><span>${lab}</span><span style="color:var(--text3);font-weight:500">${Math.round(m.sc)}</span></div><div class="mk-g"><i style="left:${m.sc.toFixed(1)}%"></i></div><div class="mk-gl"><span>Risk-off</span><span>${Math.round(m.b*100)} % d'actions en hausse</span><span>Risk-on</span></div>`;}
+  el.innerHTML=`<div class="mk-h"><span>Humeur du marché</span><span>indicatif</span></div><div class="mk-big"><span>${lab}</span><span class="mk-sc">${Math.round(m.sc)}</span></div><div class="mk-g"><i style="left:${m.sc.toFixed(1)}%"></i></div><div class="mk-gl"><span>Risk-off</span><span>${Math.round(m.b*100)} % d'actions en hausse</span><span>Risk-on</span></div>`;}
 let moodT=0;const moodTick=()=>{const n=performance.now();if(n-moodT<1000)return;moodT=n;renderMood();};
 function renderStrip(force){renderNews(force);renderMarkets();renderEvent();renderMood();}
 
