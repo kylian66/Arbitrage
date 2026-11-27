@@ -69,7 +69,7 @@ def cmd_seed(a):
     rows = universe.build()
     if not a.write: print(len(rows), 'symboles (dry-run) ; ex.', rows[0], rows[60]); return
     db = DB(); keep = ('sym','provider','ticker','kind','name','country','sector','region','mcap','domain')
-    db.upsert('market_symbols', [{k: r.get(k) for k in keep if r.get(k) is not None} for r in rows], 'sym'); print(len(rows), 'symboles écrits')
+    db.upsert('market_symbols', [{k: r.get(k) for k in keep} for r in rows], 'sym')   # mêmes clés partout (exigé par PostgREST); print(len(rows), 'symboles écrits')
 
 def _yahoo_rows(db, a):
     syms = active_symbols(db, 'yahoo'); by_t = {}
