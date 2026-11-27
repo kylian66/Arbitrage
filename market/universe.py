@@ -1,0 +1,51 @@
+"""Univers de départ : correspondance symbole interne (front) → ticker fournisseur.
+Les tickers non listés ici ou rejetés par `verify` sont mis inactifs : le widget affichera « Disponible bientôt »."""
+import re, pathlib
+
+IDX = {'SPX':'^GSPC','NDX':'^NDX','DJI':'^DJI','RUT':'^RUT','CAC':'^FCHI','DAX':'^GDAXI','SX5E':'^STOXX50E','SXXP':'^STOXX',
+       'UKX':'^FTSE','SMI':'^SSMI','NKY':'^N225','HSI':'^HSI','SHC':'000001.SS','IBEX':'^IBEX','MIB':'FTSEMIB.MI','AEX':'^AEX',
+       'BEL':'^BFX','OMX':'^OMX','OBX':'OBX.OL','KOSPI':'^KS11','ASX':'^AXJO','TSX':'^GSPTSE','BVSP':'^BVSP','SENSEX':'^BSESN','NIFTY':'^NSEI'}
+CMD = {'BRENT':'BZ=F','WTI':'CL=F','TTF':'TTF=F','HH':'NG=F','GOLD':'GC=F','SILVER':'SI=F','PLAT':'PL=F','COPPER':'HG=F','WHEAT':'ZW=F',
+       'CORN':'ZC=F','PALL':'PA=F','ALU':'ALI=F','SOY':'ZS=F','SUGAR':'SB=F','COFFEE':'KC=F','COCOA':'CC=F','COTTON':'CT=F','CATTLE':'LE=F'}
+VOL = {'VIX':'^VIX','VIX3M':'^VIX3M','VVIX':'^VVIX','MOVE':'^MOVE','VXN':'^VXN','VXEEM':'^VXEEM'}
+# FX.<devise> = dollars US pour 1 unité de devise ; USDxxx=X est inversé à l'ingestion (cf. quotes)
+FX = {'EUR':'EURUSD=X','JPY':'USDJPY=X','GBP':'GBPUSD=X','CHF':'USDCHF=X','CAD':'USDCAD=X','AUD':'AUDUSD=X','NZD':'NZDUSD=X',
+      'SEK':'USDSEK=X','NOK':'USDNOK=X','CNY':'USDCNY=X','MXN':'USDMXN=X','BRL':'USDBRL=X','ZAR':'USDZAR=X'}
+# actions : suffixe par région ; exceptions (ticker interne → ticker Yahoo)
+SUFFIX = {'US':'','FR':'.PA','DE':'.DE','UK':'.L'}
+EXC = {'STM':'STMPA.PA','VOW3':'VOW3.DE','ASML':'ASML.AS','NESN':'NESN.SW','NOVN':'NOVN.SW','ROG':'RO.SW','UBSG':'UBSG.SW',
+       'NOVO':'NOVO-B.CO','SANT':'SAN.MC','IBE':'IBE.MC','ITX':'ITX.MC','ENI':'ENI.MI','ISP':'ISP.MI','UCG':'UCG.MI','ENEL':'ENEL.MI',
+       'PRX':'PRX.AS','INGA':'INGA.AS','ABI':'ABI.BR','ADYEN':'ADYEN.AS','VOLV':'VOLV-B.ST'}
+DOMAIN = {}   # ticker → domaine (logo) : rempli depuis le front (table DOM) par load_front()
+
+def load_front(path=None):
+    """Lit CAT_RAW et DOM dans frontend/front.html (source actuelle du catalogue)."""
+    p = pathlib.Path(path or pathlib.Path(__file__).resolve().parent.parent/'frontend'/'front.html')
+    h = p.read_text(encoding='utf-8')
+    rows = [l.split('|') for l in re.search(r"const CAT_RAW=`(.*?)`;", h, re.S).group(1).strip().split('\n')]
+    dm = re.search(r"const DOM=\{(.*?)\};", h, re.S)
+    if dm: DOMAIN.update(dict(re.findall(r"['\"]?([A-Z0-9.]+)['\"]?\s*:\s*['\"]([^'\"]+)['\"]", dm.group(1))))
+    return rows
+
+def build():
+    """→ liste de dicts prêts pour market_symbols."""
+    out = []
+    def add(sym, ticker, provider, kind, name, **kw): out.append(dict(sym=sym, ticker=ticker, provider=provider, kind=kind, name=name, **kw))
+    for k, t in IDX.items(): add('IDX.'+k, t, 'yahoo', 'px', k)
+    for k, t in CMD.items(): add('CMD.'+k, t, 'yahoo', 'px', k)
+    for k, t in VOL.items(): add('VOL.'+k, t, 'yahoo', 'px', k)
+    for k, t in FX.items():  add('FX.'+k, t, 'yahoo', 'px', k)
+    for r in load_front():
+        tk, name, _px, mc, sec, reg = r[:6]
+        yt = EXC.get(tk) or tk + SUFFIX.get(reg, '')
+        add('EQ.'+tk, yt, 'yahoo', 'px', name, sector=sec, region=reg, mcap=float(mc), domain=DOMAIN.get(tk))
+    # courbe des taux US (Trésor) et zone euro (BCE, courbe AAA)
+    tr = {'3M':'3 Mo','6M':'6 Mo','1Y':'1 Yr','2Y':'2 Yr','3Y':'3 Yr','5Y':'5 Yr','7Y':'7 Yr','10Y':'10 Yr','20Y':'20 Yr','30Y':'30 Yr'}
+    for m, col in tr.items():
+        add(f'GOV.US.{m}', col, 'treasury', 'yld', f'États-Unis {m}', country='US')
+        add(f'GOV.EA.{m}', 'SR_'+m, 'ecb', 'yld', f'Zone euro {m}', country='EA')
+    # taux courts / directeurs
+    add('RATE.SOFR', 'SOFR', 'nyfed', 'rate', 'SOFR', country='US')
+    add('RATE.ESTR', 'ESTR', 'ecb', 'rate', '€STR', country='EA')
+    add('RATE.DFR', 'DFR', 'ecb', 'rate', 'Taux de dépôt BCE', country='EA')
+    return out

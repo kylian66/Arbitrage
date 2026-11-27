@@ -66,6 +66,24 @@ with t(grp, test, ok) as (values
   ('logique','parse_num « abc » = null',        public.parse_num('abc') is null),
   ('logique','avatar_min_xp bull=0, dragon=1300, crown=3500',
         public.avatar_min_xp('bull')=0 and public.avatar_min_xp('dragon')=1300 and public.avatar_min_xp('crown')=3500),
+  -- ── Données de marché (add_market.sql) ──
+  ('marché','tables market_* présentes',
+        (select count(*) from pg_class where relnamespace='public'::regnamespace and relname in ('market_symbols','market_quotes','market_hist','market_fundamentals','market_events','market_news','market_status','market_adds')) = 8),
+  ('marché','RLS activée sur les 8 tables',
+        (select count(*) from pg_class where relnamespace='public'::regnamespace and relname like 'market\_%' and relkind='r' and relrowsecurity) = 8),
+  ('marché','lecture connectée : quotes, symbols, hist, news',
+        has_table_privilege('authenticated','public.market_quotes','select') and has_table_privilege('authenticated','public.market_symbols','select')
+        and has_table_privilege('authenticated','public.market_hist','select') and has_table_privilege('authenticated','public.market_news','select')),
+  ('marché','anon ne lit rien',                          not has_table_privilege('anon','public.market_quotes','select') and not has_table_privilege('anon','public.market_symbols','select')),
+  ('marché','client : aucune écriture (quotes/symbols/hist/news)',
+        not has_table_privilege('authenticated','public.market_quotes','insert') and not has_table_privilege('authenticated','public.market_symbols','insert')
+        and not has_table_privilege('authenticated','public.market_hist','update') and not has_table_privilege('authenticated','public.market_news','insert')),
+  ('marché','market_adds inaccessible au client',        not has_table_privilege('authenticated','public.market_adds','select') and not has_table_privilege('authenticated','public.market_adds','insert')),
+  ('marché','RPC market_add_symbol / market_touch',
+        to_regprocedure('public.market_add_symbol(text)') is not null and to_regprocedure('public.market_touch(text[])') is not null),
+  ('marché','RPC marché : connectés oui, anon non',
+        has_function_privilege('authenticated','public.market_add_symbol(text)','execute') and not has_function_privilege('anon','public.market_add_symbol(text)','execute')
+        and not has_function_privilege('anon','public.market_touch(text[])','execute')),
   -- ── Contenu ──
   ('contenu','au moins une catégorie',          exists(select 1 from public.quizz_engine_category)),
   ('contenu','numériques : answer_value renseignée',

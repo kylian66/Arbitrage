@@ -1,0 +1,169 @@
+#!/usr/bin/env python3
+"""Ingestion des données de marché → Supabase (cache lu par le front). Python 3 standard, aucune dépendance.
+
+  python3 market/ingest.py verify              teste chaque ticker Yahoo de l'univers (n'écrit rien)
+  python3 market/ingest.py quotes              affiche les cotations (n'écrit rien)
+  python3 market/ingest.py quotes --write      écrit market_quotes
+  python3 market/ingest.py seed --write        crée/maj market_symbols (univers de départ)
+  python3 market/ingest.py hist --pers 1J,1S --write | news --write | yields --write
+  python3 market/ingest.py tick                une passe unique pour tâche planifiée (voir .github/workflows/market-ingest.yml)
+  python3 market/ingest.py run                 boucle : cotations 5 min, historiques courts 30 min, longs 6 h, taux/news 1 h
+Écriture = clé SUPABASE_SERVICE_KEY (.env à la racine). Sans --write : lecture seule, rien n'est envoyé à Supabase."""
+import argparse, json, os, pathlib, sys, time, datetime as dt, urllib.request, urllib.error, urllib.parse
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import universe
+from providers import yahoo, official, rss
+from providers.http import Blocked
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+def env():
+    e = dict(os.environ)
+    p = ROOT / '.env'
+    if p.exists():
+        for l in p.read_text().splitlines():
+            if '=' in l and not l.strip().startswith('#'):
+                k, v = l.split('=', 1); e.setdefault(k.strip(), v.strip().strip('"\''))
+    return e
+E = env()
+
+class DB:
+    """Client REST minimal (service_role). Sans --write, aucune méthode n'est appelée."""
+    def __init__(self):
+        self.url, self.key = E.get('SUPABASE_URL', '').rstrip('/'), E.get('SUPABASE_SERVICE_KEY', '')
+        if not (self.url and self.key): sys.exit('SUPABASE_URL / SUPABASE_SERVICE_KEY manquants dans .env')
+    def _req(self, method, path, body=None, prefer=None):
+        h = {'apikey': self.key, 'Authorization': 'Bearer ' + self.key, 'Content-Type': 'application/json'}
+        if prefer: h['Prefer'] = prefer
+        r = urllib.request.Request(f'{self.url}/rest/v1/{path}', method=method, headers=h, data=json.dumps(body, default=str).encode() if body is not None else None)
+        try:
+            with urllib.request.urlopen(r, timeout=30) as f: t = f.read(); return json.loads(t) if t else None
+        except urllib.error.HTTPError as e: sys.exit(f'Supabase {e.code} sur {path} : {e.read().decode()[:300]}')
+    def select(self, path): return self._req('GET', path)
+    def upsert(self, table, rows, conflict=None):
+        for i in range(0, len(rows), 200):
+            q = f'{table}' + (f'?on_conflict={conflict}' if conflict else '')
+            self._req('POST', q, rows[i:i+200], 'resolution=merge-duplicates,return=minimal')
+    def status(self, provider, ok, err=None, n_ok=0, n_err=0):
+        now = dt.datetime.now(dt.timezone.utc).isoformat()
+        row = {'provider': provider, 'symbols_ok': n_ok, 'symbols_err': n_err}
+        if ok: row['last_ok'] = now
+        if err: row.update(last_error=str(err)[:300], last_error_at=now)
+        self.upsert('market_status', [row], 'provider')
+
+def active_symbols(db, provider):
+    return db.select(f'market_symbols?select=sym,ticker,kind&provider=eq.{provider}&active=eq.true&limit=2000') if db else \
+           [s for s in universe.build() if s['provider'] == provider]
+
+def iso(ts): return dt.datetime.fromtimestamp(ts, dt.timezone.utc).isoformat() if ts else None
+
+# ───────── commandes ─────────
+def cmd_verify(a):
+    syms = [s for s in universe.build() if s['provider'] == 'yahoo']; bad = []
+    def err(t, e): bad.append((t, str(e)[:60]))
+    try: got = yahoo.quotes([s['ticker'] for s in syms], on_error=err)
+    except Blocked as e: print('BLOQUÉ :', e); return
+    print(f'{len(got)}/{len(syms)} tickers Yahoo OK')
+    for t, e in sorted(bad): print('  KO ', t, e)
+
+def cmd_seed(a):
+    rows = universe.build()
+    if not a.write: print(len(rows), 'symboles (dry-run) ; ex.', rows[0], rows[60]); return
+    db = DB(); keep = ('sym','provider','ticker','kind','name','country','sector','region','mcap','domain')
+    db.upsert('market_symbols', [{k: r.get(k) for k in keep if r.get(k) is not None} for r in rows], 'sym'); print(len(rows), 'symboles écrits')
+
+def _yahoo_rows(db, a):
+    syms = active_symbols(db, 'yahoo'); by_t = {}
+    for s in syms: by_t.setdefault(s['ticker'], []).append(s['sym'])
+    return syms, by_t
+
+def cmd_quotes(a, db=None):
+    db = db or (DB() if a.write else None); syms, by_t = _yahoo_rows(db, a); errs = []
+    try: got = yahoo.quotes(list(by_t), on_error=lambda t, e: errs.append((t, str(e)[:50])))
+    except Blocked as e:
+        if db: db.status('yahoo', False, e, 0, len(by_t))
+        sys.exit(str(e))
+    rows = []
+    for t, q in got.items():
+        for sym in by_t[t]:
+            r = dict(q); r['sym'] = sym
+            if t.startswith('USD') and t.endswith('=X'):             # FX.<devise> = USD par devise
+                for k in ('last','open','hi','lo','prev_close'):
+                    if r.get(k): r[k] = 1 / r[k]
+                r['hi'], r['lo'] = (1 / q['lo'] if q.get('lo') else None), (1 / q['hi'] if q.get('hi') else None)
+            r['src_ts'] = iso(r.get('src_ts')); r['ts'] = dt.datetime.now(dt.timezone.utc).isoformat(); rows.append(r)
+    print(f'{len(got)}/{len(by_t)} tickers ok, {len(errs)} erreurs', errs[:5])
+    if not a.write:
+        for r in rows[:8]: print(' ', r['sym'], r['last'], r['prev_close'], r['state'], r['currency'])
+        return
+    db.upsert('market_quotes', rows, 'sym'); db.status('yahoo', True, errs[0] if errs else None, len(got), len(errs))
+
+def cmd_hist(a, db=None):
+    db = db or (DB() if a.write else None); syms, by_t = _yahoo_rows(db, a); pers = a.pers.split(','); rows, errs = [], []
+    for p in pers:
+        try: got = yahoo.hists(list(by_t), p, on_error=lambda t, e: errs.append((t, p)))
+        except Blocked as e: sys.exit(str(e))
+        for t, (ts, vs) in got.items():
+            inv = t.startswith('USD') and t.endswith('=X')
+            for sym in by_t[t]:
+                rows.append(dict(sym=sym, per=p, t=ts, v=[1 / x for x in vs] if inv else vs, ts=dt.datetime.now(dt.timezone.utc).isoformat()))
+    print(len(rows), 'séries,', len(errs), 'erreurs')
+    if a.write: db.upsert('market_hist', rows, 'sym,per')
+
+def cmd_yields(a, db=None):
+    db = db or (DB() if a.write else None); now = dt.datetime.now(dt.timezone.utc).isoformat(); rows, notes = [], []
+    def put(sym, last, prev, d):
+        rows.append(dict(sym=sym, last=last, prev_close=prev, open=prev, hi=last, lo=last, state='CLOSED', src_ts=d + 'T00:00:00+00:00', ts=now))
+    try:
+        cur, prv = official.treasury_curve()
+        for s in [x for x in universe.build() if x['provider'] == 'treasury']:
+            if cur.get(s['ticker']): put(s['sym'], float(cur[s['ticker']]), float(prv[s['ticker']]) if prv else None, dt.datetime.strptime(cur['Date'], '%m/%d/%Y').date().isoformat())
+        notes.append('treasury ok')
+    except Exception as e: notes.append(f'treasury KO {e}')
+    for s in [x for x in universe.build() if x['provider'] == 'ecb' and x['sym'].startswith('GOV.EA.')]:
+        try:
+            o = official.ecb_curve(s['sym'].rsplit('.', 1)[1]); put(s['sym'], o[-1][1], o[-2][1] if len(o) > 1 else None, o[-1][0])
+        except Exception as e: notes.append(f"{s['sym']} KO {str(e)[:40]}")
+    for sym, fn in (('RATE.ESTR', official.ecb_estr), ('RATE.DFR', official.ecb_dfr), ('RATE.SOFR', official.nyfed_sofr)):
+        try: o = fn(); put(sym, o[-1][1], o[-2][1] if len(o) > 1 else None, o[-1][0])
+        except Exception as e: notes.append(f'{sym} KO {str(e)[:40]}')
+    print(len(rows), 'taux ;', '; '.join(notes))
+    if not a.write:
+        for r in rows[:6]: print(' ', r['sym'], r['last'], r['prev_close'])
+        return
+    db.upsert('market_quotes', rows, 'sym')
+    for p in ('treasury', 'ecb', 'nyfed'): db.status(p, True)
+
+def cmd_news(a, db=None):
+    db = db or (DB() if a.write else None); items = rss.fetch(); errs = [i['_error'] for i in items if '_error' in i]; items = [i for i in items if '_error' not in i]
+    print(len(items), 'titres ;', errs)
+    if not a.write:
+        for i in items[:5]: print(' ', i['src'], i['title'][:70])
+        return
+    db.upsert('market_news', items, 'id'); db.status('rss', True, errs[0] if errs else None, len(items), len(errs))
+
+def cmd_tick(a):
+    """Une passe unique (GitHub Actions, toutes les 15 min) : cotations ; à chaque heure taux, news, historiques courts ; à 7 h UTC historiques longs."""
+    db = DB(); a.write = True; now = dt.datetime.now(dt.timezone.utc); first = now.minute < 15
+    cmd_quotes(a, db)
+    if first:
+        cmd_yields(a, db); cmd_news(a, db)
+        a.pers = '1J,1S'; cmd_hist(a, db)
+        if now.hour == 7: a.pers = '1M,3M,1A,5A'; cmd_hist(a, db)
+
+def cmd_run(a):
+    db = DB(); a.write = True; last = dict(hs=0, hl=0, slow=0)
+    print('ingestion en boucle (Ctrl+C pour arrêter)')
+    while True:
+        t0 = time.time()
+        try:
+            cmd_quotes(a, db)
+            if t0 - last['slow'] > 3600: cmd_yields(a, db); cmd_news(a, db); last['slow'] = t0
+            if t0 - last['hs'] > 1800: a.pers = '1J,1S'; cmd_hist(a, db); last['hs'] = t0
+            if t0 - last['hl'] > 21600: a.pers = '1M,3M,1A,5A'; cmd_hist(a, db); last['hl'] = t0
+        except SystemExit as e: print('passe interrompue :', e)
+        time.sleep(max(30, 300 - (time.time() - t0)))
+
+if __name__ == '__main__':
+    p = argparse.ArgumentParser(); p.add_argument('cmd', choices=['verify','seed','quotes','hist','yields','news','tick','run'])
+    p.add_argument('--write', action='store_true'); p.add_argument('--pers', default='1J,1S,1M,3M,1A,5A'); a = p.parse_args()
+    globals()['cmd_' + a.cmd](a)
