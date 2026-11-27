@@ -142,13 +142,18 @@ def cmd_news(a, db=None):
     db.upsert('market_news', items, 'id'); db.status('rss', True, errs[0] if errs else None, len(items), len(errs))
 
 def cmd_tick(a):
-    """Une passe unique (GitHub Actions, toutes les 15 min) : cotations ; à chaque heure taux, news, historiques courts ; à 7 h UTC historiques longs."""
-    db = DB(); a.write = True; now = dt.datetime.now(dt.timezone.utc); first = now.minute < 15
+    """Une passe unique (GitHub Actions, toutes les 15 min). Cotations à chaque passe ; le reste selon l'âge de la dernière réussite
+    (market_status) : taux + news > 55 min, historiques courts > 55 min, longs > 20 h. Robuste aux retards du planificateur."""
+    db = DB(); a.write = True; now = dt.datetime.now(dt.timezone.utc)
+    last = {r['provider']: r.get('last_ok') for r in db.select('market_status?select=provider,last_ok')}
+    def stale(p, minutes):
+        v = last.get(p)
+        return not v or (now - dt.datetime.fromisoformat(v)).total_seconds() > minutes * 60
     cmd_quotes(a, db)
-    if first:
-        cmd_yields(a, db); cmd_news(a, db)
-        a.pers = '1J,1S'; cmd_hist(a, db)
-        if now.hour == 7: a.pers = '1M,3M,1A,5A'; cmd_hist(a, db)
+    if stale('treasury', 55): cmd_yields(a, db)
+    if stale('rss', 55): cmd_news(a, db)
+    if stale('hist_short', 55): a.pers = '1J,1S'; cmd_hist(a, db); db.status('hist_short', True)
+    if stale('hist_long', 20 * 60): a.pers = '1M,3M,1A,5A'; cmd_hist(a, db); db.status('hist_long', True)
 
 def cmd_run(a):
     db = DB(); a.write = True; last = dict(hs=0, hl=0, slow=0)
