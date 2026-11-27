@@ -156,17 +156,16 @@ def cmd_tick(a):
     if stale('hist_long', 20 * 60): a.pers = '1M,3M,1A,5A'; cmd_hist(a, db); db.status('hist_long', True)
 
 def cmd_run(a):
-    db = DB(); a.write = True; last = dict(hs=0, hl=0, slow=0)
-    print('ingestion en boucle (Ctrl+C pour arrêter)')
+    """Boucle pour un serveur toujours allumé : une passe (tick) toutes les 5 min en semaine 6 h–22 h UTC, sinon toutes les 30 min.
+    Reprise automatique sur erreur (Yahoo bloque, réseau, Supabase)."""
+    print('ingestion en boucle (Ctrl+C pour arrêter)', flush=True); fails = 0
     while True:
-        t0 = time.time()
-        try:
-            cmd_quotes(a, db)
-            if t0 - last['slow'] > 3600: cmd_yields(a, db); cmd_news(a, db); last['slow'] = t0
-            if t0 - last['hs'] > 1800: a.pers = '1J,1S'; cmd_hist(a, db); last['hs'] = t0
-            if t0 - last['hl'] > 21600: a.pers = '1M,3M,1A,5A'; cmd_hist(a, db); last['hl'] = t0
-        except SystemExit as e: print('passe interrompue :', e)
-        time.sleep(max(30, 300 - (time.time() - t0)))
+        t0 = time.time(); now = dt.datetime.now(dt.timezone.utc); live = now.weekday() < 5 and 6 <= now.hour < 22
+        try: cmd_tick(a); fails = 0
+        except SystemExit as e: fails += 1; print('passe interrompue :', e, flush=True)
+        except Exception as e: fails += 1; print('erreur :', repr(e)[:200], flush=True)
+        wait = (300 if live else 1800) * (1 + min(fails, 4))      # backoff : 5, 10, 15, 20, 25 min en cas d'échecs répétés
+        time.sleep(max(30, wait - (time.time() - t0)))
 
 if __name__ == '__main__':
     p = argparse.ArgumentParser(); p.add_argument('cmd', choices=['verify','seed','quotes','hist','yields','news','tick','run'])
