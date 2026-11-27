@@ -1,0 +1,68 @@
+"""Yahoo Finance via la bibliothèque yfinance (non officielle, usage privé). Cotations + historiques en requêtes groupées.
+Interface du provider : quotes(tickers) → {ticker: quote} ; hists(tickers, per) → {ticker: (t[], v[])}.
+Pour changer de source plus tard : écrire un module avec la même interface et mettre à jour market_symbols.provider."""
+import os, time
+import yfinance as yf
+from .http import Blocked
+
+PER = {'1J': ('1d', '5m'), '1S': ('5d', '30m'), '1M': ('1mo', '1d'), '3M': ('3mo', '1d'),
+       '1A': ('1y', '1d'), '5A': ('5y', '1wk')}
+FRESH = 45 * 60          # dernière barre < 45 min (retard de 15 min inclus) → marché considéré ouvert
+
+
+def _download(tickers, period, interval, threads):
+    try:
+        from yfinance import shared
+        shared._ERRORS.clear()
+    except Exception:
+        shared = None
+    df = yf.download(tickers, period=period, interval=interval, group_by='ticker', threads=threads,
+                     progress=False, auto_adjust=False)
+    errs = getattr(shared, '_ERRORS', {}) if shared else {}
+    limited = [t for t, e in errs.items() if 'Too Many Requests' in str(e) or '429' in str(e) or 'RateLimit' in str(e)]
+    if limited and (df is None or df.empty or len(limited) >= max(3, len(tickers) // 2)):
+        raise Blocked(f'Yahoo limite le débit (429) sur {len(limited)} ticker(s) — abandon de la passe')
+    return df, errs
+
+
+def _frame(df, t, many):
+    sub = df[t] if many else df
+    return sub.dropna(subset=['Close'])
+
+
+THREADS = os.environ.get('YF_THREADS', '1') != '0'     # YF_THREADS=0 → requêtes séquentielles (plus lent, plus doux)
+
+
+def quotes(tickers, workers=None, delay=None, on_error=None, threads=None):
+    """Barres 5 min des 5 derniers jours → dernier prix, ouverture / haut / bas du jour, clôture veille, état."""
+    tickers = list(dict.fromkeys(tickers)); out = {}
+    if not tickers: return out
+    df, errs = _download(tickers, '5d', '5m', THREADS if threads is None else threads)
+    many = len(tickers) > 1; now = time.time()
+    for t in tickers:
+        try:
+            s = _frame(df, t, many)
+            if s.empty: raise ValueError(str(errs.get(t, 'aucune donnée'))[:60])
+            day = s.index.date; today = s[day == day[-1]]; before = s[day != day[-1]]
+            last_ts = int(s.index[-1].timestamp())
+            out[t] = dict(last=float(today['Close'].iloc[-1]), open=float(today['Open'].iloc[0]),
+                          hi=float(today['High'].max()), lo=float(today['Low'].min()),
+                          prev_close=float(before['Close'].iloc[-1]) if len(before) else None,
+                          currency=None, state='REGULAR' if now - last_ts < FRESH else 'CLOSED', src_ts=last_ts)
+        except Exception as e:
+            if on_error: on_error(t, e)
+    return out
+
+
+def hists(tickers, per, threads=None, on_error=None):
+    rng, itv = PER[per]; tickers = list(dict.fromkeys(tickers)); out = {}
+    if not tickers: return out
+    df, errs = _download(tickers, rng, itv, THREADS if threads is None else threads); many = len(tickers) > 1
+    for t in tickers:
+        try:
+            s = _frame(df, t, many)
+            if len(s) < 2: raise ValueError('historique vide')
+            out[t] = ([int(x.timestamp()) for x in s.index], [float(x) for x in s['Close']])
+        except Exception as e:
+            if on_error: on_error(t, e)
+    return out
