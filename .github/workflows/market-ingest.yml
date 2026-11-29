@@ -1,9 +1,8 @@
 name: market-ingest
+# Planification retirée : l'ingestion tourne sur un serveur (market/deploy). Ce workflow reste un secours manuel.
 # Alimente le cache de marché Supabase (market_*) sans dépendre d'un ordinateur allumé.
 # Secrets du dépôt requis : SUPABASE_URL, SUPABASE_SERVICE_KEY (Settings → Secrets and variables → Actions).
 on:
-  schedule:
-    - cron: '*/15 7-21 * * 1-5'      # toutes les 15 min, jours ouvrés, 7 h–21 h UTC (Europe + US)
   workflow_dispatch:
     inputs:
       cmd:

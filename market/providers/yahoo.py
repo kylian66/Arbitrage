@@ -55,13 +55,16 @@ def quotes(tickers, workers=None, delay=None, on_error=None, threads=None):
 
 
 def hists(tickers, per, threads=None, on_error=None):
-    rng, itv = PER[per]; tickers = list(dict.fromkeys(tickers)); out = {}
+    rng, itv = PER[per]
+    if per == '1J': rng = '5d'          # fenêtre de 5 jours, on ne garde que la dernière séance (week-ends, jours fériés)
+    tickers = list(dict.fromkeys(tickers)); out = {}
     if not tickers: return out
     df, errs = _download(tickers, rng, itv, THREADS if threads is None else threads); many = len(tickers) > 1
     for t in tickers:
         try:
             s = _frame(df, t, many)
             if len(s) < 2: raise ValueError('historique vide')
+            if per == '1J': s = s[s.index.date == s.index.date[-1]]
             out[t] = ([int(x.timestamp()) for x in s.index], [float(x) for x in s['Close']])
         except Exception as e:
             if on_error: on_error(t, e)

@@ -15,5 +15,5 @@ python3 -m venv /opt/arbitrage/venv
 /opt/arbitrage/venv/bin/pip install -q -r market/requirements.txt
 U="${SUDO_USER:-root}"; chown -R "$U" /opt/arbitrage
 sed "s/%i/$U/" market/deploy/market-ingest.service > /etc/systemd/system/market-ingest.service
-systemctl daemon-reload && systemctl enable --now market-ingest
+systemctl daemon-reload && systemctl enable market-ingest && systemctl restart market-ingest
 echo "OK. Logs : journalctl -u market-ingest -f"
