@@ -23,3 +23,69 @@ def ecb_dfr():    return _ecb_last('FM/B.U2.EUR.4F.KR.DFR.LEV')
 def nyfed_sofr():
     r = get_json('https://markets.newyorkfed.org/api/rates/secured/sofr/last/2.json')['refRates']
     return [(x['effectiveDate'], float(x['percentRate'])) for x in reversed(r)]
+
+
+# ───────── historiques (journaliers) ─────────
+def _since(days): return (dt.date.today() - dt.timedelta(days=days)).isoformat()
+
+def ecb_series(path, days):
+    txt = get(f'https://data-api.ecb.europa.eu/service/data/{path}?startPeriod={_since(days)}&format=csvdata', headers={'Accept': 'text/csv'}, timeout=40)
+    return [(r['TIME_PERIOD'], float(r['OBS_VALUE'])) for r in csv.DictReader(io.StringIO(txt)) if r.get('OBS_VALUE')]
+
+def ecb_curve_hist(mat, days):
+    return ecb_series('YC/B.U2.EUR.4F.G_N_A.SV_C_YM.SR_' + (mat[:-1] + 'Y' if mat.endswith('Y') else mat), days)
+def ecb_estr_hist(days): return ecb_series('EST/B.EU000A2X2A25.WT', days)
+def ecb_dfr_hist(days):  return ecb_series('FM/B.U2.EUR.4F.KR.DFR.LEV', days)
+
+def treasury_hist(days):
+    """{colonne CSV: [(YYYY-MM-DD, taux)]} triée par date, en parcourant les années nécessaires."""
+    out = {}
+    for y in range(dt.date.today().year - days // 365, dt.date.today().year + 1):
+        for r in treasury_curve_rows(y):
+            d = dt.datetime.strptime(r['Date'], '%m/%d/%Y').date().isoformat()
+            for k, v in r.items():
+                if k != 'Date' and v not in (None, ''):
+                    try: out.setdefault(k, {})[d] = float(v)
+                    except ValueError: pass
+    lim = _since(days)
+    return {k: sorted((d, v) for d, v in m.items() if d >= lim) for k, m in out.items()}
+
+def treasury_curve_rows(year):
+    url = ('https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/'
+           f'{year}/all?type=daily_treasury_yield_curve&field_tdr_date_value={year}&page&_format=csv')
+    return list(csv.DictReader(io.StringIO(get(url, timeout=60))))
+
+def nyfed_sofr_hist(days):
+    r = get_json(f'https://markets.newyorkfed.org/api/rates/secured/sofr/search.json?startDate={_since(days)}&endDate={dt.date.today().isoformat()}', timeout=40)['refRates']
+    return sorted((x['effectiveDate'], float(x['percentRate'])) for x in r if x.get('percentRate') is not None)
+
+
+# ───────── Bundesbank (rendements Bund, journaliers) et Banque d'Angleterre (gilts, SONIA, Bank Rate) ─────────
+import re
+BBK = 'D.I.ZST.ZI.EUR.S1311.B.A604.{m}.R.A.A._Z._Z.A'
+def bundesbank_series(mat, days):
+    """mat : '1Y'…'30Y' → [(YYYY-MM-DD, rendement %)] ; lignes « Kein Wert vorhanden » ignorées."""
+    code = BBK.format(m=f'R{int(mat[:-1]):02d}XX')
+    txt = get(f'https://api.statistiken.bundesbank.de/rest/data/BBSIS/{code}?startPeriod={_since(days)}&format=csv', timeout=40)
+    out = []
+    for l in txt.splitlines():
+        m = re.match(r'(\d{4}-\d\d-\d\d);(-?\d[\d,.]*)', l)
+        if m: out.append((m.group(1), float(m.group(2).replace(',', '.'))))
+    return out
+
+def boe_series(code, days):
+    """code : IUDSOIA (SONIA), IUDBEDR (Bank Rate), IUDSNPY/IUDMNPY/IUDLNPY (gilt 5/10/20 ans, rendement au pair)."""
+    d0 = dt.date.today() - dt.timedelta(days=days)
+    url = ('https://www.bankofengland.co.uk/boeapps/database/_iadb-fromshowcolumns.asp?csv.x=yes&Datefrom='
+           f'{d0.strftime("%d/%b/%Y")}&Dateto=now&SeriesCodes={code}&CSVF=TN&UsingCodes=Y&VPD=Y&VFD=N')
+    out = []
+    for l in get(url, timeout=40).splitlines():
+        m = re.match(r'(\d{1,2} \w{3} \d{4}),([\d.\-]+)', l.strip())
+        if m: out.append((dt.datetime.strptime(m.group(1), '%d %b %Y').date().isoformat(), float(m.group(2))))
+    return out
+
+def series_for(sym, ticker, provider, days):
+    """Série journalière [(date, valeur)] d'un symbole officiel, tous fournisseurs confondus (None si non géré)."""
+    if provider == 'bundesbank': return bundesbank_series(sym.rsplit('.', 1)[1], days)
+    if provider == 'boe': return boe_series(ticker, days)
+    return None

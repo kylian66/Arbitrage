@@ -5,7 +5,9 @@ from .http import get
 FEEDS = [
   ('BCE',   'https://www.ecb.europa.eu/rss/press.xml',  'Banques centrales', 2),
   ('Fed',   'https://www.federalreserve.gov/feeds/press_all.xml', 'Banques centrales', 2),
-  ('Yahoo Finance', 'https://feeds.finance.yahoo.com/rss/2.0/headline?s=%5EGSPC,%5EFCHI,%5EGDAXI&region=US&lang=en-US', 'Marchés', 1),
+  ('BoE',   'https://www.bankofengland.co.uk/rss/news', 'Banques centrales', 2),
+  ('Fed (discours)', 'https://www.federalreserve.gov/feeds/speeches.xml', 'Banques centrales', 1),
+  ('BRI (discours)', 'https://www.bis.org/doclist/cbspeeches.rss', 'Banques centrales', 1),
 ]
 def _ts(s):
     try: return parsedate_to_datetime(s).astimezone(dt.timezone.utc)

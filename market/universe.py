@@ -36,14 +36,19 @@ def build():
     for k, t in VOL.items(): add('VOL.'+k, t, 'yahoo', 'px', k)
     for k, t in FX.items():  add('FX.'+k, t, 'yahoo', 'px', k)
     for r in load_front():
-        tk, name, _px, mc, sec, reg = r[:6]
+        tk, name, sec, reg = r[:4]      # CAT_RAW : TICKER|Nom|secteur|région[|n]
         yt = EXC.get(tk) or tk + SUFFIX.get(reg, '')
-        add('EQ.'+tk, yt, 'yahoo', 'px', name, sector=sec, region=reg, mcap=float(mc), domain=DOMAIN.get(tk))
+        add('EQ.'+tk, yt, 'yahoo', 'px', name, sector=sec, region=reg, domain=DOMAIN.get(tk))   # pas de capitalisation ici : elle vient de market_fundamentals (réelle)
     # courbe des taux US (Trésor) et zone euro (BCE, courbe AAA)
     tr = {'3M':'3 Mo','6M':'6 Mo','1Y':'1 Yr','2Y':'2 Yr','3Y':'3 Yr','5Y':'5 Yr','7Y':'7 Yr','10Y':'10 Yr','20Y':'20 Yr','30Y':'30 Yr'}
     for m, col in tr.items():
         add(f'GOV.US.{m}', col, 'treasury', 'yld', f'États-Unis {m}', country='US')
         add(f'GOV.EA.{m}', 'SR_'+m, 'ecb', 'yld', f'Zone euro {m}', country='EA')
+    # Allemagne (Bundesbank, rendements des Bund) et Royaume-Uni (Banque d'Angleterre : gilts au pair, SONIA, Bank Rate)
+    for m in ('1Y','2Y','3Y','5Y','7Y','10Y','20Y','30Y'): add(f'GOV.DE.{m}', 'R'+m[:-1].zfill(2)+'XX', 'bundesbank', 'yld', f'Allemagne {m}', country='DE')
+    for m, c in (('5Y','IUDSNPY'),('10Y','IUDMNPY'),('20Y','IUDLNPY')): add(f'GOV.GB.{m}', c, 'boe', 'yld', f'Royaume-Uni {m}', country='GB')
+    add('RATE.SONIA', 'IUDSOIA', 'boe', 'rate', 'SONIA', country='GB')
+    add('RATE.BOE', 'IUDBEDR', 'boe', 'rate', "Taux directeur BoE", country='GB')
     # taux courts / directeurs
     add('RATE.SOFR', 'SOFR', 'nyfed', 'rate', 'SOFR', country='US')
     add('RATE.ESTR', 'ESTR', 'ecb', 'rate', '€STR', country='EA')

@@ -69,3 +69,38 @@ def hists(tickers, per, threads=None, on_error=None):
         except Exception as e:
             if on_error: on_error(t, e)
     return out
+
+
+def fundamentals(tickers, delay=0.5, on_error=None):
+    """Fondamentaux par action (une requête par ticker, espacées) → {ticker: {data, domain}}.
+    Champs absents = clés omises (jamais de valeur inventée). mcap en milliards de la devise de cotation ;
+    rendement = dividende annuel / cours ; prochains résultats = date future seulement."""
+    import datetime as dt
+    from urllib.parse import urlparse
+    out, bad, now = {}, 0, time.time()
+    for t in dict.fromkeys(tickers):
+        try:
+            info = yf.Ticker(t).info or {}
+            bad = 0
+        except Exception as e:
+            bad += 1
+            if on_error: on_error(t, e)
+            if bad >= 5: raise Blocked('Yahoo refuse les requêtes de fondamentaux (5 échecs consécutifs) — abandon de la passe')
+            time.sleep(delay); continue
+        num = lambda k: info.get(k) if isinstance(info.get(k), (int, float)) and info.get(k) > 0 else None
+        d = {}
+        if num('marketCap'): d['mcap'] = round(num('marketCap') / 1e9, 2)
+        if num('trailingPE'): d['pe'] = round(num('trailingPE'), 2)
+        px = num('currentPrice') or num('regularMarketPrice')
+        same = info.get('currency') and info.get('currency') == info.get('financialCurrency', info.get('currency'))   # dividende et cours dans la même devise, sinon rendement omis
+        if num('dividendRate') and px and same: d['yield'] = round(num('dividendRate') / px * 100, 2)
+        if num('fiftyTwoWeekHigh'): d['hi52'] = num('fiftyTwoWeekHigh')
+        if num('fiftyTwoWeekLow'): d['lo52'] = num('fiftyTwoWeekLow')
+        ts = info.get('earningsTimestamp') or info.get('earningsTimestampStart')
+        if isinstance(ts, (int, float)) and ts > now: d['earnings'] = dt.datetime.fromtimestamp(ts, dt.timezone.utc).date().isoformat()
+        if info.get('currency'): d['ccy'] = info['currency']
+        site = urlparse(info.get('website') or '').netloc.lower().removeprefix('www.')
+        if d: out[t] = dict(data=d, domain=site or None)
+        elif on_error: on_error(t, ValueError('aucun champ'))
+        time.sleep(delay)
+    return out

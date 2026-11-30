@@ -6,6 +6,7 @@
   python3 market/ingest.py quotes --write      écrit market_quotes
   python3 market/ingest.py seed --write        crée/maj market_symbols (univers de départ)
   python3 market/ingest.py hist --pers 1J,1S --write | news --write | yields --write
+  python3 market/ingest.py fundamentals [--only AAPL,MC.PA] [--write]   capitalisation, PER, rendement, 52 s, résultats
   python3 market/ingest.py tick                une passe unique pour tâche planifiée (voir .github/workflows/market-ingest.yml)
   python3 market/ingest.py run                 boucle : cotations 5 min, historiques courts 30 min, longs 6 h, taux/news 1 h
 Écriture = clé SUPABASE_SERVICE_KEY (.env à la racine). Sans --write : lecture seule, rien n'est envoyé à Supabase."""
@@ -126,12 +127,18 @@ def cmd_yields(a, db=None):
     for sym, fn in (('RATE.ESTR', official.ecb_estr), ('RATE.DFR', official.ecb_dfr), ('RATE.SOFR', official.nyfed_sofr)):
         try: o = fn(); put(sym, o[-1][1], o[-2][1] if len(o) > 1 else None, o[-1][0])
         except Exception as e: notes.append(f'{sym} KO {str(e)[:40]}')
+    for s in [x for x in universe.build() if x['provider'] in ('bundesbank', 'boe')]:      # Bund (Bundesbank), gilts / SONIA / Bank Rate (BoE)
+        try:
+            o = official.series_for(s['sym'], s['ticker'], s['provider'], 20)
+            if o: put(s['sym'], o[-1][1], o[-2][1] if len(o) > 1 else None, o[-1][0])
+            else: notes.append(f"{s['sym']} vide")
+        except Exception as e: notes.append(f"{s['sym']} KO {str(e)[:30]}")
     print(len(rows), 'taux ;', '; '.join(notes))
     if not a.write:
         for r in rows[:6]: print(' ', r['sym'], r['last'], r['prev_close'])
         return
     db.upsert('market_quotes', rows, 'sym')
-    for p in ('treasury', 'ecb', 'nyfed'): db.status(p, True)
+    for p in ('treasury', 'ecb', 'nyfed', 'bundesbank', 'boe'): db.status(p, True)
 
 def cmd_news(a, db=None):
     db = db or (DB() if a.write else None); items = rss.fetch(); errs = [i['_error'] for i in items if '_error' in i]; items = [i for i in items if '_error' not in i]
@@ -140,6 +147,65 @@ def cmd_news(a, db=None):
         for i in items[:5]: print(' ', i['src'], i['title'][:70])
         return
     db.upsert('market_news', items, 'id'); db.status('rss', True, errs[0] if errs else None, len(items), len(errs))
+
+def cmd_fundamentals(a, db=None, limit=None):
+    """Fondamentaux des actions (Yahoo) → market_fundamentals ; complète market_symbols.domain si absent."""
+    db = db or (DB() if a.write else None); syms = [s for s in active_symbols(db, 'yahoo') if s['sym'].startswith('EQ.')]
+    if getattr(a, 'only', None): keep = set(a.only.split(',')); syms = [s for s in syms if s['ticker'] in keep or s['sym'] in keep]
+    if limit: syms = syms[:limit]
+    by_t = {s['ticker']: s['sym'] for s in syms}; errs = []
+    try: got = yahoo.fundamentals(list(by_t), on_error=lambda t, e: errs.append((t, str(e)[:40])))
+    except Blocked as e:
+        if db: db.status('fundamentals', False, e, 0, len(by_t))
+        sys.exit(str(e))
+    now = dt.datetime.now(dt.timezone.utc).isoformat()
+    rows = [dict(sym=by_t[t], data=g['data'], ts=now) for t, g in got.items()]
+    print(f'{len(got)}/{len(by_t)} fondamentaux, {len(errs)} erreurs', errs[:5])
+    if not a.write:
+        for r in rows[:6]: print(' ', r['sym'], r['data'])
+        return
+    db.upsert('market_fundamentals', rows, 'sym')
+    dom = [dict(sym=by_t[t], domain=g['domain']) for t, g in got.items() if g['domain']]
+    for r in dom: db._req('PATCH', f"market_symbols?sym=eq.{r['sym']}&domain=is.null", {'domain': r['domain']})
+    db.status('fundamentals', len(got) > 0, errs[0] if errs else None, len(got), len(errs))
+
+def cmd_hist_official(a, db=None):
+    """Historiques journaliers des taux officiels (Trésor US, BCE, NY Fed) → market_hist (1M, 3M, 1A, 5A ; pas d'intraday)."""
+    db = db or (DB() if a.write else None); now = dt.datetime.now(dt.timezone.utc); notes = []; full = {}
+    DAYS = {'1M': 31, '3M': 93, '1A': 366, '5A': 1830}
+    try:
+        tr = official.treasury_hist(DAYS['5A'])
+        for s in [x for x in universe.build() if x['provider'] == 'treasury']:
+            if s['ticker'] in tr: full[s['sym']] = tr[s['ticker']]
+    except Exception as e: notes.append(f'treasury KO {str(e)[:40]}')
+    for s in [x for x in universe.build() if x['provider'] == 'ecb' and x['sym'].startswith('GOV.EA.')]:
+        try: full[s['sym']] = official.ecb_curve_hist(s['sym'].rsplit('.', 1)[1], DAYS['5A'])
+        except Exception as e: notes.append(f"{s['sym']} KO {str(e)[:30]}")
+    for sym, fn in (('RATE.ESTR', official.ecb_estr_hist), ('RATE.DFR', official.ecb_dfr_hist), ('RATE.SOFR', official.nyfed_sofr_hist)):
+        try:
+            o = fn(DAYS['5A'])
+            if sym == 'RATE.DFR' and o:                                                    # taux en escalier : valeur reportée chaque jour jusqu'à aujourd'hui
+                d0, ch, cur, dense = dt.date.fromisoformat(o[0][0]), dict(o), o[0][1], []
+                for i in range((dt.date.today() - d0).days + 1):
+                    d = (d0 + dt.timedelta(days=i)).isoformat(); cur = ch.get(d, cur); dense.append((d, cur))
+                o = dense
+            full[sym] = o
+        except Exception as e: notes.append(f'{sym} KO {str(e)[:30]}')
+    for s in [x for x in universe.build() if x['provider'] in ('bundesbank', 'boe')]:
+        try:
+            o = official.series_for(s['sym'], s['ticker'], s['provider'], DAYS['5A'])
+            if o: full[s['sym']] = o
+        except Exception as e: notes.append(f"{s['sym']} KO {str(e)[:30]}")
+    rows = []
+    for sym, o in full.items():
+        for per, days in DAYS.items():
+            lim = (now.date() - dt.timedelta(days=days)).isoformat(); sub = [x for x in o if x[0] >= lim]
+            if per == '5A': sub = sub[::-1][::5][::-1]                                           # hebdomadaire, dernier point conservé
+            if len(sub) < 2: continue
+            rows.append(dict(sym=sym, per=per, t=[int(dt.datetime.fromisoformat(d).replace(tzinfo=dt.timezone.utc).timestamp()) for d, _ in sub],
+                             v=[v for _, v in sub], ts=now.isoformat()))
+    print(len(rows), 'séries officielles ;', '; '.join(notes) or 'ok')
+    if a.write and rows: db.upsert('market_hist', rows, 'sym,per'); db.status('hist_official', True, notes[0] if notes else None, len(full), len(notes))
 
 def cmd_tick(a):
     """Une passe unique (GitHub Actions, toutes les 15 min). Cotations à chaque passe ; le reste selon l'âge de la dernière réussite
@@ -154,6 +220,12 @@ def cmd_tick(a):
     if stale('rss', 55): cmd_news(a, db)
     if stale('hist_short', 55): a.pers = '1J,1S'; cmd_hist(a, db); db.status('hist_short', True)
     if stale('hist_long', 20 * 60): a.pers = '1M,3M,1A,5A'; cmd_hist(a, db); db.status('hist_long', True)
+    if stale('hist_official', 20 * 60):
+        try: cmd_hist_official(a, db)
+        except SystemExit as e: print('historiques officiels ignorés :', e)
+    if stale('fundamentals', 20 * 60):
+        try: cmd_fundamentals(a, db)
+        except SystemExit as e: print('fondamentaux ignorés :', e)
 
 def cmd_run(a):
     """Boucle pour un serveur toujours allumé : une passe (tick) toutes les 5 min en semaine 6 h–22 h UTC, sinon toutes les 30 min.
@@ -168,6 +240,7 @@ def cmd_run(a):
         time.sleep(max(30, wait - (time.time() - t0)))
 
 if __name__ == '__main__':
-    p = argparse.ArgumentParser(); p.add_argument('cmd', choices=['verify','seed','quotes','hist','yields','news','tick','run'])
+    p = argparse.ArgumentParser(); p.add_argument('cmd', choices=['verify','seed','quotes','hist','yields','news','fundamentals','hist_official','tick','run'])
+    p.add_argument('--only', default='')
     p.add_argument('--write', action='store_true'); p.add_argument('--pers', default='1J,1S,1M,3M,1A,5A'); a = p.parse_args()
     globals()['cmd_' + a.cmd](a)

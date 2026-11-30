@@ -32,6 +32,25 @@ for (const s of ['dashboard', 'welcome', 'library', 'leaderboard', 'profile']) {
 check('Free : bouton Passer Pro visible', await page.evaluate(() => getComputedStyle(document.getElementById('btn-upgrade')).display !== 'none'));
 await page.evaluate(() => { window.fetch = async () => { throw new TypeError('x'); }; });
 check('rpc hors ligne → message clair', await page.evaluate(async () => { try { await rpc('my_stats'); } catch (e) { return /connexion|ligne/i.test(e.message); } return false; }));
+// ── Dashboard : données réelles ou « Disponible bientôt », jamais de simulation ──
+await login('Pro'); await page.evaluate(() => { localStorage.removeItem('arb_dash_v3_a@t.com'); showNav('dashboard'); }); await page.waitForTimeout(1500);
+const dash = () => page.evaluate(() => document.getElementById('screen-dashboard').innerText);
+check('dashboard : aucun mot « Simulation »', !/simulat/i.test(await dash()));
+check('dashboard : indice = valeur du cache (5 000,00)', await page.evaluate(() => [...document.querySelectorAll('#dash-grid [data-s="IDX.SPX"][data-f="last"]')].some(e => /5\s?000,00/.test(e.textContent))));
+check('dashboard : variation vs veille (+1,01 %)', await page.evaluate(() => [...document.querySelectorAll('#dash-grid [data-s="IDX.SPX"][data-f="pct"]')].some(e => /1,01/.test(e.textContent))));
+check('dashboard : pays sans donnée → « Bientôt »', await page.evaluate(() => /Bientôt/.test(document.querySelector('#dash-grid').innerText)));
+check('dashboard : pastille source datée', await page.evaluate(() => /Données réelles/.test(document.getElementById('dash-src').textContent)));
+await page.evaluate(() => { localStorage.setItem('arb_dash_v3_a@t.com', JSON.stringify({ pages: [{ id: 'p1', name: 'Test', tpl: null, items: [
+  { uid: 'c1', type: 'credit', x: 0, y: 0, w: 4, h: 4, cfg: { syms: ['CRD.ITRAXX'] } },
+  { uid: 'g1', type: 'govies', x: 4, y: 0, w: 8, h: 5, cfg: { ctry: ['US', 'FR'], mats: ['10Y'] } }] }], active: 'p1' })); showNav('welcome'); showNav('dashboard'); }); await page.waitForTimeout(1200);
+check('widget crédit sans données → « Disponible bientôt »', await page.evaluate(() => /disponible bientôt/i.test(document.querySelector('.wd[data-id="c1"]')?.innerText || '')));
+check('taux souverains : US réel, FR « Bientôt »', await page.evaluate(() => { const t = document.querySelector('.wd[data-id="g1"]')?.innerText || ''; return /4,250/.test(t) && /Bientôt/.test(t); }));
+check('aucune erreur JS (dashboard)', errors.length === 0, errors.join(' | '));
+await page.evaluate(() => localStorage.removeItem('arb_dash_v3_a@t.com')); await page.evaluate(() => { showNav('welcome'); showNav('dashboard'); }); await page.waitForTimeout(1200);
+await page.locator('#dash-grid [data-open="EQ.AAPL"]').first().click(); await page.waitForTimeout(900);
+check('fiche action : fondamentaux du cache (capitalisation 1 235 Md)', await page.evaluate(() => /Capitalisation/.test(document.getElementById('dd-fund')?.innerText || '') && /1\s?235/.test(document.getElementById('dd-fund')?.innerText || '')));
+check('fiche action : plus de pastille « Simulation »', await page.evaluate(() => !/simulat/i.test(document.getElementById('dash-detail')?.innerText || '')));
+await page.keyboard.press('Escape');
 await login('admin'); await page.evaluate(() => showNav('admin')); await page.waitForTimeout(400);
 check('admin : écran éditeur affiché', await page.evaluate(() => !!document.getElementById('screen-admin')?.offsetParent));
 check('aucune erreur JS', errors.length === 0, errors.join(' | '));
