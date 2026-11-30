@@ -25,6 +25,15 @@ window.fetch=async(u,op)=>{u=String(u);
  if((p.startsWith('quizz_engine_question')||p.startsWith('quizz_engine_choice'))&&op?.method&&op.method!=='GET'){window.__writes=(window.__writes||[]);window.__writes.push([op.method,p.slice(0,60),body]);return J([{id:'new1'}],201);}
  if(p.startsWith('quizz_engine_category')||p.startsWith('quizz_engine_theme'))return J([{id:1,name:'x',slug:'finance-de-marche',category_id:1}],op?.method==='POST'?201:200);
  if(p==='rpc/admin_dup_check')return J([]);
+ if(p.startsWith('market_')){   // fixtures de test (aucune valeur réelle) pour le cache de marché
+  if(window.__mkErr)return J({message:'boom'},500);
+  const SY=[['IDX.SPX','yahoo'],['IDX.CAC','yahoo'],['VOL.VIX','yahoo'],['FX.EUR','yahoo'],['FX.JPY','yahoo'],['CMD.BRENT','yahoo'],['EQ.AAPL','yahoo'],['EQ.MSFT','yahoo'],['GOV.US.10Y','treasury'],['GOV.EA.10Y','ecb'],['RATE.DFR','ecb']];
+  const Q={'IDX.SPX':[5000,4950],'IDX.CAC':[8000,8100],'VOL.VIX':[15,16],'FX.EUR':[1.1,1.09],'FX.JPY':[.0066,.0067],'CMD.BRENT':[80,82],'EQ.AAPL':[200,198],'EQ.MSFT':[400,402],'GOV.US.10Y':[4.25,4.20],'GOV.EA.10Y':[2.5,2.45],'RATE.DFR':[3,3]};
+  if(p.startsWith('market_symbols'))return J(SY.map(([sym,provider])=>({sym,name:sym.split('.').pop(),provider,sector:'',region:'',domain:null})));
+  if(p.startsWith('market_quotes'))return J(SY.map(([sym,provider])=>({sym,last:Q[sym][0],open:Q[sym][0],hi:Q[sym][0]+1,lo:Q[sym][0]-1,prev_close:Q[sym][1],state:'REGULAR',src_ts:new Date().toISOString(),ts:new Date().toISOString()})));
+  if(p.startsWith('market_hist')){const t=[],v=[];for(let i=0;i<30;i++){t.push(1700000000+i*86400);v.push(100+i);}return J([{t,v}]);}
+  if(p.startsWith('market_news'))return J([{id:'n1',ts:new Date(Date.now()-3600e3).toISOString(),title:'Titre test',url:'https://example.com/a',src:'BCE',tag:'Banques centrales',imp:2,sym:null}]);
+  return J([]);}
  return of(u,op);};
 DB.q.push({id:'q7',title:'Delta ATM',content:'Delta d\'un call ATM ?',explanation:'Environ 0,5',difficulty:2,is_premium:false,created_at:'2026-01-07',companies:[],jobs:[],desks:[],cat:'finance-de-marche',theme:'options',kind:'numeric',unit:'',val:0.52,tol:0.01,mode:'abs',ch:[]});
 window.__DB=DB;
