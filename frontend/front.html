@@ -4421,16 +4421,15 @@ function closeCmd(){const b=$('#dash-cmd');b.hidden=true;b.innerHTML='';}
 // ── Actualités : market_news (flux RSS officiels + Yahoo Finance, titres et liens uniquement) ──
 const NEWS=[],newsCbs=new Set();let newsQ=0;
 const NewsFeed={items:NEWS,adapter:null,
-  push(it){if(NEWS.some(n=>n.id===it.id))return;NEWS.push(it);NEWS.sort((a,b)=>b.ts-a.ts);if(NEWS.length>60)NEWS.length=60;if(!newsQ)newsQ=setTimeout(()=>{newsQ=0;newsCbs.forEach(f=>f());},0);},
+  push(it){if(NEWS.some(n=>n.id===it.id))return;NEWS.push(it);NEWS.sort((a,b)=>b.ts-a.ts);if(NEWS.length>150)NEWS.length=150;if(!newsQ)newsQ=setTimeout(()=>{newsQ=0;newsCbs.forEach(f=>f());},0);},
   onChange(f){newsCbs.add(f);return()=>newsCbs.delete(f);},
   setAdapter(a){if(this.adapter&&this.adapter.disconnect)this.adapter.disconnect();this.adapter=a;a.connect(it=>this.push(it));}};
 const DBNews={timer:0,loaded:false,connect(push){
-  const load=async()=>{try{const r=await MD.get('market_news?select=id,ts,title,url,src,tag,imp,sym&order=ts.desc&limit=60');DBNews.loaded=true;
+  const load=async()=>{try{const r=await MD.get('market_news?select=id,ts,title,url,src,tag,imp,sym&order=ts.desc&limit=150');DBNews.loaded=true;
     r.forEach(x=>push({id:x.id,ts:Math.min(Date.parse(x.ts),Date.now()),title:x.title,url:/^https?:\/\//i.test(x.url||'')?x.url:null,src:x.src,tag:x.tag||'Marchés',imp:x.imp||1,sym:S[x.sym]&&S[x.sym].listed?x.sym:null}));}catch(e){}};
   load();this.timer=setInterval(()=>{if(active())load();},300000);},
   disconnect(){clearInterval(this.timer);}};
-const DELAY=15*60000;
-const visNews=()=>NEWS.filter(n=>isPro()||Date.now()-n.ts>=DELAY);
+const visNews=()=>NEWS;   // même flux pour tous les plans (plus de retard Free)
 function ago(ts){const m=Math.max(0,Math.round((Date.now()-ts)/60000));return m<1?'à l\'instant':m<60?`il y a ${m} min`:`il y a ${Math.floor(m/60)} h${m%60?' '+String(m%60).padStart(2,'0'):''}`;}
 const agoS=ts=>{const m=Math.max(0,Math.round((Date.now()-ts)/60000));return m<1?'maintenant':m<60?`${m} min`:`${Math.floor(m/60)} h`;};
 
@@ -4438,7 +4437,6 @@ const agoS=ts=>{const m=Math.max(0,Math.round((Date.now()-ts)/60000));return m<1
 let nwSig='';
 function renderNews(force){
   const L=visNews().slice(0,16),sig=L.map(n=>n.id).join(),tr=$('#nw-track');if(!tr)return;
-  $('#nw-mode').textContent=isPro()?'Sans délai':'Retard 15 min';
   if(sig===nwSig&&!force)return;nwSig=sig;
   const a=tr.getAnimations()[0],dur=a?parseFloat(getComputedStyle(tr).animationDuration)*1000:0,frac=a&&dur?(a.currentTime%dur)/dur:0;
   const one=L.map(n=>`<span class="nw-i" ${n.sym?`data-open="${n.sym}"`:''}>${n.imp>=3&&Date.now()-n.ts<3*3600e3?SPARK_SVG.replace('class="spark"','class="spark nw-sp" title="À la une"'):''}<time>${agoS(n.ts)}</time>${n.sym?iconOf(n.sym):''}<b>${esc(n.title)}</b><em class="nw-t">${n.tag}</em></span>`).join('');

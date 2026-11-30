@@ -57,3 +57,14 @@ def build():
     add('RATE.ESTR', 'ESTR', 'ecb', 'rate', '€STR', country='EA')
     add('RATE.DFR', 'DFR', 'ecb', 'rate', 'Taux de dépôt BCE', country='EA')
     return out
+
+
+# Sujets d'actualité de marché : (ticker Yahoo, symbole interne, mots-clés qui rattachent un titre à l'instrument).
+NEWS_TOPICS = [
+    ('AAPL','EQ.AAPL',('apple','aapl','iphone')), ('MSFT','EQ.MSFT',('microsoft','msft')), ('NVDA','EQ.NVDA',('nvidia','nvda')),
+    ('AMZN','EQ.AMZN',('amazon','amzn')), ('GOOGL','EQ.GOOGL',('google','alphabet','googl')), ('META','EQ.META',('meta platforms','meta ','zuckerberg')),
+    ('TSLA','EQ.TSLA',('tesla','tsla')), ('JPM','EQ.JPM',('jpmorgan','jpm ','dimon')), ('MC.PA','EQ.MC',('lvmh','louis vuitton')),
+    ('TTE.PA','EQ.TTE',('totalenergies',)), ('ASML.AS','EQ.ASML',('asml',)), ('SAP.DE','EQ.SAP',('sap ',)), ('SIE.DE','EQ.SIE',('siemens',)), ('SHEL.L','EQ.SHEL',('shell',)),
+    ('^GSPC','IDX.SPX',('s&p 500','s&p500')), ('^NDX','IDX.NDX',('nasdaq',)), ('^FCHI','IDX.CAC',('cac 40','cac40')), ('^GDAXI','IDX.DAX',('dax',)),
+    ('^FTSE','IDX.UKX',('ftse',)), ('^N225','IDX.NKY',('nikkei',)), ('^VIX','VOL.VIX',('vix',)),
+    ('BZ=F','CMD.BRENT',('brent',)), ('GC=F','CMD.GOLD',('gold',)), ('EURUSD=X','FX.EUR',('euro ','eur/usd','eurusd')), ('^TNX',None,())]
