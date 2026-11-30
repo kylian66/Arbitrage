@@ -8,13 +8,14 @@
   python3 market/ingest.py hist --pers 1J,1S --write | news --write | yields --write
   python3 market/ingest.py fundamentals [--only AAPL,MC.PA] [--write]   capitalisation, PER, rendement, 52 s, résultats
   python3 market/ingest.py news_finnhub | news_marketaux [--write]       titres (clés FINNHUB_KEY, MARKETAUX_KEY)
+  python3 market/ingest.py calendar [--write]                            calendrier économique de la semaine
   python3 market/ingest.py tick                une passe unique pour tâche planifiée (voir .github/workflows/market-ingest.yml)
   python3 market/ingest.py run                 boucle : cotations 5 min, historiques courts 30 min, longs 6 h, taux/news 1 h
 Écriture = clé SUPABASE_SERVICE_KEY (.env à la racine). Sans --write : lecture seule, rien n'est envoyé à Supabase."""
 import argparse, json, os, pathlib, sys, time, datetime as dt, urllib.request, urllib.error, urllib.parse
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import universe
-from providers import yahoo, official, rss, finnhub, marketaux, tag
+from providers import yahoo, official, rss, finnhub, marketaux, faireconomy, tag
 from providers.http import Blocked
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -198,6 +199,29 @@ def cmd_news_marketaux(a, db=None):
         except Exception as e: errs.append((name, str(e)[:60]))
     _news_out(a, db, 'marketaux', items, errs)
 
+def cmd_calendar(a, db=None):
+    """Calendrier économique de la semaine → market_events. Un évènement reprogrammé est retiré de son ancienne heure ;
+    les lignes dont le couple (pays, titre) n'est pas dans le flux (saisie manuelle) ne sont jamais touchées."""
+    db = db or (DB() if a.write else None)
+    try: rows = faireconomy.week()
+    except Exception as e:
+        if db: db.status('calendar', False, str(e)[:80], 0, 1)
+        print('calendrier ignoré :', str(e)[:80]); return
+    print(f'calendrier : {len(rows)} évènements ({sum(1 for r in rows if r["imp"] == 3)} à fort impact)')
+    if not a.write:
+        for r in [r for r in rows if r['imp'] == 3][:6]: print(' ', r['at'][:16], r['country'], r['title'], '| prév.', r['fcst'], '| préc.', r['prev'])
+        return
+    if not rows: db.status('calendar', False, 'flux vide', 0, 1); return
+    when = dt.datetime.fromisoformat
+    keys = {(r['country'], r['title']) for r in rows}
+    slots = {(when(r['at']), r['country'], r['title']) for r in rows}
+    first, last = (urllib.parse.quote(f(r['at'] for r in rows)) for f in (min, max))
+    old = db.select(f'market_events?select=id,at,country,title&at=gte.{first}&at=lte.{last}&limit=1000')
+    moved = [str(o['id']) for o in old if (o['country'], o['title']) in keys and (when(o['at']), o['country'], o['title']) not in slots]
+    db.upsert('market_events', rows, 'at,country,title')
+    if moved: db._req('DELETE', f"market_events?id=in.({','.join(moved)})")
+    db.status('calendar', True, None, len(rows), 0)
+
 def cmd_fundamentals(a, db=None, limit=None):
     """Fondamentaux des actions (Yahoo) → market_fundamentals ; complète market_symbols.domain si absent."""
     db = db or (DB() if a.write else None); syms = [s for s in active_symbols(db, 'yahoo') if s['sym'].startswith('EQ.')]
@@ -261,9 +285,11 @@ def cmd_tick(a):
     """Une passe unique (GitHub Actions, toutes les 15 min). Cotations à chaque passe ; le reste selon l'âge de la dernière réussite
     (market_status) : taux + news > 55 min, historiques courts > 55 min, longs > 20 h. Robuste aux retards du planificateur."""
     db = DB(); a.write = True; now = dt.datetime.now(dt.timezone.utc)
-    last = {r['provider']: r.get('last_ok') for r in db.select('market_status?select=provider,last_ok')}
-    def stale(p, minutes):
-        v = last.get(p)
+    status = db.select('market_status?select=provider,last_ok,last_error_at')
+    last = {r['provider']: r.get('last_ok') for r in status}
+    tried = {r['provider']: max(filter(None, (r.get('last_ok'), r.get('last_error_at'))), key=dt.datetime.fromisoformat, default=None) for r in status}
+    def stale(p, minutes, seen=last):
+        v = seen.get(p)
         return not v or (now - dt.datetime.fromisoformat(v)).total_seconds() > minutes * 60
     cmd_quotes(a, db)
     if stale('treasury', 55): cmd_yields(a, db)
@@ -273,6 +299,7 @@ def cmd_tick(a):
         except SystemExit as e: print('actualités de marché ignorées :', e)
     if stale('finnhub', 55): cmd_news_finnhub(a, db)
     if stale('marketaux', 55): cmd_news_marketaux(a, db)            # ≤ 48 requêtes/jour sur 100
+    if stale('calendar', 175, tried): cmd_calendar(a, db)           # flux non officiel : une lecture toutes les 3 h au plus, échec compris
     if stale('hist_short', 55): a.pers = '1J,1S'; cmd_hist(a, db); db.status('hist_short', True)
     if stale('hist_long', 20 * 60): a.pers = '1M,3M,1A,5A'; cmd_hist(a, db); db.status('hist_long', True)
     if stale('hist_official', 20 * 60):
@@ -295,7 +322,7 @@ def cmd_run(a):
         time.sleep(max(30, wait - (time.time() - t0)))
 
 if __name__ == '__main__':
-    p = argparse.ArgumentParser(); p.add_argument('cmd', choices=['verify','seed','quotes','hist','yields','news','fundamentals','hist_official','news_market','news_finnhub','news_marketaux','tick','run'])
+    p = argparse.ArgumentParser(); p.add_argument('cmd', choices=['verify','seed','quotes','hist','yields','news','fundamentals','hist_official','news_market','news_finnhub','news_marketaux','calendar','tick','run'])
     p.add_argument('--only', default='')
     p.add_argument('--write', action='store_true'); p.add_argument('--pers', default='1J,1S,1M,3M,1A,5A'); a = p.parse_args()
     globals()['cmd_' + a.cmd](a)
