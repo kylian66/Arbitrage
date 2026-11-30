@@ -44,6 +44,11 @@ def build():
     for m, col in tr.items():
         add(f'GOV.US.{m}', col, 'treasury', 'yld', f'États-Unis {m}', country='US')
         add(f'GOV.EA.{m}', 'SR_'+m, 'ecb', 'yld', f'Zone euro {m}', country='EA')
+    # Allemagne (Bundesbank, rendements des Bund) et Royaume-Uni (Banque d'Angleterre : gilts au pair, SONIA, Bank Rate)
+    for m in ('1Y','2Y','3Y','5Y','7Y','10Y','20Y','30Y'): add(f'GOV.DE.{m}', 'R'+m[:-1].zfill(2)+'XX', 'bundesbank', 'yld', f'Allemagne {m}', country='DE')
+    for m, c in (('5Y','IUDSNPY'),('10Y','IUDMNPY'),('20Y','IUDLNPY')): add(f'GOV.GB.{m}', c, 'boe', 'yld', f'Royaume-Uni {m}', country='GB')
+    add('RATE.SONIA', 'IUDSOIA', 'boe', 'rate', 'SONIA', country='GB')
+    add('RATE.BOE', 'IUDBEDR', 'boe', 'rate', "Taux directeur BoE", country='GB')
     # taux courts / directeurs
     add('RATE.SOFR', 'SOFR', 'nyfed', 'rate', 'SOFR', country='US')
     add('RATE.ESTR', 'ESTR', 'ecb', 'rate', '€STR', country='EA')

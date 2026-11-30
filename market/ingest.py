@@ -127,12 +127,18 @@ def cmd_yields(a, db=None):
     for sym, fn in (('RATE.ESTR', official.ecb_estr), ('RATE.DFR', official.ecb_dfr), ('RATE.SOFR', official.nyfed_sofr)):
         try: o = fn(); put(sym, o[-1][1], o[-2][1] if len(o) > 1 else None, o[-1][0])
         except Exception as e: notes.append(f'{sym} KO {str(e)[:40]}')
+    for s in [x for x in universe.build() if x['provider'] in ('bundesbank', 'boe')]:      # Bund (Bundesbank), gilts / SONIA / Bank Rate (BoE)
+        try:
+            o = official.series_for(s['sym'], s['ticker'], s['provider'], 20)
+            if o: put(s['sym'], o[-1][1], o[-2][1] if len(o) > 1 else None, o[-1][0])
+            else: notes.append(f"{s['sym']} vide")
+        except Exception as e: notes.append(f"{s['sym']} KO {str(e)[:30]}")
     print(len(rows), 'taux ;', '; '.join(notes))
     if not a.write:
         for r in rows[:6]: print(' ', r['sym'], r['last'], r['prev_close'])
         return
     db.upsert('market_quotes', rows, 'sym')
-    for p in ('treasury', 'ecb', 'nyfed'): db.status(p, True)
+    for p in ('treasury', 'ecb', 'nyfed', 'bundesbank', 'boe'): db.status(p, True)
 
 def cmd_news(a, db=None):
     db = db or (DB() if a.write else None); items = rss.fetch(); errs = [i['_error'] for i in items if '_error' in i]; items = [i for i in items if '_error' not in i]
@@ -185,6 +191,11 @@ def cmd_hist_official(a, db=None):
                 o = dense
             full[sym] = o
         except Exception as e: notes.append(f'{sym} KO {str(e)[:30]}')
+    for s in [x for x in universe.build() if x['provider'] in ('bundesbank', 'boe')]:
+        try:
+            o = official.series_for(s['sym'], s['ticker'], s['provider'], DAYS['5A'])
+            if o: full[s['sym']] = o
+        except Exception as e: notes.append(f"{s['sym']} KO {str(e)[:30]}")
     rows = []
     for sym, o in full.items():
         for per, days in DAYS.items():

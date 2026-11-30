@@ -58,3 +58,34 @@ def treasury_curve_rows(year):
 def nyfed_sofr_hist(days):
     r = get_json(f'https://markets.newyorkfed.org/api/rates/secured/sofr/search.json?startDate={_since(days)}&endDate={dt.date.today().isoformat()}', timeout=40)['refRates']
     return sorted((x['effectiveDate'], float(x['percentRate'])) for x in r if x.get('percentRate') is not None)
+
+
+# ───────── Bundesbank (rendements Bund, journaliers) et Banque d'Angleterre (gilts, SONIA, Bank Rate) ─────────
+import re
+BBK = 'D.I.ZST.ZI.EUR.S1311.B.A604.{m}.R.A.A._Z._Z.A'
+def bundesbank_series(mat, days):
+    """mat : '1Y'…'30Y' → [(YYYY-MM-DD, rendement %)] ; lignes « Kein Wert vorhanden » ignorées."""
+    code = BBK.format(m=f'R{int(mat[:-1]):02d}XX')
+    txt = get(f'https://api.statistiken.bundesbank.de/rest/data/BBSIS/{code}?startPeriod={_since(days)}&format=csv', timeout=40)
+    out = []
+    for l in txt.splitlines():
+        m = re.match(r'(\d{4}-\d\d-\d\d);(-?\d[\d,.]*)', l)
+        if m: out.append((m.group(1), float(m.group(2).replace(',', '.'))))
+    return out
+
+def boe_series(code, days):
+    """code : IUDSOIA (SONIA), IUDBEDR (Bank Rate), IUDSNPY/IUDMNPY/IUDLNPY (gilt 5/10/20 ans, rendement au pair)."""
+    d0 = dt.date.today() - dt.timedelta(days=days)
+    url = ('https://www.bankofengland.co.uk/boeapps/database/_iadb-fromshowcolumns.asp?csv.x=yes&Datefrom='
+           f'{d0.strftime("%d/%b/%Y")}&Dateto=now&SeriesCodes={code}&CSVF=TN&UsingCodes=Y&VPD=Y&VFD=N')
+    out = []
+    for l in get(url, timeout=40).splitlines():
+        m = re.match(r'(\d{1,2} \w{3} \d{4}),([\d.\-]+)', l.strip())
+        if m: out.append((dt.datetime.strptime(m.group(1), '%d %b %Y').date().isoformat(), float(m.group(2))))
+    return out
+
+def series_for(sym, ticker, provider, days):
+    """Série journalière [(date, valeur)] d'un symbole officiel, tous fournisseurs confondus (None si non géré)."""
+    if provider == 'bundesbank': return bundesbank_series(sym.rsplit('.', 1)[1], days)
+    if provider == 'boe': return boe_series(ticker, days)
+    return None
