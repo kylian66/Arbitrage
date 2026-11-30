@@ -163,6 +163,39 @@ def cmd_fundamentals(a, db=None, limit=None):
     for r in dom: db._req('PATCH', f"market_symbols?sym=eq.{r['sym']}&domain=is.null", {'domain': r['domain']})
     db.status('fundamentals', len(got) > 0, errs[0] if errs else None, len(got), len(errs))
 
+def cmd_hist_official(a, db=None):
+    """Historiques journaliers des taux officiels (Trésor US, BCE, NY Fed) → market_hist (1M, 3M, 1A, 5A ; pas d'intraday)."""
+    db = db or (DB() if a.write else None); now = dt.datetime.now(dt.timezone.utc); notes = []; full = {}
+    DAYS = {'1M': 31, '3M': 93, '1A': 366, '5A': 1830}
+    try:
+        tr = official.treasury_hist(DAYS['5A'])
+        for s in [x for x in universe.build() if x['provider'] == 'treasury']:
+            if s['ticker'] in tr: full[s['sym']] = tr[s['ticker']]
+    except Exception as e: notes.append(f'treasury KO {str(e)[:40]}')
+    for s in [x for x in universe.build() if x['provider'] == 'ecb' and x['sym'].startswith('GOV.EA.')]:
+        try: full[s['sym']] = official.ecb_curve_hist(s['sym'].rsplit('.', 1)[1], DAYS['5A'])
+        except Exception as e: notes.append(f"{s['sym']} KO {str(e)[:30]}")
+    for sym, fn in (('RATE.ESTR', official.ecb_estr_hist), ('RATE.DFR', official.ecb_dfr_hist), ('RATE.SOFR', official.nyfed_sofr_hist)):
+        try:
+            o = fn(DAYS['5A'])
+            if sym == 'RATE.DFR' and o:                                                    # taux en escalier : valeur reportée chaque jour jusqu'à aujourd'hui
+                d0, ch, cur, dense = dt.date.fromisoformat(o[0][0]), dict(o), o[0][1], []
+                for i in range((dt.date.today() - d0).days + 1):
+                    d = (d0 + dt.timedelta(days=i)).isoformat(); cur = ch.get(d, cur); dense.append((d, cur))
+                o = dense
+            full[sym] = o
+        except Exception as e: notes.append(f'{sym} KO {str(e)[:30]}')
+    rows = []
+    for sym, o in full.items():
+        for per, days in DAYS.items():
+            lim = (now.date() - dt.timedelta(days=days)).isoformat(); sub = [x for x in o if x[0] >= lim]
+            if per == '5A': sub = sub[::-1][::5][::-1]                                           # hebdomadaire, dernier point conservé
+            if len(sub) < 2: continue
+            rows.append(dict(sym=sym, per=per, t=[int(dt.datetime.fromisoformat(d).replace(tzinfo=dt.timezone.utc).timestamp()) for d, _ in sub],
+                             v=[v for _, v in sub], ts=now.isoformat()))
+    print(len(rows), 'séries officielles ;', '; '.join(notes) or 'ok')
+    if a.write and rows: db.upsert('market_hist', rows, 'sym,per'); db.status('hist_official', True, notes[0] if notes else None, len(full), len(notes))
+
 def cmd_tick(a):
     """Une passe unique (GitHub Actions, toutes les 15 min). Cotations à chaque passe ; le reste selon l'âge de la dernière réussite
     (market_status) : taux + news > 55 min, historiques courts > 55 min, longs > 20 h. Robuste aux retards du planificateur."""
@@ -176,6 +209,9 @@ def cmd_tick(a):
     if stale('rss', 55): cmd_news(a, db)
     if stale('hist_short', 55): a.pers = '1J,1S'; cmd_hist(a, db); db.status('hist_short', True)
     if stale('hist_long', 20 * 60): a.pers = '1M,3M,1A,5A'; cmd_hist(a, db); db.status('hist_long', True)
+    if stale('hist_official', 20 * 60):
+        try: cmd_hist_official(a, db)
+        except SystemExit as e: print('historiques officiels ignorés :', e)
     if stale('fundamentals', 20 * 60):
         try: cmd_fundamentals(a, db)
         except SystemExit as e: print('fondamentaux ignorés :', e)
@@ -193,7 +229,7 @@ def cmd_run(a):
         time.sleep(max(30, wait - (time.time() - t0)))
 
 if __name__ == '__main__':
-    p = argparse.ArgumentParser(); p.add_argument('cmd', choices=['verify','seed','quotes','hist','yields','news','fundamentals','tick','run'])
+    p = argparse.ArgumentParser(); p.add_argument('cmd', choices=['verify','seed','quotes','hist','yields','news','fundamentals','hist_official','tick','run'])
     p.add_argument('--only', default='')
     p.add_argument('--write', action='store_true'); p.add_argument('--pers', default='1J,1S,1M,3M,1A,5A'); a = p.parse_args()
     globals()['cmd_' + a.cmd](a)
