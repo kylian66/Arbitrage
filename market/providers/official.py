@@ -88,4 +88,7 @@ def series_for(sym, ticker, provider, days):
     """Série journalière [(date, valeur)] d'un symbole officiel, tous fournisseurs confondus (None si non géré)."""
     if provider == 'bundesbank': return bundesbank_series(sym.rsplit('.', 1)[1], days)
     if provider == 'boe': return boe_series(ticker, days)
+    if provider == 'fred':
+        from . import fred
+        return fred.series(sym, ticker, days)
     return None
