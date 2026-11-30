@@ -3942,7 +3942,7 @@ const EQL=CAT_RAW.split('\n').map(l=>{const p=l.split('|');return {tk:p[0],n:p[1
 EQL.forEach(e=>{const s=reg('EQ.'+e.tk,e.n,2,'px','eq');s.sec=e.sec;s.region=e.reg;});
 const INDICES=[['SP','S&P 500'],['NQ','Nasdaq 100'],['CAC','CAC 40'],['DAX','DAX'],['FTSE','FTSE 100'],['STX','Stoxx 600']];
 function members(ix){return EQL.filter(e=>S['EQ.'+e.tk]&&S['EQ.'+e.tk].listed&&(ix==='SP'?e.reg==='US':ix==='NQ'?e.nq:ix==='CAC'?e.reg==='FR':ix==='DAX'?e.reg==='DE':ix==='FTSE'?e.reg==='UK':e.reg!=='US'));}
-const CUR=[['EUR','Euro'],['USD','Dollar US'],['JPY','Yen'],['GBP','Livre'],['CHF','Franc suisse'],['CAD','Dollar can.'],['AUD','Dollar aus.'],['NZD','Dollar n-z.'],['SEK','Couronne suéd.'],['NOK','Couronne norv.'],['CNY','Yuan'],['MXN','Peso mex.'],['BRL','Réal'],['ZAR','Rand']];
+const CUR=[['EUR','Euro'],['USD','Dollar US'],['JPY','Yen'],['GBP','Livre'],['CHF','Franc suisse'],['CAD','Dollar can.'],['AUD','Dollar aus.'],['NZD','Dollar n-z.'],['SEK','Couronne suéd.'],['DKK','Couronne dan.'],['NOK','Couronne norv.'],['CNY','Yuan'],['MXN','Peso mex.'],['BRL','Réal'],['ZAR','Rand']];
 CUR.forEach(([c,n])=>{if(c==='USD')S['FX.USD']={sym:'FX.USD',n:'USD',open:1,last:1,hi:1,lo:1,dayOpen:1,dec:4,kind:'px',grp:'fx',dir:0,fixed:1,listed:true,asof:0,qts:0};else reg('FX.'+c,n,5,'px','fx');});
 function fxSym(b,q){const sym=`X.${b}${q}`;if(!S[sym]){derive(sym,`${b}/${q}`,['FX.'+b,'FX.'+q],(a,c)=>a/c,q==='JPY'?2:b==='JPY'?5:4,'px','fx');const A=S['FX.'+b],B=S['FX.'+q];S[sym].listed=!!(A&&A.listed&&B&&B.listed);if(S[sym].listed)derivedSet(S[sym]);}return sym;}
 ['EURUSD','USDJPY','GBPUSD','USDCHF','EURGBP','EURJPY'].forEach(p=>fxSym(p.slice(0,3),p.slice(3)));
@@ -4130,7 +4130,10 @@ function squarify(items,x,y,w,h){const out=[];let rest=items.slice(),rx=x,ry=y,r
     else{const ch=sum/rw;let cx=rx;row.forEach(r=>{const cw=r.v*sc/ch;out.push({it:r,x:cx,y:ry,w:cw,h:ch});cx+=cw;});ry+=ch;rh-=ch;}}
   return out;}
 const IDXSEL=true;
-const mcapOf=e=>{const f=S['EQ.'+e.tk]&&S['EQ.'+e.tk].fund;return f&&+f.mcap>0?+f.mcap:0;};
+// Capitalisation en USD : la donnée est en devise (Yahoo : GBp = actions londoniennes cotées en pence, mais capitalisation en livres) ;
+// conversion avec les cotations FX réelles, sinon la valeur est écartée (jamais de taille inventée)
+const mcapOf=e=>{const f=S['EQ.'+e.tk]&&S['EQ.'+e.tk].fund;if(!f||!(+f.mcap>0))return 0;const c=f.ccy==='GBp'?'GBP':(f.ccy||'USD');if(c==='USD')return +f.mcap;
+  const fx=S['FX.'+c],k=fx&&fx.last>0?fx.last:0;return k?+f.mcap*k:0;};
 W.heatmap={t:'Heatmap',f:'mk',w:6,h:6,mw:3,mh:3,sel:IDXSEL,sized:1,d:'Heatmap des actions d\'un indice (S&P 500, Nasdaq 100, CAC 40, DAX, FTSE 100, Stoxx 600). Taille = capitalisation.',cfg:()=>({index:'SP'}),
   r:it=>{const sz=bodySize(it),ms=members(it.cfg.index).map(e=>({e,v:mcapOf(e)})).filter(x=>x.v>0&&S['EQ.'+x.e.tk].last!=null).sort((a,b)=>b.v-a.v).slice(0,it.cfg.index==='NQ'?40:50);
     if(ms.length<3)return SOON('Heatmap : la taille des cases = capitalisation boursière réelle.','Les capitalisations seront ajoutées avec les fondamentaux.');

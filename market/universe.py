@@ -10,7 +10,7 @@ CMD = {'BRENT':'BZ=F','WTI':'CL=F','TTF':'TTF=F','HH':'NG=F','GOLD':'GC=F','SILV
 VOL = {'VIX':'^VIX','VIX3M':'^VIX3M','VVIX':'^VVIX','MOVE':'^MOVE','VXN':'^VXN','VXEEM':'^VXEEM'}
 # FX.<devise> = dollars US pour 1 unité de devise ; USDxxx=X est inversé à l'ingestion (cf. quotes)
 FX = {'EUR':'EURUSD=X','JPY':'USDJPY=X','GBP':'GBPUSD=X','CHF':'USDCHF=X','CAD':'USDCAD=X','AUD':'AUDUSD=X','NZD':'NZDUSD=X',
-      'SEK':'USDSEK=X','NOK':'USDNOK=X','CNY':'USDCNY=X','MXN':'USDMXN=X','BRL':'USDBRL=X','ZAR':'USDZAR=X'}
+      'SEK':'USDSEK=X','DKK':'USDDKK=X','NOK':'USDNOK=X','CNY':'USDCNY=X','MXN':'USDMXN=X','BRL':'USDBRL=X','ZAR':'USDZAR=X'}
 # actions : suffixe par région ; exceptions (ticker interne → ticker Yahoo)
 SUFFIX = {'US':'','FR':'.PA','DE':'.DE','UK':'.L'}
 EXC = {'STM':'STMPA.PA','VOW3':'VOW3.DE','ASML':'ASML.AS','NESN':'NESN.SW','NOVN':'NOVN.SW','ROG':'RO.SW','UBSG':'UBSG.SW',
