@@ -1,7 +1,7 @@
 name: market-ingest
 # Dépôt public → minutes GitHub Actions illimitées. Alternative serveur : market/deploy (non utilisée).
 # Alimente le cache de marché Supabase (market_*) sans dépendre d'un ordinateur allumé.
-# Secrets du dépôt requis : SUPABASE_URL, SUPABASE_SERVICE_KEY (Settings → Secrets and variables → Actions).
+# Secrets du dépôt requis : SUPABASE_URL, SUPABASE_SERVICE_KEY, FRED_KEY (Settings → Secrets and variables → Actions).
 on:
   schedule:
     - cron: '*/10 6-21 * * 1-5'     # semaine : toutes les 10 min, 6 h–21 h UTC (Europe + US)
@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       cmd:
-        description: 'Commande (tick, seed, quotes, hist, yields, news, verify)'
+        description: 'Commande (tick, seed, quotes, hist, hist_official, yields, news, fundamentals, verify)'
         default: 'tick'
       write:
         description: 'Écrire dans Supabase (true/false)'
@@ -18,7 +18,7 @@ concurrency: { group: market-ingest, cancel-in-progress: false }
 jobs:
   ingest:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -28,6 +28,7 @@ jobs:
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          FRED_KEY: ${{ secrets.FRED_KEY }}
         run: |
           CMD="${{ github.event.inputs.cmd || 'tick' }}"
           W="${{ github.event.inputs.write || 'true' }}"

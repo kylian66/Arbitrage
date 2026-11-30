@@ -49,6 +49,9 @@ def build():
     for m, c in (('5Y','IUDSNPY'),('10Y','IUDMNPY'),('20Y','IUDLNPY')): add(f'GOV.GB.{m}', c, 'boe', 'yld', f'Royaume-Uni {m}', country='GB')
     add('RATE.SONIA', 'IUDSOIA', 'boe', 'rate', 'SONIA', country='GB')
     add('RATE.BOE', 'IUDBEDR', 'boe', 'rate', "Taux directeur BoE", country='GB')
+    # FRED : crédit (OAS), points morts d'inflation US, fed funds (clé FRED_KEY ; sans clé les séries restent vides → « bientôt »)
+    from providers.fred import SERIES as FR
+    for sym, (sid, _k, name, kind) in FR.items(): add(sym, sid, 'fred', kind, name, country=('US' if sym.split('.')[0] != 'CRD' else None))
     # taux courts / directeurs
     add('RATE.SOFR', 'SOFR', 'nyfed', 'rate', 'SOFR', country='US')
     add('RATE.ESTR', 'ESTR', 'ecb', 'rate', '€STR', country='EA')
