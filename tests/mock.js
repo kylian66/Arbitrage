@@ -33,6 +33,7 @@ window.fetch=async(u,op)=>{u=String(u);
   if(p.startsWith('market_quotes'))return J(SY.map(([sym,provider])=>({sym,last:Q[sym][0],open:Q[sym][0],hi:Q[sym][0]+1,lo:Q[sym][0]-1,prev_close:Q[sym][1],state:'REGULAR',src_ts:new Date().toISOString(),ts:new Date().toISOString()})));
   if(p.startsWith('market_hist')){const t=[],v=[];for(let i=0;i<30;i++){t.push(1700000000+i*86400);v.push(100+i);}return J([{t,v}]);}
   if(p.startsWith('market_news'))return J([{id:'n1',ts:new Date(Date.now()-3600e3).toISOString(),title:'Titre test',url:'https://example.com/a',src:'BCE',tag:'Banques centrales',imp:2,sym:null}]);
+  if(p.startsWith('market_fundamentals'))return J([{sym:'EQ.AAPL',data:{mcap:1234.5,pe:30.1,yield:.5,hi52:210,lo52:150}}]);
   return J([]);}
  return of(u,op);};
 DB.q.push({id:'q7',title:'Delta ATM',content:'Delta d\'un call ATM ?',explanation:'Environ 0,5',difficulty:2,is_premium:false,created_at:'2026-01-07',companies:[],jobs:[],desks:[],cat:'finance-de-marche',theme:'options',kind:'numeric',unit:'',val:0.52,tol:0.01,mode:'abs',ch:[]});

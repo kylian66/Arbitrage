@@ -46,6 +46,11 @@ await page.evaluate(() => { localStorage.setItem('arb_dash_v3_a@t.com', JSON.str
 check('widget crédit sans données → « Disponible bientôt »', await page.evaluate(() => /disponible bientôt/i.test(document.querySelector('.wd[data-id="c1"]')?.innerText || '')));
 check('taux souverains : US réel, FR « Bientôt »', await page.evaluate(() => { const t = document.querySelector('.wd[data-id="g1"]')?.innerText || ''; return /4,250/.test(t) && /Bientôt/.test(t); }));
 check('aucune erreur JS (dashboard)', errors.length === 0, errors.join(' | '));
+await page.evaluate(() => localStorage.removeItem('arb_dash_v3_a@t.com')); await page.evaluate(() => { showNav('welcome'); showNav('dashboard'); }); await page.waitForTimeout(1200);
+await page.locator('#dash-grid [data-open="EQ.AAPL"]').first().click(); await page.waitForTimeout(900);
+check('fiche action : fondamentaux du cache (capitalisation 1 234,5 Md)', await page.evaluate(() => /Capitalisation/.test(document.getElementById('dd-fund')?.innerText || '') && /1\s?234,5/.test(document.getElementById('dd-fund')?.innerText || '')));
+check('fiche action : plus de pastille « Simulation »', await page.evaluate(() => !/simulat/i.test(document.getElementById('dash-detail')?.innerText || '')));
+await page.keyboard.press('Escape');
 await login('admin'); await page.evaluate(() => showNav('admin')); await page.waitForTimeout(400);
 check('admin : écran éditeur affiché', await page.evaluate(() => !!document.getElementById('screen-admin')?.offsetParent));
 check('aucune erreur JS', errors.length === 0, errors.join(' | '));

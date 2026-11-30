@@ -6,6 +6,7 @@
   python3 market/ingest.py quotes --write      écrit market_quotes
   python3 market/ingest.py seed --write        crée/maj market_symbols (univers de départ)
   python3 market/ingest.py hist --pers 1J,1S --write | news --write | yields --write
+  python3 market/ingest.py fundamentals [--only AAPL,MC.PA] [--write]   capitalisation, PER, rendement, 52 s, résultats
   python3 market/ingest.py tick                une passe unique pour tâche planifiée (voir .github/workflows/market-ingest.yml)
   python3 market/ingest.py run                 boucle : cotations 5 min, historiques courts 30 min, longs 6 h, taux/news 1 h
 Écriture = clé SUPABASE_SERVICE_KEY (.env à la racine). Sans --write : lecture seule, rien n'est envoyé à Supabase."""
@@ -141,6 +142,27 @@ def cmd_news(a, db=None):
         return
     db.upsert('market_news', items, 'id'); db.status('rss', True, errs[0] if errs else None, len(items), len(errs))
 
+def cmd_fundamentals(a, db=None, limit=None):
+    """Fondamentaux des actions (Yahoo) → market_fundamentals ; complète market_symbols.domain si absent."""
+    db = db or (DB() if a.write else None); syms = [s for s in active_symbols(db, 'yahoo') if s['sym'].startswith('EQ.')]
+    if getattr(a, 'only', None): keep = set(a.only.split(',')); syms = [s for s in syms if s['ticker'] in keep or s['sym'] in keep]
+    if limit: syms = syms[:limit]
+    by_t = {s['ticker']: s['sym'] for s in syms}; errs = []
+    try: got = yahoo.fundamentals(list(by_t), on_error=lambda t, e: errs.append((t, str(e)[:40])))
+    except Blocked as e:
+        if db: db.status('fundamentals', False, e, 0, len(by_t))
+        sys.exit(str(e))
+    now = dt.datetime.now(dt.timezone.utc).isoformat()
+    rows = [dict(sym=by_t[t], data=g['data'], ts=now) for t, g in got.items()]
+    print(f'{len(got)}/{len(by_t)} fondamentaux, {len(errs)} erreurs', errs[:5])
+    if not a.write:
+        for r in rows[:6]: print(' ', r['sym'], r['data'])
+        return
+    db.upsert('market_fundamentals', rows, 'sym')
+    dom = [dict(sym=by_t[t], domain=g['domain']) for t, g in got.items() if g['domain']]
+    for r in dom: db._req('PATCH', f"market_symbols?sym=eq.{r['sym']}&domain=is.null", {'domain': r['domain']})
+    db.status('fundamentals', len(got) > 0, errs[0] if errs else None, len(got), len(errs))
+
 def cmd_tick(a):
     """Une passe unique (GitHub Actions, toutes les 15 min). Cotations à chaque passe ; le reste selon l'âge de la dernière réussite
     (market_status) : taux + news > 55 min, historiques courts > 55 min, longs > 20 h. Robuste aux retards du planificateur."""
@@ -154,6 +176,9 @@ def cmd_tick(a):
     if stale('rss', 55): cmd_news(a, db)
     if stale('hist_short', 55): a.pers = '1J,1S'; cmd_hist(a, db); db.status('hist_short', True)
     if stale('hist_long', 20 * 60): a.pers = '1M,3M,1A,5A'; cmd_hist(a, db); db.status('hist_long', True)
+    if stale('fundamentals', 20 * 60):
+        try: cmd_fundamentals(a, db)
+        except SystemExit as e: print('fondamentaux ignorés :', e)
 
 def cmd_run(a):
     """Boucle pour un serveur toujours allumé : une passe (tick) toutes les 5 min en semaine 6 h–22 h UTC, sinon toutes les 30 min.
@@ -168,6 +193,7 @@ def cmd_run(a):
         time.sleep(max(30, wait - (time.time() - t0)))
 
 if __name__ == '__main__':
-    p = argparse.ArgumentParser(); p.add_argument('cmd', choices=['verify','seed','quotes','hist','yields','news','tick','run'])
+    p = argparse.ArgumentParser(); p.add_argument('cmd', choices=['verify','seed','quotes','hist','yields','news','fundamentals','tick','run'])
+    p.add_argument('--only', default='')
     p.add_argument('--write', action='store_true'); p.add_argument('--pers', default='1J,1S,1M,3M,1A,5A'); a = p.parse_args()
     globals()['cmd_' + a.cmd](a)

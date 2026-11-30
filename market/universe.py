@@ -36,9 +36,9 @@ def build():
     for k, t in VOL.items(): add('VOL.'+k, t, 'yahoo', 'px', k)
     for k, t in FX.items():  add('FX.'+k, t, 'yahoo', 'px', k)
     for r in load_front():
-        tk, name, _px, mc, sec, reg = r[:6]
+        tk, name, sec, reg = r[:4]      # CAT_RAW : TICKER|Nom|secteur|région[|n]
         yt = EXC.get(tk) or tk + SUFFIX.get(reg, '')
-        add('EQ.'+tk, yt, 'yahoo', 'px', name, sector=sec, region=reg, mcap=float(mc), domain=DOMAIN.get(tk))
+        add('EQ.'+tk, yt, 'yahoo', 'px', name, sector=sec, region=reg, domain=DOMAIN.get(tk))   # pas de capitalisation ici : elle vient de market_fundamentals (réelle)
     # courbe des taux US (Trésor) et zone euro (BCE, courbe AAA)
     tr = {'3M':'3 Mo','6M':'6 Mo','1Y':'1 Yr','2Y':'2 Yr','3Y':'3 Yr','5Y':'5 Yr','7Y':'7 Yr','10Y':'10 Yr','20Y':'20 Yr','30Y':'30 Yr'}
     for m, col in tr.items():
