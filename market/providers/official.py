@@ -88,7 +88,38 @@ def series_for(sym, ticker, provider, days):
     """Série journalière [(date, valeur)] d'un symbole officiel, tous fournisseurs confondus (None si non géré)."""
     if provider == 'bundesbank': return bundesbank_series(sym.rsplit('.', 1)[1], days)
     if provider == 'boe': return boe_series(ticker, days)
+    if provider == 'boc': return boc_series(ticker, days)
+    if provider == 'mof': return mof_series(sym.rsplit('.', 1)[1], days)
     if provider == 'fred':
         from . import fred
         return fred.series(sym, ticker, days)
     return None
+
+
+# ───────── Banque du Canada (Valet) et Ministère des Finances du Japon (JGB) : rendements souverains quotidiens ─────────
+def boc_series(series_id, days):
+    d0 = (dt.date.today() - dt.timedelta(days=days)).isoformat()
+    obs = get_json(f'https://www.bankofcanada.ca/valet/observations/{series_id}/json?start_date={d0}', timeout=40)['observations']
+    return [(o['d'], float(o[series_id]['v'])) for o in obs if o.get(series_id, {}).get('v') not in (None, '')]
+
+_JP = {}
+def _jp_rows(url):
+    if url not in _JP:
+        _JP[url] = get(url, timeout=60, raw=True).decode('cp932', 'replace').splitlines()
+    return _JP[url]
+def mof_series(mat, days):
+    """Courbe JGB (1Y…40Y). Fichier du mois courant ; si days > 25, on ajoute l'historique complet. Dates « YYYY/M/D »."""
+    base = 'https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/'
+    files = [base + 'jgbcme.csv'] + ([base + 'historical/jgbcme_all.csv'] if days > 25 else [])
+    out, lim = {}, (dt.date.today() - dt.timedelta(days=days)).isoformat()
+    for u in files:
+        lines = _jp_rows(u); cols = next(l for l in lines if l.startswith('Date,')).split(',')
+        j = cols.index(mat)
+        for l in lines:
+            m = re.match(r'(\d{4})/(\d+)/(\d+),', l)
+            if not m: continue
+            v = l.split(',')[j].strip()
+            if v in ('', '-'): continue
+            d = f'{int(m.group(1)):04d}-{int(m.group(2)):02d}-{int(m.group(3)):02d}'
+            if d >= lim: out[d] = float(v)
+    return sorted(out.items())

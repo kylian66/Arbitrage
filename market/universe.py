@@ -47,6 +47,9 @@ def build():
     # Allemagne (Bundesbank, rendements des Bund) et Royaume-Uni (Banque d'Angleterre : gilts au pair, SONIA, Bank Rate)
     for m in ('1Y','2Y','3Y','5Y','7Y','10Y','20Y','30Y'): add(f'GOV.DE.{m}', 'R'+m[:-1].zfill(2)+'XX', 'bundesbank', 'yld', f'Allemagne {m}', country='DE')
     for m, c in (('5Y','IUDSNPY'),('10Y','IUDMNPY'),('20Y','IUDLNPY')): add(f'GOV.GB.{m}', c, 'boe', 'yld', f'Royaume-Uni {m}', country='GB')
+    # Canada (Banque du Canada, Valet) et Japon (Ministère des Finances) : rendements quotidiens officiels
+    for m, c in (('2Y','2YR'),('3Y','3YR'),('5Y','5YR'),('7Y','7YR'),('10Y','10YR')): add(f'GOV.CA.{m}', f'BD.CDN.{c}.DQ.YLD', 'boc', 'yld', f'Canada {m}', country='CA')
+    for m in ('1Y','2Y','3Y','5Y','7Y','10Y','20Y','30Y'): add(f'GOV.JP.{m}', m, 'mof', 'yld', f'Japon {m}', country='JP')
     add('RATE.SONIA', 'IUDSOIA', 'boe', 'rate', 'SONIA', country='GB')
     add('RATE.BOE', 'IUDBEDR', 'boe', 'rate', "Taux directeur BoE", country='GB')
     # FRED : crédit (OAS), points morts d'inflation US, fed funds (clé FRED_KEY ; sans clé les séries restent vides → « bientôt »)
