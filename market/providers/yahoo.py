@@ -26,16 +26,37 @@ def _download(tickers, period, interval, threads):
 
 
 def _frame(df, t, many):
-    sub = df[t] if many else df
+    sub = df[t] if many or df.columns.nlevels > 1 else df      # yfinance renvoie des colonnes (ticker, champ) même pour un seul ticker
     return sub.dropna(subset=['Close'])
 
 
 THREADS = os.environ.get('YF_THREADS', '1') != '0'     # YF_THREADS=0 → requêtes séquentielles (plus lent, plus doux)
 
 
+DAILY_ONLY = {'^SKEW'}   # indices publiés en clôture quotidienne seulement (pas de barres intraday)
+
+
+def _daily_quotes(tickers, on_error=None):
+    out = {}
+    if not tickers: return out
+    df, errs = _download(tickers, '1mo', '1d', THREADS); many = len(tickers) > 1
+    for t in tickers:
+        try:
+            s = _frame(df, t, many)
+            if s.empty: raise ValueError(str(errs.get(t, 'aucune donnée'))[:60])
+            last = s.iloc[-1]
+            out[t] = dict(last=float(last['Close']), open=float(last['Open']), hi=float(last['High']), lo=float(last['Low']),
+                          prev_close=float(s['Close'].iloc[-2]) if len(s) > 1 else None, currency=None, state='CLOSED', src_ts=int(s.index[-1].timestamp()))
+        except Exception as e:
+            if on_error: on_error(t, e)
+    return out
+
+
 def quotes(tickers, workers=None, delay=None, on_error=None, threads=None):
     """Barres 5 min des 5 derniers jours → dernier prix, ouverture / haut / bas du jour, clôture veille, état."""
-    tickers = list(dict.fromkeys(tickers)); out = {}
+    tickers = list(dict.fromkeys(tickers))
+    out = _daily_quotes([t for t in tickers if t in DAILY_ONLY], on_error)
+    tickers = [t for t in tickers if t not in DAILY_ONLY]
     if not tickers: return out
     df, errs = _download(tickers, '5d', '5m', THREADS if threads is None else threads)
     many = len(tickers) > 1; now = time.time()
@@ -58,6 +79,7 @@ def hists(tickers, per, threads=None, on_error=None):
     rng, itv = PER[per]
     if per == '1J': rng = '5d'          # fenêtre de 5 jours, on ne garde que la dernière séance (week-ends, jours fériés)
     tickers = list(dict.fromkeys(tickers)); out = {}
+    if per in ('1J', '1S'): tickers = [t for t in tickers if t not in DAILY_ONLY]
     if not tickers: return out
     df, errs = _download(tickers, rng, itv, THREADS if threads is None else threads); many = len(tickers) > 1
     for t in tickers:

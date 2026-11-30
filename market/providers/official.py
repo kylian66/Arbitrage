@@ -1,5 +1,5 @@
 """Sources officielles : Trésor US (courbe), BCE (courbe AAA zone euro, €STR, taux de dépôt), NY Fed (SOFR)."""
-import csv, io, datetime as dt
+import csv, io, json, urllib.error, datetime as dt
 from .http import get, get_json
 
 def treasury_curve(year=None):
@@ -88,7 +88,55 @@ def series_for(sym, ticker, provider, days):
     """Série journalière [(date, valeur)] d'un symbole officiel, tous fournisseurs confondus (None si non géré)."""
     if provider == 'bundesbank': return bundesbank_series(sym.rsplit('.', 1)[1], days)
     if provider == 'boe': return boe_series(ticker, days)
+    if provider == 'boc': return boc_series(ticker, days)
+    if provider == 'bdf': return bdf_series(sym.rsplit('.', 1)[1], days)
+    if provider == 'mof': return mof_series(sym.rsplit('.', 1)[1], days)
     if provider == 'fred':
         from . import fred
         return fred.series(sym, ticker, days)
     return None
+
+
+# ───────── Banque du Canada (Valet) et Ministère des Finances du Japon (JGB) : rendements souverains quotidiens ─────────
+def boc_series(series_id, days):
+    d0 = (dt.date.today() - dt.timedelta(days=days)).isoformat()
+    obs = get_json(f'https://www.bankofcanada.ca/valet/observations/{series_id}/json?start_date={d0}', timeout=40)['observations']
+    return [(o['d'], float(o[series_id]['v'])) for o in obs if o.get(series_id, {}).get('v') not in (None, '')]
+
+_JP = {}
+def _jp_rows(url):
+    if url not in _JP:
+        _JP[url] = get(url, timeout=60, raw=True).decode('cp932', 'replace').splitlines()
+    return _JP[url]
+def mof_series(mat, days):
+    """Courbe JGB (1Y…40Y). Fichier du mois courant ; si days > 25, on ajoute l'historique complet. Dates « YYYY/M/D »."""
+    base = 'https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/'
+    files = [base + 'jgbcme.csv'] + ([base + 'historical/jgbcme_all.csv'] if days > 25 else [])
+    out, lim = {}, (dt.date.today() - dt.timedelta(days=days)).isoformat()
+    for u in files:
+        lines = _jp_rows(u); cols = next(l for l in lines if l.startswith('Date,')).split(',')
+        j = cols.index(mat)
+        for l in lines:
+            m = re.match(r'(\d{4})/(\d+)/(\d+),', l)
+            if not m: continue
+            v = l.split(',')[j].strip()
+            if v in ('', '-'): continue
+            d = f'{int(m.group(1)):04d}-{int(m.group(2)):02d}-{int(m.group(3)):02d}'
+            if d >= lim: out[d] = float(v)
+    return sorted(out.items())
+
+
+# ───────── Banque de France (Webstat) : TEC = taux de l'échéance constante des OAT, quotidien ─────────
+def bdf_series(mat, days):
+    """mat : '1Y'…'30Y' → [(YYYY-MM-DD, taux %)]. Clé gratuite du portail Webstat : BDF_KEY (en-tête Authorization: Apikey)."""
+    import os, urllib.request, urllib.parse
+    key = os.environ.get('BDF_KEY', '').strip()
+    if not key: raise RuntimeError('BDF_KEY absente')
+    sk = f'FM.D.FR.EUR.FR2.BB.FRMOYTEC{int(mat[:-1])}.HSTA'
+    where = urllib.parse.quote(f"series_key=\"{sk}\" and time_period_start>=date'{_since(days)}'")
+    u = ('https://webstat.banque-france.fr/api/explore/v2.1/catalog/datasets/observations/exports/json'
+         f'?select=time_period_start,obs_value&where={where}&order_by=time_period_start')
+    try:
+        with urllib.request.urlopen(urllib.request.Request(u, headers={'Authorization': 'Apikey ' + key}), timeout=60) as r: rows = json.load(r)
+    except urllib.error.HTTPError as e: raise RuntimeError(f'Webstat HTTP {e.code}') from None      # l'erreur brute pourrait citer la clé
+    return [(x['time_period_start'], float(x['obs_value'])) for x in rows if x.get('obs_value') is not None]

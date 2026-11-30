@@ -7,13 +7,14 @@
   python3 market/ingest.py seed --write        crée/maj market_symbols (univers de départ)
   python3 market/ingest.py hist --pers 1J,1S --write | news --write | yields --write
   python3 market/ingest.py fundamentals [--only AAPL,MC.PA] [--write]   capitalisation, PER, rendement, 52 s, résultats
+  python3 market/ingest.py news_finnhub | news_marketaux [--write]       titres (clés FINNHUB_KEY, MARKETAUX_KEY)
   python3 market/ingest.py tick                une passe unique pour tâche planifiée (voir .github/workflows/market-ingest.yml)
   python3 market/ingest.py run                 boucle : cotations 5 min, historiques courts 30 min, longs 6 h, taux/news 1 h
 Écriture = clé SUPABASE_SERVICE_KEY (.env à la racine). Sans --write : lecture seule, rien n'est envoyé à Supabase."""
 import argparse, json, os, pathlib, sys, time, datetime as dt, urllib.request, urllib.error, urllib.parse
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import universe
-from providers import yahoo, official, rss
+from providers import yahoo, official, rss, finnhub, marketaux, tag
 from providers.http import Blocked
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -27,6 +28,7 @@ def env():
     return e
 E = env()
 os.environ.setdefault('FRED_KEY', E.get('FRED_KEY', ''))
+for k in ('BDF_KEY', 'FINNHUB_KEY', 'MARKETAUX_KEY'): os.environ.setdefault(k, E.get(k, ''))
 
 class DB:
     """Client REST minimal (service_role). Sans --write, aucune méthode n'est appelée."""
@@ -128,7 +130,7 @@ def cmd_yields(a, db=None):
     for sym, fn in (('RATE.ESTR', official.ecb_estr), ('RATE.DFR', official.ecb_dfr), ('RATE.SOFR', official.nyfed_sofr)):
         try: o = fn(); put(sym, o[-1][1], o[-2][1] if len(o) > 1 else None, o[-1][0])
         except Exception as e: notes.append(f'{sym} KO {str(e)[:40]}')
-    for s in [x for x in universe.build() if x['provider'] in ('bundesbank', 'boe', 'fred')]:      # Bund (Bundesbank), gilts / SONIA / Bank Rate (BoE)
+    for s in [x for x in universe.build() if x['provider'] in ('bundesbank', 'boe', 'fred', 'boc', 'mof', 'bdf')]:      # Bund (Bundesbank), gilts / SONIA / Bank Rate (BoE)
         try:
             o = official.series_for(s['sym'], s['ticker'], s['provider'], 20)
             if o: put(s['sym'], o[-1][1], o[-2][1] if len(o) > 1 else None, o[-1][0])
@@ -139,7 +141,7 @@ def cmd_yields(a, db=None):
         for r in rows[:6]: print(' ', r['sym'], r['last'], r['prev_close'])
         return
     db.upsert('market_quotes', rows, 'sym')
-    for p in ('treasury', 'ecb', 'nyfed', 'bundesbank', 'boe'): db.status(p, True)
+    for p in ('treasury', 'ecb', 'nyfed', 'bundesbank', 'boe', 'boc', 'mof', 'bdf'): db.status(p, True)
     db.status('fred', not any(n.startswith(('CRD.', 'BE.', 'RATE.FED')) for n in notes), next((n for n in notes if n.startswith(('CRD.', 'BE.', 'RATE.FED'))), None))
 
 def cmd_news(a, db=None):
@@ -164,6 +166,37 @@ def cmd_news_market(a, db=None):
     db.upsert('market_news', items, 'id')
     db._req('DELETE', 'market_news?ts=lt.' + urllib.parse.quote((dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=10)).isoformat()))
     db.status('news_yahoo', len(items) > 0, errs[0] if errs else None, len(items), len(errs))
+
+def _news_out(a, db, provider, items, errs):
+    items = tag.dedupe([i for i in items if i])
+    print(f'{provider} : {len(items)} titres ({sum(1 for i in items if i["sym"])} rattachés) ;', len(errs), 'erreurs', errs[:3])
+    if not a.write:
+        for i in items[:8]: print(' ', i['src'], '|', i['sym'], '|', i['title'][:70])
+        return
+    if items: db.upsert('market_news', items, 'id')
+    db.status(provider, bool(items) or not errs, errs[0] if errs else None, len(items), len(errs))
+
+def cmd_news_finnhub(a, db=None):
+    """Titres de marché + titres par société américaine (Finnhub) → market_news."""
+    db = db or (DB() if a.write else None); errs, items = [], []
+    us = [(t, s, rx) for t, s, rx, reg in universe.companies() if reg == 'US']
+    try:
+        items += finnhub.market()
+        found = finnhub.company(us, on_error=lambda t, e: errs.append((t, str(e)[:40])))
+        items += sorted(found, key=lambda i: i['ts'], reverse=True)[:40]
+    except Exception as e: errs.append(('finnhub', str(e)[:60]))      # quota ou clé absente : la passe continue sans Finnhub
+    _news_out(a, db, 'finnhub', items, errs)
+
+def cmd_news_marketaux(a, db=None):
+    """2 requêtes Marketaux : presse française + un lot tournant de valeurs européennes (un lot différent chaque heure)."""
+    db = db or (DB() if a.write else None); errs, items = [], []
+    comp = [(t, s, rx) for t, s, rx, reg in universe.companies() if reg != 'US']
+    batches = [comp[i:i+10] for i in range(0, len(comp), 10)]
+    batch = batches[int(time.time() // 3600) % len(batches)]
+    for name, fn in (('français', lambda: marketaux.french(comp)), ('valeurs', lambda: marketaux.companies_news(batch))):
+        try: items += fn()
+        except Exception as e: errs.append((name, str(e)[:60]))
+    _news_out(a, db, 'marketaux', items, errs)
 
 def cmd_fundamentals(a, db=None, limit=None):
     """Fondamentaux des actions (Yahoo) → market_fundamentals ; complète market_symbols.domain si absent."""
@@ -208,7 +241,7 @@ def cmd_hist_official(a, db=None):
                 o = dense
             full[sym] = o
         except Exception as e: notes.append(f'{sym} KO {str(e)[:30]}')
-    for s in [x for x in universe.build() if x['provider'] in ('bundesbank', 'boe', 'fred')]:
+    for s in [x for x in universe.build() if x['provider'] in ('bundesbank', 'boe', 'fred', 'boc', 'mof', 'bdf')]:
         try:
             o = official.series_for(s['sym'], s['ticker'], s['provider'], DAYS['5A'])
             if o: full[s['sym']] = o
@@ -238,6 +271,8 @@ def cmd_tick(a):
     if stale('news_yahoo', 25):
         try: cmd_news_market(a, db)
         except SystemExit as e: print('actualités de marché ignorées :', e)
+    if stale('finnhub', 55): cmd_news_finnhub(a, db)
+    if stale('marketaux', 55): cmd_news_marketaux(a, db)            # ≤ 48 requêtes/jour sur 100
     if stale('hist_short', 55): a.pers = '1J,1S'; cmd_hist(a, db); db.status('hist_short', True)
     if stale('hist_long', 20 * 60): a.pers = '1M,3M,1A,5A'; cmd_hist(a, db); db.status('hist_long', True)
     if stale('hist_official', 20 * 60):
@@ -260,7 +295,7 @@ def cmd_run(a):
         time.sleep(max(30, wait - (time.time() - t0)))
 
 if __name__ == '__main__':
-    p = argparse.ArgumentParser(); p.add_argument('cmd', choices=['verify','seed','quotes','hist','yields','news','fundamentals','hist_official','news_market','tick','run'])
+    p = argparse.ArgumentParser(); p.add_argument('cmd', choices=['verify','seed','quotes','hist','yields','news','fundamentals','hist_official','news_market','news_finnhub','news_marketaux','tick','run'])
     p.add_argument('--only', default='')
     p.add_argument('--write', action='store_true'); p.add_argument('--pers', default='1J,1S,1M,3M,1A,5A'); a = p.parse_args()
     globals()['cmd_' + a.cmd](a)
