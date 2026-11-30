@@ -7,7 +7,7 @@ IDX = {'SPX':'^GSPC','NDX':'^NDX','DJI':'^DJI','RUT':'^RUT','CAC':'^FCHI','DAX':
        'BEL':'^BFX','OMX':'^OMX','OBX':'OBX.OL','KOSPI':'^KS11','ASX':'^AXJO','TSX':'^GSPTSE','BVSP':'^BVSP','SENSEX':'^BSESN','NIFTY':'^NSEI'}
 CMD = {'BRENT':'BZ=F','WTI':'CL=F','TTF':'TTF=F','HH':'NG=F','GOLD':'GC=F','SILVER':'SI=F','PLAT':'PL=F','COPPER':'HG=F','WHEAT':'ZW=F',
        'CORN':'ZC=F','PALL':'PA=F','ALU':'ALI=F','SOY':'ZS=F','SUGAR':'SB=F','COFFEE':'KC=F','COCOA':'CC=F','COTTON':'CT=F','CATTLE':'LE=F'}
-VOL = {'VIX':'^VIX','VIX3M':'^VIX3M','VVIX':'^VVIX','MOVE':'^MOVE','VXN':'^VXN','VXEEM':'^VXEEM'}
+VOL = {'VIX':'^VIX','VIX3M':'^VIX3M','VVIX':'^VVIX','MOVE':'^MOVE','VXN':'^VXN','VXEEM':'^VXEEM','SKEW':'^SKEW'}
 # FX.<devise> = dollars US pour 1 unité de devise ; USDxxx=X est inversé à l'ingestion (cf. quotes)
 FX = {'EUR':'EURUSD=X','JPY':'USDJPY=X','GBP':'GBPUSD=X','CHF':'USDCHF=X','CAD':'USDCAD=X','AUD':'AUDUSD=X','NZD':'NZDUSD=X',
       'SEK':'USDSEK=X','DKK':'USDDKK=X','NOK':'USDNOK=X','CNY':'USDCNY=X','MXN':'USDMXN=X','BRL':'USDBRL=X','ZAR':'USDZAR=X'}
@@ -73,3 +73,15 @@ NEWS_TOPICS = [
     ('^GSPC','IDX.SPX',('s&p 500','s&p500')), ('^NDX','IDX.NDX',('nasdaq',)), ('^FCHI','IDX.CAC',('cac 40','cac40')), ('^GDAXI','IDX.DAX',('dax',)),
     ('^FTSE','IDX.UKX',('ftse',)), ('^N225','IDX.NKY',('nikkei',)), ('^VIX','VOL.VIX',('vix',)),
     ('BZ=F','CMD.BRENT',('brent',)), ('GC=F','CMD.GOLD',('gold',)), ('EURUSD=X','FX.EUR',('euro ','eur/usd','eurusd')), ('^TNX',None,())]
+
+def companies():
+    """→ [(ticker Yahoo, symbole interne, motif du nom, région)] : sert à rattacher un titre d'actualité à une action (nom exact, casse respectée)."""
+    alias = {'GOOGL': ('Google',), 'META': ('Facebook',), 'JPM': ('JP Morgan', 'JPMorgan Chase'), 'MC': ('Louis Vuitton',), 'MBG': ('Mercedes',),
+             'VOW3': ('VW',), 'STLAP': ('Stellantis',), 'SANT': ('Santander',), 'ABI': ('Anheuser-Busch',), 'DHL': ('DHL',), 'OR': ("L’Oréal",)}
+    out = []
+    for r in load_front():
+        tk, name, _sec, reg = r[:4]
+        words = (name,) + alias.get(tk, ())
+        rx = re.compile(r'(?<![\w&])(?:' + '|'.join(re.escape(w) for w in words) + r')(?![\w&])')
+        out.append((EXC.get(tk) or tk + SUFFIX.get(reg, ''), 'EQ.' + tk, rx, reg))
+    return out
