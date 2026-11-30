@@ -48,7 +48,7 @@ check('taux souverains : US réel, FR « Bientôt »', await page.evaluate(() =>
 check('aucune erreur JS (dashboard)', errors.length === 0, errors.join(' | '));
 await page.evaluate(() => localStorage.removeItem('arb_dash_v3_a@t.com')); await page.evaluate(() => { showNav('welcome'); showNav('dashboard'); }); await page.waitForTimeout(1200);
 await page.locator('#dash-grid [data-open="EQ.AAPL"]').first().click(); await page.waitForTimeout(900);
-check('fiche action : fondamentaux du cache (capitalisation 1 234,5 Md)', await page.evaluate(() => /Capitalisation/.test(document.getElementById('dd-fund')?.innerText || '') && /1\s?234,5/.test(document.getElementById('dd-fund')?.innerText || '')));
+check('fiche action : fondamentaux du cache (capitalisation 1 235 Md)', await page.evaluate(() => /Capitalisation/.test(document.getElementById('dd-fund')?.innerText || '') && /1\s?235/.test(document.getElementById('dd-fund')?.innerText || '')));
 check('fiche action : plus de pastille « Simulation »', await page.evaluate(() => !/simulat/i.test(document.getElementById('dash-detail')?.innerText || '')));
 await page.keyboard.press('Escape');
 await login('admin'); await page.evaluate(() => showNav('admin')); await page.waitForTimeout(400);

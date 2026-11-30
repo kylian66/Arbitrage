@@ -4341,7 +4341,7 @@ async function loadFund(sym){let f=S[sym].fund;
   const b=$('#dd-fund');if(!b||!DD||DD.sym!==sym)return;
   if(!f){b.innerHTML='<div class="dd-fund soon"><div>Fondamentaux<b>Disponible bientôt</b></div></div>';return;}
   const s=S[sym],c=(l,v)=>v==null||v===''?'':`<div>${l}<b>${v}</b></div>`;
-  b.innerHTML=`<div class="dd-fund">${c('Capitalisation',+f.mcap>0?fr(+f.mcap,0)+' Md':null)}${c('PER',+f.pe>0?fr(+f.pe,1)+' x':null)}${c('Rendement',f.yield!=null?fr(+f.yield,2)+' %':null)}${c('Plus haut 52 s',+f.hi52>0?fr(+f.hi52,s.dec):null)}${c('Plus bas 52 s',+f.lo52>0?fr(+f.lo52,s.dec):null)}${c('Secteur',f.sector||s.sec)}${c('Prochains résultats',f.earnings?new Date(f.earnings).toLocaleDateString('fr-FR',{day:'2-digit',month:'short'}):null)}</div>`;}
+  b.innerHTML=`<div class="dd-fund">${c('Capitalisation',+f.mcap>0?fr(+f.mcap,+f.mcap>=100?0:1)+' Md '+esc(f.ccy==='GBp'?'GBP':f.ccy||''):null)}${c('PER',+f.pe>0?fr(+f.pe,1)+' x':null)}${c('Rendement',f.yield!=null?fr(+f.yield,2)+' %':null)}${c('Plus haut 52 s',+f.hi52>0?fr(+f.hi52,s.dec):null)}${c('Plus bas 52 s',+f.lo52>0?fr(+f.lo52,s.dec):null)}${c('Secteur',f.sector||s.sec)}${c('Prochains résultats',f.earnings?new Date(f.earnings).toLocaleDateString('fr-FR',{day:'2-digit',month:'short'}):null)}</div>`;}
 const freshOne=s=>{if(s.last==null)return 'Pas de donnée';return (PRV[s.prov]||(s.derived&&PRV[(S[s.legs[0]]||{}).prov])||'Source')+' · '+(s.prov==='yahoo'||s.derived?(s.state==='REGULAR'?'différé':'clôture'):'officiel')+' '+asOfLbl(s.asof);};
 let DD=null;
 function openInstrument(sym,mode){
