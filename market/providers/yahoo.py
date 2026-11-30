@@ -104,3 +104,37 @@ def fundamentals(tickers, delay=0.5, on_error=None):
         elif on_error: on_error(t, ValueError('aucun champ'))
         time.sleep(delay)
     return out
+
+
+def news(topics, per=10, delay=0.7, on_error=None):
+    """Titres d'actualité par sujet via yfinance (Ticker.news) : titre, éditeur, date, lien — jamais le texte de l'article.
+    topics : [(ticker Yahoo, symbole interne ou None, mots-clés)]. Yahoo renvoie aussi des articles « liés » qui parlent d'autres sociétés :
+    un titre n'est rattaché à un instrument que s'il contient un de ses mots-clés, sinon sym = None (titre général)."""
+    import datetime as dt, hashlib
+    out, byid, bad = [], {}, 0
+    for t, sym, kw in topics:
+        try:
+            items = yf.Ticker(t).news or []; bad = 0
+        except Exception as e:
+            bad += 1
+            if on_error: on_error(t, e)
+            if bad >= 4: raise Blocked('Yahoo refuse les requêtes d\'actualités (4 échecs consécutifs) — abandon de la passe')
+            time.sleep(delay); continue
+        for it in items[:per]:
+            c = it.get('content', it) or {}
+            title = (c.get('title') or '').strip()
+            url = ((c.get('canonicalUrl') or c.get('clickThroughUrl') or {}).get('url') or '').strip()
+            pub = c.get('pubDate') or c.get('displayTime')
+            if not (title and url.startswith('http') and pub): continue        # pas de date fiable → écarté (jamais daté « maintenant »)
+            try: ts = dt.datetime.fromisoformat(pub.replace('Z', '+00:00'))
+            except ValueError: continue
+            nid = hashlib.sha1(url.encode()).hexdigest()[:16]
+            hit = sym if (sym and any(k in title.lower() for k in kw)) else None
+            if nid in byid:
+                if byid[nid]['sym'] is None and hit: byid[nid]['sym'] = hit
+                continue
+            byid[nid] = dict(id=nid, ts=ts.isoformat(), title=title[:300], url=url, src=((c.get('provider') or {}).get('displayName') or 'Yahoo Finance')[:40],
+                             tag='Marchés', imp=1, sym=hit)
+            out.append(byid[nid])
+        time.sleep(delay)
+    return out

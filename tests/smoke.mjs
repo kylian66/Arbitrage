@@ -51,6 +51,12 @@ await page.locator('#dash-grid [data-open="EQ.AAPL"]').first().click(); await pa
 check('fiche action : fondamentaux du cache (capitalisation 1 235 Md)', await page.evaluate(() => /Capitalisation/.test(document.getElementById('dd-fund')?.innerText || '') && /1\s?235/.test(document.getElementById('dd-fund')?.innerText || '')));
 check('fiche action : plus de pastille « Simulation »', await page.evaluate(() => !/simulat/i.test(document.getElementById('dash-detail')?.innerText || '')));
 await page.keyboard.press('Escape');
+await page.evaluate(() => { localStorage.setItem('arb_dash_v3_a@t.com', JSON.stringify({ pages: [{ id: 'p1', name: 'T', tpl: null, items: [{ uid: 'h1', type: 'heatmap', x: 0, y: 0, w: 8, h: 7, cfg: { index: 'SP' } }] }], active: 'p1' })); showNav('welcome'); showNav('dashboard'); }); await page.waitForTimeout(1200);
+check('heatmap : cases = capitalisations du cache (4 actions US)', await page.evaluate(() => document.querySelectorAll('.wd[data-id="h1"] .tm').length) === 4);
+check('heatmap : l\'indice US n\'inclut pas les valeurs européennes', await page.evaluate(() => !document.querySelector('.wd[data-id="h1"] [data-open="EQ.MC"]')));
+await login('Free'); await page.evaluate(() => { showNav('welcome'); showNav('dashboard'); }); await page.waitForTimeout(1500);
+check('Free : titre de marché vieux d\'une minute visible (plus de retard)', await page.evaluate(() => /Titre marché récent/.test(document.getElementById('nw-track')?.innerText || '')));
+check('plus de badge « Retard 15 min »', await page.evaluate(() => !/Retard 15/.test(document.getElementById('mk-strip')?.innerText || '')));
 await login('admin'); await page.evaluate(() => showNav('admin')); await page.waitForTimeout(400);
 check('admin : écran éditeur affiché', await page.evaluate(() => !!document.getElementById('screen-admin')?.offsetParent));
 check('aucune erreur JS', errors.length === 0, errors.join(' | '));

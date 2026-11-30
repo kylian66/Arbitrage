@@ -150,6 +150,21 @@ def cmd_news(a, db=None):
         return
     db.upsert('market_news', items, 'id'); db.status('rss', True, errs[0] if errs else None, len(items), len(errs))
 
+def cmd_news_market(a, db=None):
+    """Actualités de marché (yfinance) → market_news, thème « Marchés » ; supprime les titres de plus de 10 jours."""
+    db = db or (DB() if a.write else None); errs = []
+    try: items = yahoo.news(universe.NEWS_TOPICS, on_error=lambda t, e: errs.append((t, str(e)[:40])))
+    except Blocked as e:
+        if db: db.status('news_yahoo', False, e, 0, len(universe.NEWS_TOPICS))
+        sys.exit(str(e))
+    print(len(items), 'titres de marché ;', len(errs), 'erreurs', errs[:3])
+    if not a.write:
+        for i in items[:6]: print(' ', i['src'], '|', i['sym'], '|', i['title'][:70])
+        return
+    db.upsert('market_news', items, 'id')
+    db._req('DELETE', 'market_news?ts=lt.' + urllib.parse.quote((dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=10)).isoformat()))
+    db.status('news_yahoo', len(items) > 0, errs[0] if errs else None, len(items), len(errs))
+
 def cmd_fundamentals(a, db=None, limit=None):
     """Fondamentaux des actions (Yahoo) → market_fundamentals ; complète market_symbols.domain si absent."""
     db = db or (DB() if a.write else None); syms = [s for s in active_symbols(db, 'yahoo') if s['sym'].startswith('EQ.')]
@@ -220,6 +235,9 @@ def cmd_tick(a):
     cmd_quotes(a, db)
     if stale('treasury', 55): cmd_yields(a, db)
     if stale('rss', 55): cmd_news(a, db)
+    if stale('news_yahoo', 25):
+        try: cmd_news_market(a, db)
+        except SystemExit as e: print('actualités de marché ignorées :', e)
     if stale('hist_short', 55): a.pers = '1J,1S'; cmd_hist(a, db); db.status('hist_short', True)
     if stale('hist_long', 20 * 60): a.pers = '1M,3M,1A,5A'; cmd_hist(a, db); db.status('hist_long', True)
     if stale('hist_official', 20 * 60):
@@ -242,7 +260,7 @@ def cmd_run(a):
         time.sleep(max(30, wait - (time.time() - t0)))
 
 if __name__ == '__main__':
-    p = argparse.ArgumentParser(); p.add_argument('cmd', choices=['verify','seed','quotes','hist','yields','news','fundamentals','hist_official','tick','run'])
+    p = argparse.ArgumentParser(); p.add_argument('cmd', choices=['verify','seed','quotes','hist','yields','news','fundamentals','hist_official','news_market','tick','run'])
     p.add_argument('--only', default='')
     p.add_argument('--write', action='store_true'); p.add_argument('--pers', default='1J,1S,1M,3M,1A,5A'); a = p.parse_args()
     globals()['cmd_' + a.cmd](a)
