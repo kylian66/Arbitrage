@@ -3995,7 +3995,7 @@ const MD={state:'loading',err:'',latest:0,events:[],busy:0,
   ids(){return Object.keys(S).filter(k=>S[k].listed&&!S[k].derived&&!S[k].fixed);},
   async poll(){const ids=this.ids();for(let i=0;i<ids.length;i+=150){
       const rows=await this.get('market_quotes?select=sym,last,open,hi,lo,prev_close,state,src_ts,ts&sym=in.('+ids.slice(i,i+150).join(',')+')');rows.forEach(applyQuote);}},
-  async loadEvents(){try{this.events=await this.get('market_events?select=id,at,country,title,imp,prev,fcst,actual&order=at.asc&at=gte.'+encodeURIComponent(new Date(Date.now()-6*3600e3).toISOString())+'&limit=100');}catch(e){}},
+  async loadEvents(){try{this.events=await this.get('market_events?select=id,at,country,title,imp,prev,fcst,actual&order=at.asc&at=gte.'+encodeURIComponent(new Date(Date.now()-6*3600e3).toISOString())+'&limit=300');this.evAt=Date.now();}catch(e){}},
   async start(){this.state='loading';this.err='';
     try{this.register(await this.get('market_symbols?select=sym,name,provider,sector,region,domain&active=eq.true&limit=1000'));
       await this.poll();
@@ -4003,7 +4003,8 @@ const MD={state:'loading',err:'',latest:0,events:[],busy:0,
       await this.loadEvents();this.state='ready';}
     catch(e){this.state='error';this.err=e.message;}}};
 const RealAdapter={timer:0,connect(){this.timer=setInterval(()=>{if(active())this.refresh();},60000);},subscribe(){},disconnect(){clearInterval(this.timer);},
-  async refresh(){if(MD.state!=='ready')return;try{await MD.poll();MD.err='';}catch(e){MD.err=e.message;}paintStatus();setBadges();}};
+  async refresh(){if(MD.state!=='ready')return;try{await MD.poll();MD.err='';}catch(e){MD.err=e.message;}paintStatus();setBadges();
+    if(Date.now()-(MD.evAt||0)>3e5){await MD.loadEvents();$$('.wd[data-type="econ-calendar"]',grid).forEach(el=>{const it=itOf(el);if(it&&(!el.dataset.state||el.dataset.state==='ready'))$('.wd-body',el).innerHTML=renderW(it);});}}};
 // Pastille globale + pastille par widget (source, fraîcheur)
 const PRV={yahoo:'Yahoo',treasury:'Trésor US',ecb:'BCE',nyfed:'NY Fed',bundesbank:'Bundesbank',boe:'BoE',fred:'FRED',boc:'Banque du Canada',mof:'MoF Japon',bdf:'Banque de France (TEC)'};
 const hhmm=ms=>new Date(ms).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
@@ -4172,10 +4173,13 @@ function dualPick(ak,AL,bk,BL,albl,blbl,bname,ico){return {cands:(it,q)=>{q=norm
   rm:(it,k)=>{const v=k.slice(2);if(k[0]==='A')it.cfg[ak]=it.cfg[ak].filter(c=>c!==v);else it.cfg[bk]=it.cfg[bk].filter(b=>b!==v);}};}
 const CN2={US:'États-Unis',EU:'Zone euro',GB:'Royaume-Uni',JP:'Japon',CH:'Suisse',CN:'Chine',FR:'France',DE:'Allemagne',CA:'Canada',AU:'Australie'};
 const chips=(arr,lab)=>`<div class="tools chips">${arr.map(k=>`<span class="chipx">${lab(k)}<button data-rm="${k}" title="Retirer">×</button></span>`).join('')}</div>`;
+// Filtre pays du calendrier : « ALL » (évènements mondiaux) toujours visible ; les publications allemandes / françaises sont classées « zone euro » par la source
+const evMatch=(e,c)=>e.country==='ALL'||c.includes(e.country)||(e.country==='EU'&&((c.includes('DE')&&/^German /.test(e.title))||(c.includes('FR')&&/^French /.test(e.title))));
 W['econ-calendar']=Object.assign({t:'Calendrier économique',f:'ma',w:6,h:4,mw:3,mh:3,d:'Agenda macro par pays, avec impact attendu. Pays ajoutables.',cfg:()=>({ctry:['US','EU','GB']}),
-  r:it=>{const rows=(MD.events||[]).filter(e=>it.cfg.ctry.includes(e.country)).slice(0,30);
-    if(!rows.length)return chips(it.cfg.ctry,c=>flag(c)+CN2[c])+SOON('Calendrier économique : source de données à venir.');
-    return chips(it.cfg.ctry,c=>flag(c)+CN2[c])+tableOf(['Date','Évènement','Impact','Préc.','Prév.','Réel'],rows.map(e=>`<tr><td class="nm">${new Date(e.at).toLocaleString('fr-FR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}</td><td style="text-align:left;color:var(--text);font-weight:500">${flag(e.country)}${esc(e.title)}</td><td><span class="imp">${[1,2,3].map(k=>`<i class="${k<=e.imp?'on':''}"></i>`).join('')}</span></td><td class="mut">${esc(e.prev||'—')}</td><td class="mut">${esc(e.fcst||'—')}</td><td>${esc(e.actual||'—')}</td></tr>`).join('')).replace('class="tbl"','class="tbl cal"');},
+  r:it=>{const rows=(MD.events||[]).filter(e=>evMatch(e,it.cfg.ctry)).slice(0,60),head=chips(it.cfg.ctry,c=>flag(c)+CN2[c]);
+    if(!rows.length)return head+SOON(MD.events&&MD.events.length?'Aucun évènement à venir cette semaine pour ces pays.':'Calendrier économique : pas de données pour le moment.');
+    const act=rows.some(e=>e.actual);      // colonne « Réel » seulement si une valeur publiée existe (le flux n'en fournit pas)
+    return head+tableOf(['Date','Évènement','Impact','Préc.','Prév.'].concat(act?['Réel']:[]),rows.map(e=>`<tr><td class="nm">${new Date(e.at).toLocaleString('fr-FR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}</td><td style="text-align:left;color:var(--text);font-weight:500">${flag(e.country)}${esc(e.title)}</td><td><span class="imp">${[1,2,3].map(k=>`<i class="${k<=e.imp?'on':''}"></i>`).join('')}</span></td><td class="mut">${esc(e.prev||'—')}</td><td class="mut">${esc(e.fcst||'—')}</td>${act?`<td>${esc(e.actual||'—')}</td>`:''}</tr>`).join('')).replace('class="tbl"','class="tbl cal"')+'<div class="wd-sub">Semaine en cours · source faireconomy.media (non officielle)</div>';},
   cands:(it,q)=>{q=norm(q||'');return Object.keys(CN2).filter(c=>!it.cfg.ctry.includes(c)).map(c=>({k:c,label:CN2[c],ico:flag(c),sub:'Pays'})).filter(c=>!q||norm(c.label).includes(q));},
   add:(it,k)=>{it.cfg.ctry=Object.keys(CN2).filter(c=>it.cfg.ctry.includes(c)||c===k);},rm:(it,k)=>{it.cfg.ctry=it.cfg.ctry.filter(c=>c!==k);}});
 W.news=Object.assign({t:'Actualités',f:'ma',w:6,h:4,mw:4,mh:2,live:1,nodata:1,d:'Titres récents (banques centrales et presse financière ; titres et liens uniquement). Thèmes ajoutables.',cfg:()=>({topics:['Marchés','Banques centrales']}),
@@ -4457,7 +4461,7 @@ function renderMarkets(){const el=$('#mk-mkts');if(!el)return;
 const TZ={US:'America/New_York',EU:'Europe/Paris',GB:'Europe/London',JP:'Asia/Tokyo',CH:'Europe/Zurich',CN:'Asia/Shanghai',FR:'Europe/Paris',DE:'Europe/Berlin',CA:'America/Toronto',AU:'Australia/Sydney'};
 function nextEvent(){const now=Date.now();return (MD.events||[]).filter(e=>e.imp>=2&&Date.parse(e.at)>=now).sort((a,b)=>Date.parse(a.at)-Date.parse(b.at))[0]||null;}
 function renderEvent(){const el=$('#mk-ev');if(!el)return;const e=nextEvent();
-  if(!e){el.innerHTML='<div class="mk-h"><span>Prochain événement</span><span></span></div><div class="mk-big"><span style="color:var(--text2)">Disponible bientôt</span></div><div class="mk-sub">Calendrier macro : source de données à venir.</div>';return;}
+  if(!e){el.innerHTML='<div class="mk-h"><span>Prochain événement</span><span></span></div><div class="mk-big"><span style="color:var(--text2)">Disponible bientôt</span></div><div class="mk-sub">Aucun évènement important à venir dans le calendrier.</div>';return;}
   const m=Math.max(0,Math.round((Date.parse(e.at)-Date.now())/60000));
   el.innerHTML=`<div class="mk-h"><span>Prochain événement</span><span>dans <b class="mk-cd">${fmtDur(m)}</b></span></div><div class="mk-big">${flag(e.country)}<span>${esc(e.title)}</span></div><div class="mk-sub"><span class="imp">${[1,2,3].map(k=>`<i class="${k<=e.imp?'on':''}"></i>`).join('')}</span> &nbsp;${new Date(e.at).toLocaleString('fr-FR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}${CN2[e.country]?' · '+CN2[e.country]:''}</div>`;}
 function moodScore(){const g=k=>S[k]&&S[k].last!=null&&S[k].open?(S[k].last/S[k].open-1)*100:null,spx=g('IDX.SPX'),ndx=g('IDX.NDX'),vix=g('VOL.VIX');if(spx==null||ndx==null||vix==null)return null;
