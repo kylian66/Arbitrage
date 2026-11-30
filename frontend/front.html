@@ -4005,7 +4005,7 @@ const MD={state:'loading',err:'',latest:0,events:[],busy:0,
 const RealAdapter={timer:0,connect(){this.timer=setInterval(()=>{if(active())this.refresh();},60000);},subscribe(){},disconnect(){clearInterval(this.timer);},
   async refresh(){if(MD.state!=='ready')return;try{await MD.poll();MD.err='';}catch(e){MD.err=e.message;}paintStatus();setBadges();}};
 // Pastille globale + pastille par widget (source, fraîcheur)
-const PRV={yahoo:'Yahoo',treasury:'Trésor US',ecb:'BCE',nyfed:'NY Fed',bundesbank:'Bundesbank',boe:'BoE',fred:'FRED',boc:'Banque du Canada',mof:'MoF Japon'};
+const PRV={yahoo:'Yahoo',treasury:'Trésor US',ecb:'BCE',nyfed:'NY Fed',bundesbank:'Bundesbank',boe:'BoE',fred:'FRED',boc:'Banque du Canada',mof:'MoF Japon',bdf:'Banque de France (TEC)'};
 const hhmm=ms=>new Date(ms).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
 function asOfLbl(ms){if(!ms)return '';const d=new Date(ms),n=new Date(),dd=Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/864e5);return dd<=0?hhmm(ms):dd===1?'hier':d.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'});}
 function srcLbl(syms){const P=new Set();let t=0;syms.forEach(k=>{const s=S[k];if(!s||s.last==null)return;(s.derived?s.legs.map(l=>S[l]):[s]).forEach(x=>{if(x&&x.prov)P.add(PRV[x.prov]||x.prov);});if(s.asof)t=Math.max(t,s.asof);});

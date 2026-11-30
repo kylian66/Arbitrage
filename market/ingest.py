@@ -27,6 +27,7 @@ def env():
     return e
 E = env()
 os.environ.setdefault('FRED_KEY', E.get('FRED_KEY', ''))
+os.environ.setdefault('BDF_KEY', E.get('BDF_KEY', ''))
 
 class DB:
     """Client REST minimal (service_role). Sans --write, aucune méthode n'est appelée."""
@@ -128,7 +129,7 @@ def cmd_yields(a, db=None):
     for sym, fn in (('RATE.ESTR', official.ecb_estr), ('RATE.DFR', official.ecb_dfr), ('RATE.SOFR', official.nyfed_sofr)):
         try: o = fn(); put(sym, o[-1][1], o[-2][1] if len(o) > 1 else None, o[-1][0])
         except Exception as e: notes.append(f'{sym} KO {str(e)[:40]}')
-    for s in [x for x in universe.build() if x['provider'] in ('bundesbank', 'boe', 'fred', 'boc', 'mof')]:      # Bund (Bundesbank), gilts / SONIA / Bank Rate (BoE)
+    for s in [x for x in universe.build() if x['provider'] in ('bundesbank', 'boe', 'fred', 'boc', 'mof', 'bdf')]:      # Bund (Bundesbank), gilts / SONIA / Bank Rate (BoE)
         try:
             o = official.series_for(s['sym'], s['ticker'], s['provider'], 20)
             if o: put(s['sym'], o[-1][1], o[-2][1] if len(o) > 1 else None, o[-1][0])
@@ -139,7 +140,7 @@ def cmd_yields(a, db=None):
         for r in rows[:6]: print(' ', r['sym'], r['last'], r['prev_close'])
         return
     db.upsert('market_quotes', rows, 'sym')
-    for p in ('treasury', 'ecb', 'nyfed', 'bundesbank', 'boe', 'boc', 'mof'): db.status(p, True)
+    for p in ('treasury', 'ecb', 'nyfed', 'bundesbank', 'boe', 'boc', 'mof', 'bdf'): db.status(p, True)
     db.status('fred', not any(n.startswith(('CRD.', 'BE.', 'RATE.FED')) for n in notes), next((n for n in notes if n.startswith(('CRD.', 'BE.', 'RATE.FED'))), None))
 
 def cmd_news(a, db=None):
@@ -208,7 +209,7 @@ def cmd_hist_official(a, db=None):
                 o = dense
             full[sym] = o
         except Exception as e: notes.append(f'{sym} KO {str(e)[:30]}')
-    for s in [x for x in universe.build() if x['provider'] in ('bundesbank', 'boe', 'fred', 'boc', 'mof')]:
+    for s in [x for x in universe.build() if x['provider'] in ('bundesbank', 'boe', 'fred', 'boc', 'mof', 'bdf')]:
         try:
             o = official.series_for(s['sym'], s['ticker'], s['provider'], DAYS['5A'])
             if o: full[s['sym']] = o
