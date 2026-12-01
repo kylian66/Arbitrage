@@ -5,6 +5,7 @@
   python3 market/ingest.py quotes              affiche les cotations (n'écrit rien)
   python3 market/ingest.py quotes --write      écrit market_quotes
   python3 market/ingest.py seed --write        crée/maj market_symbols (univers de départ)
+  python3 market/ingest.py new_symbols [--write]   tickers ajoutés depuis l'interface : nom + historiques
   python3 market/ingest.py hist --pers 1J,1S --write | news --write | yields --write
   python3 market/ingest.py fundamentals [--only AAPL,MC.PA] [--write]   capitalisation, PER, rendement, 52 s, résultats
   python3 market/ingest.py news_finnhub | news_marketaux [--write]       titres (clés FINNHUB_KEY, MARKETAUX_KEY)
@@ -81,6 +82,33 @@ def _yahoo_rows(db, a):
     for s in syms: by_t.setdefault(s['ticker'], []).append(s['sym'])
     return syms, by_t
 
+def _inverted(ticker, sym):
+    """Seules les devises internes (FX.<devise> = USD par unité) sont inversées, pas un ticker ajouté par un utilisateur."""
+    return sym.startswith('FX.') and ticker.startswith('USD') and ticker.endswith('=X')
+
+def cmd_new_symbols(a, db=None):
+    """Tickers ajoutés depuis l'interface (sans nom) : nom + historiques. Sans aucune donnée après 24 h → désactivé."""
+    db = db or DB()
+    new = db.select('market_symbols?select=sym,ticker,created_at&provider=eq.yahoo&active=eq.true&name=is.null&limit=50')
+    found, dead = {}, []
+    for s in new:
+        try: name = yahoo.describe(s['ticker'])
+        except Exception as e: print('  ', s['ticker'], 'ignoré :', str(e)[:50]); continue
+        if name: found[s['ticker']] = (s['sym'], name)
+        elif (dt.datetime.now(dt.timezone.utc) - dt.datetime.fromisoformat(s['created_at'])).total_seconds() > 86400: dead.append(s['sym'])
+    print(f'nouveaux tickers : {len(new)} à traiter, {len(found)} trouvés, {len(dead)} désactivés')
+    if not a.write: return
+    now = dt.datetime.now(dt.timezone.utc).isoformat()
+    if found:
+        rows = []
+        for per in ('1J', '1S', '1M', '3M', '1A', '5A'):
+            try: got = yahoo.hists(list(found), per)
+            except Blocked as e: print('historiques des nouveaux tickers ignorés :', e); break
+            rows += [dict(sym=found[t][0], per=per, t=ts, v=vs, ts=now) for t, (ts, vs) in got.items()]
+        if rows: db.upsert('market_hist', rows, 'sym,per')
+    for sym, name in found.values(): db._req('PATCH', 'market_symbols?sym=eq.' + urllib.parse.quote(sym), {'name': name})
+    for sym in dead: db._req('PATCH', 'market_symbols?sym=eq.' + urllib.parse.quote(sym), {'active': False})
+
 def cmd_quotes(a, db=None):
     db = db or (DB() if a.write else None); syms, by_t = _yahoo_rows(db, a); errs = []
     try: got = yahoo.quotes(list(by_t), on_error=lambda t, e: errs.append((t, str(e)[:50])))
@@ -91,7 +119,7 @@ def cmd_quotes(a, db=None):
     for t, q in got.items():
         for sym in by_t[t]:
             r = dict(q); r['sym'] = sym
-            if t.startswith('USD') and t.endswith('=X'):             # FX.<devise> = USD par devise
+            if _inverted(t, sym):                                    # FX.<devise> = USD par devise
                 for k in ('last','open','hi','lo','prev_close'):
                     if r.get(k): r[k] = 1 / r[k]
                 r['hi'], r['lo'] = (1 / q['lo'] if q.get('lo') else None), (1 / q['hi'] if q.get('hi') else None)
@@ -108,9 +136,8 @@ def cmd_hist(a, db=None):
         try: got = yahoo.hists(list(by_t), p, on_error=lambda t, e: errs.append((t, p)))
         except Blocked as e: sys.exit(str(e))
         for t, (ts, vs) in got.items():
-            inv = t.startswith('USD') and t.endswith('=X')
             for sym in by_t[t]:
-                rows.append(dict(sym=sym, per=p, t=ts, v=[1 / x for x in vs] if inv else vs, ts=dt.datetime.now(dt.timezone.utc).isoformat()))
+                rows.append(dict(sym=sym, per=p, t=ts, v=[1 / x for x in vs] if _inverted(t, sym) else vs, ts=dt.datetime.now(dt.timezone.utc).isoformat()))
     print(len(rows), 'séries,', len(errs), 'erreurs')
     if a.write: db.upsert('market_hist', rows, 'sym,per')
 
@@ -294,6 +321,7 @@ def cmd_tick(a):
     def stale(p, minutes, seen=last):
         v = seen.get(p)
         return not v or (now - dt.datetime.fromisoformat(v)).total_seconds() > minutes * 60
+    cmd_new_symbols(a, db)
     cmd_quotes(a, db)
     if stale('treasury', 55): cmd_yields(a, db)
     if stale('rss', 55): cmd_news(a, db)
@@ -325,7 +353,7 @@ def cmd_run(a):
         time.sleep(max(30, wait - (time.time() - t0)))
 
 if __name__ == '__main__':
-    p = argparse.ArgumentParser(); p.add_argument('cmd', choices=['verify','seed','quotes','hist','yields','news','fundamentals','hist_official','news_market','news_finnhub','news_marketaux','calendar','tick','run'])
+    p = argparse.ArgumentParser(); p.add_argument('cmd', choices=['verify','seed','new_symbols','quotes','hist','yields','news','fundamentals','hist_official','news_market','news_finnhub','news_marketaux','calendar','tick','run'])
     p.add_argument('--only', default='')
     p.add_argument('--write', action='store_true'); p.add_argument('--pers', default='1J,1S,1M,3M,1A,5A'); a = p.parse_args()
     globals()['cmd_' + a.cmd](a)
