@@ -27,8 +27,8 @@ window.fetch=async(u,op)=>{u=String(u);
  if(p==='rpc/admin_dup_check')return J([]);
  if(p.startsWith('market_')){   // fixtures de test (aucune valeur réelle) pour le cache de marché
   if(window.__mkErr)return J({message:'boom'},500);
-  const SY=[['IDX.SPX','yahoo'],['IDX.CAC','yahoo'],['VOL.VIX','yahoo'],['FX.EUR','yahoo'],['FX.JPY','yahoo'],['CMD.BRENT','yahoo'],['EQ.AAPL','yahoo'],['EQ.MSFT','yahoo'],['EQ.NVDA','yahoo'],['EQ.AMZN','yahoo'],['EQ.MC','yahoo'],['GOV.US.10Y','treasury'],['GOV.EA.10Y','ecb'],['RATE.DFR','ecb']];
-  const Q={'IDX.SPX':[5000,4950],'IDX.CAC':[8000,8100],'VOL.VIX':[15,16],'FX.EUR':[1.1,1.09],'FX.JPY':[.0066,.0067],'CMD.BRENT':[80,82],'EQ.AAPL':[200,198],'EQ.MSFT':[400,402],'EQ.NVDA':[900,880],'EQ.AMZN':[180,181],'EQ.MC':[700,690],'GOV.US.10Y':[4.25,4.20],'GOV.EA.10Y':[2.5,2.45],'RATE.DFR':[3,3]};
+  const SY=[['IDX.SPX','yahoo'],['IDX.CAC','yahoo'],['VOL.VIX','yahoo'],['FX.EUR','yahoo'],['FX.JPY','yahoo'],['CMD.BRENT','yahoo'],['EQ.AAPL','yahoo'],['EQ.MSFT','yahoo'],['EQ.NVDA','yahoo'],['EQ.AMZN','yahoo'],['EQ.MC','yahoo'],['GOV.US.10Y','treasury'],['GOV.EA.10Y','ecb'],['RATE.DFR','ecb'],['RATE.SNB','bis']];
+  const Q={'IDX.SPX':[5000,4950],'IDX.CAC':[8000,8100],'VOL.VIX':[15,16],'FX.EUR':[1.1,1.09],'FX.JPY':[.0066,.0067],'CMD.BRENT':[80,82],'EQ.AAPL':[200,198],'EQ.MSFT':[400,402],'EQ.NVDA':[900,880],'EQ.AMZN':[180,181],'EQ.MC':[700,690],'GOV.US.10Y':[4.25,4.20],'GOV.EA.10Y':[2.5,2.45],'RATE.DFR':[3,3],'RATE.SNB':[0,0]};
   if(p.startsWith('market_symbols'))return J(SY.map(([sym,provider])=>({sym,name:sym.split('.').pop(),provider,sector:'',region:'',domain:null})));
   if(p.startsWith('market_quotes'))return J(SY.map(([sym,provider])=>({sym,last:Q[sym][0],open:Q[sym][0],hi:Q[sym][0]+1,lo:Q[sym][0]-1,prev_close:Q[sym][1],state:'REGULAR',src_ts:new Date().toISOString(),ts:new Date().toISOString()})));
   if(p.startsWith('market_hist')){const t=[],v=[];for(let i=0;i<30;i++){t.push(1700000000+i*86400);v.push(100+i);}return J([{t,v}]);}

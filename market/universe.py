@@ -61,7 +61,14 @@ def build():
     add('RATE.SOFR', 'SOFR', 'nyfed', 'rate', 'SOFR', country='US')
     add('RATE.ESTR', 'ESTR', 'ecb', 'rate', '€STR', country='EA')
     add('RATE.DFR', 'DFR', 'ecb', 'rate', 'Taux de dépôt BCE', country='EA')
+    for sym, area, name in BIS_RATES: add(sym, area, 'bis', 'rate', name, country=area)
     return out
+
+
+# Taux directeurs sans autre source branchée (Banque des règlements internationaux) : (symbole interne, zone BRI, nom)
+BIS_RATES = (('RATE.BOJ', 'JP', 'Taux directeur BoJ'), ('RATE.SNB', 'CH', 'Taux directeur BNS'), ('RATE.BOC', 'CA', 'Taux directeur BoC'),
+             ('RATE.RBA', 'AU', 'Taux directeur RBA'), ('RATE.RBNZ', 'NZ', 'Taux directeur RBNZ'), ('RATE.RIKS', 'SE', 'Taux directeur Riksbank'),
+             ('RATE.NORGES', 'NO', 'Taux directeur Norges Bank'), ('RATE.PBOC', 'CN', 'LPR 1 an (PBoC)'))
 
 
 # Sujets d'actualité de marché : (ticker Yahoo, symbole interne, mots-clés qui rattachent un titre à l'instrument).

@@ -3777,7 +3777,7 @@ derive('CRD.BONO','Bonos – Bund 10A',['GOV.ES.10Y','GOV.DE.10Y'],(a,b)=>(a-b)*
 [['VIX','VIX'],['VIX3M','VIX 3 mois'],['VVIX','VVIX'],['VSTOXX','VSTOXX'],['MOVE','MOVE'],['SKEW','CBOE SKEW'],['VXN','VXN (Nasdaq)'],['RVX','RVX (Russell 2000)'],['VXEEM','VXEEM (émergents)'],['VDAX','VDAX-NEW']].forEach(([k,n])=>reg('VOL.'+k,n,2,'px','vol'));
 const SWC=[['E3M','Swap Euribor 3M','EU','Euribor 3M'],['E6M','Swap Euribor 6M','EU','Euribor 6M'],['ESTR','OIS €STR','EU','€STR'],['SOFR','OIS SOFR','US','SOFR'],['SONIA','OIS SONIA','GB','SONIA'],['SARON','OIS SARON','CH','SARON'],['TONA','OIS TONA','JP','TONA'],['CORRA','OIS CORRA','CA','CORRA'],['AONIA','OIS AONIA','AU','AONIA']],SWT=['1Y','2Y','3Y','5Y','7Y','10Y','15Y','20Y','30Y'];
 SWC.forEach(([c,n])=>SWT.forEach(t=>reg(`SWP.${c}.${t}`,`${n} ${matL(t)}`,3,'yld','swp')));
-reg('RATE.ESTR','€STR',3,'rate','rate');reg('RATE.SOFR','SOFR',3,'rate','rate');reg('RATE.DFR','Taux de dépôt BCE',3,'rate','rate');reg('RATE.SONIA','SONIA',3,'rate','rate');reg('RATE.FED','Fed funds (haut de fourchette)',2,'rate','rate');reg('RATE.BOE','Taux directeur BoE',3,'rate','rate');   // fixings officiels (jour le jour)
+reg('RATE.ESTR','€STR',3,'rate','rate');reg('RATE.SOFR','SOFR',3,'rate','rate');reg('RATE.DFR','Taux de dépôt BCE',3,'rate','rate');reg('RATE.SONIA','SONIA',3,'rate','rate');reg('RATE.FED','Fed funds (haut de fourchette)',2,'rate','rate');reg('RATE.BOE','Taux directeur BoE',3,'rate','rate');[['BOJ','Taux directeur BoJ'],['SNB','Taux directeur BNS'],['BOC','Taux directeur BoC'],['RBA','Taux directeur RBA'],['RBNZ','Taux directeur RBNZ'],['RIKS','Taux directeur Riksbank'],['NORGES','Taux directeur Norges Bank'],['PBOC','LPR 1 an (PBoC)']].forEach(([k,n])=>reg('RATE.'+k,n,3,'rate','rate'));   // fixings officiels (jour le jour)
 const BEC=[['US','États-Unis'],['EU','Zone euro'],['GB','Royaume-Uni'],['FR','France'],['DE','Allemagne'],['IT','Italie'],['JP','Japon']],BET=['2Y','5Y','10Y','30Y'];
 BEC.forEach(([c,n])=>BET.forEach(t=>reg(`BE.${c}.${t}`,`${n} ${matL(t)}`,3,'yld','be')));
 
@@ -4006,7 +4006,7 @@ const RealAdapter={timer:0,connect(){this.timer=setInterval(()=>{if(active())thi
   async refresh(){if(MD.state!=='ready')return;try{await MD.poll();MD.err='';}catch(e){MD.err=e.message;}paintStatus();setBadges();
     if(Date.now()-(MD.evAt||0)>3e5){await MD.loadEvents();$$('.wd[data-type="econ-calendar"]',grid).forEach(el=>{const it=itOf(el);if(it&&(!el.dataset.state||el.dataset.state==='ready'))$('.wd-body',el).innerHTML=renderW(it);});}}};
 // Pastille globale + pastille par widget (source, fraîcheur)
-const PRV={yahoo:'Yahoo',treasury:'Trésor US',ecb:'BCE',nyfed:'NY Fed',bundesbank:'Bundesbank',boe:'BoE',fred:'FRED',boc:'Banque du Canada',mof:'MoF Japon',bdf:'Banque de France (TEC)'};
+const PRV={yahoo:'Yahoo',treasury:'Trésor US',ecb:'BCE',nyfed:'NY Fed',bundesbank:'Bundesbank',boe:'BoE',fred:'FRED',boc:'Banque du Canada',mof:'MoF Japon',bdf:'Banque de France (TEC)',bis:'BRI'};
 const hhmm=ms=>new Date(ms).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
 function asOfLbl(ms){if(!ms)return '';const d=new Date(ms),n=new Date(),dd=Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/864e5);return dd<=0?hhmm(ms):dd===1?'hier':d.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'});}
 function srcLbl(syms){const P=new Set();let t=0;syms.forEach(k=>{const s=S[k];if(!s||s.last==null)return;(s.derived?s.legs.map(l=>S[l]):[s]).forEach(x=>{if(x&&x.prov)P.add(PRV[x.prov]||x.prov);});if(s.asof)t=Math.max(t,s.asof);});
@@ -4158,12 +4158,12 @@ W.corr=Object.assign({t:'Corrélations',f:'mk',w:5,h:5,mw:4,mh:4,d:'Matrice de c
     if(!C)return SOON('Corrélations : historique de 1 an insuffisant pour ces instruments.')+`<div class="wd-sub">${L0.map(s=>esc(S[s].n)+rxb(s)).join(' ')}</div>`;
     const out=L0.filter(s=>!ok.includes(s));
     return `<table class="tbl mx corr"><thead><tr><th></th>${ok.map(s=>`<th>${s.startsWith('EQ.')?s.slice(3):S[s].n}</th>`).join('')}</tr></thead><tbody>${ok.map((s,i)=>`<tr><td class="nm">${nameOf(s)}${rxb(s)}</td>${C[i].map((c,j)=>{const a=Math.min(.7,Math.abs(c)*.7).toFixed(2);return `<td style="background:${c>=0?`rgba(77,155,255,${a})`:`rgba(255,138,61,${a})`}${i===j?';color:var(--text3)':''}">${fr(c,2)}</td>`;}).join('')}</tr>`).join('')}</tbody></table>`+(out.length?`<div class="soonc" style="padding:6px 0">Sans historique : ${out.map(s=>esc(S[s].n)+rxb(s)).join(', ')}</div>`:'');}},symPick(['EQ','IDX','CMD','VOL']));
-// Taux directeurs : seul le taux de dépôt BCE est une donnée officielle disponible (fixing quotidien)
+// Taux directeurs : Fed (FRED), BCE, BoE (sources directes) ; les 8 autres via la BRI (publication différée de quelques jours)
 const BANKS=[['FED','Fed','US'],['ECB','BCE','EU'],['BOE','BoE','GB'],['BOJ','BoJ','JP'],['SNB','BNS (Suisse)','CH'],['BOC','BoC (Canada)','CA'],['RBA','RBA (Australie)','AU'],['RBNZ','RBNZ (Nouvelle-Zélande)','NZ'],['RIKS','Riksbank','SE'],['NORGES','Norges Bank','NO'],['PBOC','PBoC (LPR 1 an)','CN']];
-const BANKSYM={ECB:'RATE.DFR',BOE:'RATE.BOE',FED:'RATE.FED'};
-W['policy-rates']=Object.assign({t:'Taux directeurs',f:'fi',w:5,h:3,mw:4,mh:3,d:'Banques centrales : taux directeur officiel. Fed, BCE et BoE réels ; autres banques bientôt. Banques ajoutables.',cfg:()=>({banks:['FED','ECB','BOE']}),
+const BANKSYM={ECB:'RATE.DFR',BOE:'RATE.BOE',FED:'RATE.FED'};['BOJ','SNB','BOC','RBA','RBNZ','RIKS','NORGES','PBOC'].forEach(k=>BANKSYM[k]='RATE.'+k);   // BRI
+W['policy-rates']=Object.assign({t:'Taux directeurs',f:'fi',w:5,h:3,mw:4,mh:3,d:'Taux directeur officiel de 11 banques centrales. Banques ajoutables.',cfg:()=>({banks:['FED','ECB','BOE']}),
   r:it=>{const bs=BANKS.filter(b=>it.cfg.banks.includes(b[0]));if(!bs.length)return EMPTY;
-    if(!bs.some(b=>BANKSYM[b[0]]&&isL(BANKSYM[b[0]])))return SOON('Taux directeurs des banques centrales choisies.','Ajoute la Fed, la BCE ou la BoE avec + : leur taux est disponible.');
+    if(!bs.some(b=>BANKSYM[b[0]]&&isL(BANKSYM[b[0]])))return SOON('Taux directeurs des banques centrales choisies.','Pas encore de données pour ces banques.');
     return tableOf(['Banque centrale','Taux'],bs.map(([k,n,z])=>`<tr><td class="nm">${flag(z)}${n}${rxb(k)}</td>${BANKSYM[k]&&isL(BANKSYM[k])?`<td class="lv" data-s="${BANKSYM[k]}" data-f="rate" data-fl></td>`:SOONC}</tr>`).join(''))+'<div class="soonc" style="padding:6px 0">Prochaines réunions et probabilités : disponible bientôt.</div>';},
   cands:(it,q)=>{q=norm(q||'');return BANKS.filter(b=>!it.cfg.banks.includes(b[0])).map(b=>({k:b[0],label:b[1],ico:flag(b[2]),sub:'Banque centrale'})).filter(c=>!q||norm(c.label).includes(q));},
   add:(it,k)=>{it.cfg.banks=BANKS.map(b=>b[0]).filter(b=>it.cfg.banks.includes(b)||b===k);},rm:(it,k)=>{it.cfg.banks=it.cfg.banks.filter(b=>b!==k);}});
