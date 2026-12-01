@@ -3951,14 +3951,18 @@ function fxSym(b,q){const sym=`X.${b}${q}`;if(!S[sym]){derive(sym,`${b}/${q}`,['
 ['EURUSD','USDJPY','GBPUSD','USDCHF','EURGBP','EURJPY'].forEach(p=>fxSym(p.slice(0,3),p.slice(3)));
 
 // ── Recherche d'instruments ──
-const tkOf=s=>s.sym.startsWith('EQ.')?s.sym.slice(3):s.sym.split('.').slice(1).join(' ');
+const tkOf=s=>s.sym.startsWith('EQ.')?s.sym.slice(3):s.sym.startsWith('Y.')?s.sym.slice(2):s.sym.split('.').slice(1).join(' ');
+// Tickers ajoutés par un utilisateur (Y.<ticker Yahoo>) : nom et cours remplis par l'ingestion
+function regAdded(sym,name){const s=reg(sym,name||sym.slice(2),2,'px','add');s.listed=true;s.prov='yahoo';return s;}
+const isPending=s=>!!(S[s]&&S[s].grp==='add'&&S[s].last==null);
+const TICKER_RX=/^[A-Z0-9^][A-Z0-9.=^-]{0,14}$/;
 function search(q,types){q=norm(q||'').trim();const out=[];
   for(const s of Object.values(S)){if(!s.listed||s.fixed||s.sym.startsWith('FX.')||s.sym.startsWith('RATE.'))continue;const pre=s.sym.split('.')[0];if(types&&!types.includes(pre))continue;
     const n=norm(s.n),t=norm(tkOf(s));let sc=0;
     if(!q)sc=1;else if(t===q)sc=100;else if(t.startsWith(q))sc=80;else if(n.startsWith(q))sc=70;else if(n.includes(q)||t.includes(q))sc=40;else if(norm(s.sym).includes(q))sc=20;
     if(sc)out.push([sc,s]);}
   return out.sort((a,b)=>b[0]-a[0]||a[1].n.localeCompare(b[1].n)).map(x=>x[1]);}
-const PREFIX_LBL={IDX:'Indice',EQ:'Action',CMD:'Matière',CRD:'Crédit',VOL:'Volatilité',GOV:'Taux souverain',SWP:'Swap / OIS',BE:'Inflation',X:'Devise'};
+const PREFIX_LBL={Y:'Ajouté',IDX:'Indice',EQ:'Action',CMD:'Matière',CRD:'Crédit',VOL:'Volatilité',GOV:'Taux souverain',SWP:'Swap / OIS',BE:'Inflation',X:'Devise'};
 
 // ── Flux : lecture du cache de marché (Supabase), alimenté côté serveur toutes les ~10 min ──
 const cells=new Map(),tiles=new Map(),pending=new Set(),subs={};
@@ -3982,6 +3986,7 @@ function applyQuote(q){const s=S[q.sym];if(!s||s.derived||s.fixed||q.last==null)
   s.open=q.prev_close!=null?q.prev_close:q.open;s.dayOpen=q.open;s.hi=q.hi;s.lo=q.lo;s.state=q.state;
   s.asof=q.src_ts?Date.parse(q.src_ts):0;s.qts=q.ts?Date.parse(q.ts):0;if(s.qts>MD.latest)MD.latest=s.qts;if(s.prov==='yahoo'&&s.qts>(MD.latestPx||0))MD.latestPx=s.qts;
   if(s.grp==='eq')s.dec=q.last<10?3:2;
+  if(s.grp==='add')s.dec=q.last<1?5:q.last<10?4:2;
   Feed.push(q.sym,q.last);}
 const MD={state:'loading',err:'',latest:0,events:[],busy:0,
   async get(path,ms){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),ms||15000);let r;
@@ -3993,11 +3998,12 @@ const MD={state:'loading',err:'',latest:0,events:[],busy:0,
     return r.json();},
   register(rows){rows.forEach(r=>{let s=S[r.sym];
       if(!s&&/^EQ\./.test(r.sym)){const tk=r.sym.slice(3);s=reg(r.sym,r.name||tk,2,'px','eq');s.sec=r.sector||'';s.region=r.region||'';EQL.push({tk,n:s.n,sec:s.sec,reg:s.region,nq:false});}
+      if(!s&&/^Y\./.test(r.sym))s=regAdded(r.sym,r.name);
       if(!s)return;s.listed=true;s.prov=r.provider;if(r.domain&&/^EQ\./.test(r.sym)&&!DOM[r.sym.slice(3)])DOM[r.sym.slice(3)]=r.domain;});
     Object.values(S).forEach(s=>{if(s.derived)s.listed=s.legs.every(l=>S[l]&&S[l].listed);});},
   ids(){return Object.keys(S).filter(k=>S[k].listed&&!S[k].derived&&!S[k].fixed);},
   async poll(){const ids=this.ids();for(let i=0;i<ids.length;i+=150){
-      const rows=await this.get('market_quotes?select=sym,last,open,hi,lo,prev_close,state,src_ts,ts&sym=in.('+ids.slice(i,i+150).join(',')+')');rows.forEach(applyQuote);}},
+      const rows=await this.get('market_quotes?select=sym,last,open,hi,lo,prev_close,state,src_ts,ts&sym=in.('+ids.slice(i,i+150).map(encodeURIComponent).join(',')+')');rows.forEach(applyQuote);}},
   async loadEvents(){try{this.events=await this.get('market_events?select=id,at,country,title,imp,prev,fcst,actual&order=at.asc&at=gte.'+encodeURIComponent(new Date(Date.now()-6*3600e3).toISOString())+'&limit=300');this.evAt=Date.now();}catch(e){}},
   async start(){this.state='loading';this.err='';
     try{this.register(await this.get('market_symbols?select=sym,name,provider,sector,region,domain&active=eq.true&limit=1000'));
@@ -4006,7 +4012,11 @@ const MD={state:'loading',err:'',latest:0,events:[],busy:0,
       await this.loadEvents();this.state='ready';}
     catch(e){this.state='error';this.err=e.message;}}};
 const RealAdapter={timer:0,connect(){this.timer=setInterval(()=>{if(active())this.refresh();},60000);},subscribe(){},disconnect(){clearInterval(this.timer);},
-  async refresh(){if(MD.state!=='ready')return;try{await MD.poll();MD.err='';}catch(e){MD.err=e.message;}paintStatus();setBadges();
+  async refresh(){if(MD.state!=='ready')return;const wait=Object.keys(S).filter(isPending);
+    try{await MD.poll();MD.err='';}catch(e){MD.err=e.message;}
+    const done=wait.filter(k=>!isPending(k));
+    if(done.length){try{(await MD.get('market_symbols?select=sym,name&sym=in.('+done.map(encodeURIComponent).join(',')+')')).forEach(r=>{if(r.name)S[r.sym].n=r.name;});}catch(e){}if(!editing&&!drag)renderPage();}
+    paintStatus();setBadges();
     if(Date.now()-(MD.evAt||0)>3e5){await MD.loadEvents();$$('.wd[data-type="econ-calendar"]',grid).forEach(el=>{const it=itOf(el);if(it&&(!el.dataset.state||el.dataset.state==='ready'))$('.wd-body',el).innerHTML=renderW(it);});}}};
 // Pastille globale + pastille par widget (source, fraîcheur)
 const PRV={yahoo:'Yahoo',treasury:'Trésor US',ecb:'BCE',nyfed:'NY Fed',bundesbank:'Bundesbank',boe:'BoE',fred:'FRED',boc:'Banque du Canada',mof:'MoF Japon',bdf:'Banque de France (TEC)',bis:'BRI'};
@@ -4061,12 +4071,12 @@ const IDXC={SPX:'US',NDX:'US',DJI:'US',RUT:'US',CAC:'FR',DAX:'DE',SX5E:'EU',SXXP
 const CCYC={EUR:'EU',USD:'US',JPY:'JP',GBP:'GB',CHF:'CH',CAD:'CA',AUD:'AU',NZD:'NZ',SEK:'SE',NOK:'NO',CNY:'CN',MXN:'MX',BRL:'BR',ZAR:'ZA'};
 const CRDC={OAT:'FR',BTP:'IT',BONO:'ES',PT:'PT',BE:'BE',NL:'NL',UST:'US',};
 const VOLC={VIX:'US',VIX3M:'US',VVIX:'US',SKEW:'US',MOVE:'US',VXN:'US',RVX:'US',VSTOXX:'EU',VXEEM:'',VDAX:'DE'};
-function ctryOf(sym){const [p,a]=sym.split('.');if(p==='GOV'||p==='BE')return a==='EA'?'EU':a;if(p==='RATE')return (a==='SOFR'||a==='FED')?'US':(a==='SONIA'||a==='BOE')?'GB':'EU';if(p==='IDX')return IDXC[a];if(p==='CRD')return CRDC[a];if(p==='VOL'||p==='SWP')return '';if(p==='X')return CCYC[a.slice(0,3)];if(p==='FX')return CCYC[a];return '';}
+function ctryOf(sym){const [p,a]=sym.split('.');if(p==='Y')return '';if(p==='GOV'||p==='BE')return a==='EA'?'EU':a;if(p==='RATE')return (a==='SOFR'||a==='FED')?'US':(a==='SONIA'||a==='BOE')?'GB':'EU';if(p==='IDX')return IDXC[a];if(p==='CRD')return CRDC[a];if(p==='VOL'||p==='SWP')return '';if(p==='X')return CCYC[a.slice(0,3)];if(p==='FX')return CCYC[a];return '';}
 // Logos d'actions : service en ligne (par défaut favicons, sans clé). Pour la vente : logo.dev / Brandfetch avec clé API publique.
 const LOGO_PROVIDER=d=>`https://www.google.com/s2/favicons?domain=${d}&sz=128`;
 const DOM=Object.fromEntries(`AAPL:apple.com MSFT:microsoft.com NVDA:nvidia.com GOOGL:google.com AMZN:amazon.com META:meta.com TSLA:tesla.com AVGO:broadcom.com LLY:lilly.com JPM:jpmorganchase.com V:visa.com UNH:unitedhealthgroup.com XOM:exxonmobil.com MA:mastercard.com JNJ:jnj.com PG:pg.com HD:homedepot.com COST:costco.com MRK:merck.com ABBV:abbvie.com CVX:chevron.com CRM:salesforce.com AMD:amd.com NFLX:netflix.com KO:coca-cola.com PEP:pepsico.com ADBE:adobe.com WMT:walmart.com BAC:bankofamerica.com TMO:thermofisher.com ORCL:oracle.com CSCO:cisco.com MCD:mcdonalds.com ACN:accenture.com ABT:abbott.com DIS:disney.com INTC:intel.com QCOM:qualcomm.com TXN:ti.com GS:goldmansachs.com MS:morganstanley.com CAT:caterpillar.com BA:boeing.com GE:ge.com HON:honeywell.com NKE:nike.com PFE:pfizer.com VZ:verizon.com T:att.com WFC:wellsfargo.com C:citigroup.com IBM:ibm.com AMGN:amgen.com LOW:lowes.com UPS:ups.com NEE:nexteraenergy.com LIN:linde.com PLD:prologis.com SBUX:starbucks.com BKNG:booking.com INTU:intuit.com ISRG:intuitive.com MU:micron.com PYPL:paypal.com BLK:blackrock.com SPGI:spglobal.com LMT:lockheedmartin.com DE:deere.com UBER:uber.com PANW:paloaltonetworks.com MDLZ:mondelezinternational.com GILD:gilead.com ADP:adp.com MC:lvmh.com OR:loreal.com RMS:hermes.com TTE:totalenergies.com SAN:sanofi.com AIR:airbus.com SU:se.com AI:airliquide.com BNP:bnpparibas.com EL:essilorluxottica.com CS:axa.com KER:kering.com SAF:safran-group.com DG:vinci.com BN:danone.com ACA:credit-agricole.com GLE:societegenerale.com ORA:orange.com CAP:capgemini.com STLAP:stellantis.com RI:pernod-ricard.com HO:thalesgroup.com ML:michelin.com PUB:publicisgroupe.com VIE:veolia.com ENGI:engie.com DSY:3ds.com STM:st.com RNO:renaultgroup.com LR:legrand.com SGO:saint-gobain.com SAP:sap.com SIE:siemens.com ALV:allianz.com DTE:telekom.com MBG:mercedes-benz.com BMW:bmwgroup.com VOW3:volkswagen.com BAS:basf.com BAYN:bayer.com ADS:adidas.com DBK:db.com IFX:infineon.com MUV2:munichre.com DHL:dhl.com EOAN:eon.com RWE:rwe.com HEI:heidelbergmaterials.com BEI:beiersdorf.com SHL:siemens-healthineers.com SHEL:shell.com AZN:astrazeneca.com HSBA:hsbc.com ULVR:unilever.com BP:bp.com GSK:gsk.com RIO:riotinto.com BATS:bat.com DGE:diageo.com LSEG:lseg.com BARC:barclays.com LLOY:lloydsbankinggroup.com GLEN:glencore.com REL:relx.com VOD:vodafone.com ASML:asml.com NESN:nestle.com NOVN:novartis.com ROG:roche.com UBSG:ubs.com NOVO:novonordisk.com SANT:santander.com IBE:iberdrola.com ITX:inditex.com ENI:eni.com ISP:intesasanpaolo.com UCG:unicreditgroup.eu ENEL:enel.com PRX:prosus.com INGA:ing.com ABI:ab-inbev.com ADYEN:adyen.com VOLV:volvogroup.com`.split(' ').map(x=>x.split(':')));
 const logo=sym=>{const tk=sym.slice(3),d=DOM[tk];return `<span class="lg" style="--h:${hash(tk)%360}"><i>${esc(tk.slice(0,2))}</i>${d?`<img src="${LOGO_PROVIDER(d)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</span>`;};
-const iconOf=sym=>sym.startsWith('EQ.')?logo(sym):flag(ctryOf(sym));
+const iconOf=sym=>sym.startsWith('EQ.')?logo(sym):sym.startsWith('Y.')?`<span class="lg" style="--h:${hash(sym)%360}"><i>${esc(sym.slice(2,4))}</i></span>`:flag(ctryOf(sym));
 
 // ── Widgets ──
 let govMode='last';
@@ -4081,7 +4091,7 @@ const tableOf=(head,rows)=>`<table class="tbl"><thead><tr>${head.map(h=>`<th>${h
 const rxb=k=>`<button class="rx" data-rm="${k}" title="Retirer">×</button>`;
 const EMPTY='<div class="wd-empty">'+SPARK_SVG+'<span class="kk">{ <b>rien à afficher</b> }</span>Utilise <b>+</b> pour ajouter des instruments.</div>';
 const fcell=(s,f)=>f==='last'?lvt(s,'last'):(f==='open'||f==='hi'||f==='lo')?`<td class="lv mut" data-s="${s}" data-f="${f}" data-nc></td>`:lv(s,f);
-const nameOf=s=>iconOf(s)+(s.startsWith('EQ.')?`${S[s].n}<span class="tk">${s.slice(3)}</span>`:S[s].n);
+const nameOf=s=>{const tk=s.startsWith('EQ.')?s.slice(3):s.startsWith('Y.')?s.slice(2):'';return iconOf(s)+esc(S[s].n)+(tk&&S[s].n.toUpperCase()!==tk?`<span class="tk">${esc(tk)}</span>`:'');};
 const itEl=it=>$(`.wd[data-id="${it.uid}"]`);
 const rerender=it=>{const el=itEl(it);if(el&&(!el.dataset.state||el.dataset.state==='ready'))showState(el,'ready');};
 // Rendu commun : états chargement / erreur du cache de marché, puis le widget
@@ -4093,9 +4103,9 @@ function renderW(it){const d=W[it.type];
 function symTable(it,head,fields,soon){
   const L=(it.cfg.syms||[]).filter(s=>S[s]);if(!L.length)return EMPTY;
   if(!L.some(isL))return SOON(soon||'Ces instruments n\'ont pas encore de données.','Les sources officielles sont en cours de branchement.')+`<div class="wd-sub">${L.map(s=>esc(S[s].n)+rxb(s)).join(' ')}</div>`;
-  return tableOf(head,L.map(s=>`<tr data-open="${isL(s)?s:''}"><td class="nm">${nameOf(s)}${rxb(s)}</td>${isL(s)?fields.map(f=>fcell(s,f)).join(''):`<td class="mut soonc" colspan="${fields.length}" title="Disponible bientôt">Bientôt</td>`}</tr>`).join(''));
+  return tableOf(head,L.map(s=>isPending(s)?`<tr><td class="nm">${nameOf(s)}${rxb(s)}</td><td class="mut soonc" colspan="${fields.length}" title="Le cours arrive au prochain passage de la collecte. Un ticker introuvable est retiré au bout de 24 h.">En attente</td></tr>`:`<tr data-open="${isL(s)?s:''}"><td class="nm">${nameOf(s)}${rxb(s)}</td>${isL(s)?fields.map(f=>fcell(s,f)).join(''):`<td class="mut soonc" colspan="${fields.length}" title="Disponible bientôt">Bientôt</td>`}</tr>`).join(''));
 }
-const symPick=types=>({cands:(it,q)=>search(q,types).filter(s=>!(it.cfg.syms||[]).includes(s.sym)).map(s=>({k:s.sym,label:s.n,ico:iconOf(s.sym),sub:(PREFIX_LBL[s.sym.split('.')[0]]||'')+' · '+tkOf(s)})),add:(it,k)=>{(it.cfg.syms=it.cfg.syms||[]).push(k);}});
+const symPick=types=>({addable:!types,cands:(it,q)=>search(q,types).filter(s=>!(it.cfg.syms||[]).includes(s.sym)).map(s=>({k:s.sym,label:s.n,ico:iconOf(s.sym),sub:(PREFIX_LBL[s.sym.split('.')[0]]||'')+' · '+tkOf(s)})),add:(it,k)=>{(it.cfg.syms=it.cfg.syms||[]).push(k);}});
 const defSyms=list=>()=>({syms:list.slice()});
 W.indices=Object.assign({t:'Indices',f:'mk',w:6,h:6,mw:4,mh:3,d:'Indices mondiaux : dernier, variation, ouverture, haut et bas. Ajoutables.',cfg:defSyms(['IDX.SPX','IDX.NDX','IDX.DJI','IDX.RUT','IDX.CAC','IDX.DAX','IDX.SX5E','IDX.UKX','IDX.SMI','IDX.NKY','IDX.HSI','IDX.SHC','IDX.MIB']),r:it=>symTable(it,['Indice','Dernier','Var.','Var. %','Haut','Bas'],['last','chg','pct','hi','lo'])},symPick(['IDX']));
 W.commodities=Object.assign({t:'Matières premières',f:'fx',w:5,h:5,mw:4,mh:3,d:'Pétrole, gaz, métaux, agricoles (contrats à terme). Ajoutables.',cfg:defSyms(['CMD.BRENT','CMD.WTI','CMD.TTF','CMD.HH','CMD.GOLD','CMD.SILVER','CMD.COPPER','CMD.WHEAT','CMD.CORN','CMD.PLAT']),r:it=>symTable(it,['Produit','Dernier','Var.','Var. %'],['last','chg','pct'])},symPick(['CMD']));
@@ -4283,15 +4293,29 @@ function toast(html,btn){const t=document.createElement('div');t.className='dash
 const upsell=what=>toast(`Le plan gratuit est limité (${what}). Le plan Pro est illimité : pages, widgets et instruments.`);
 function openPicker(it,anchor){
   const d=W[it.type];const el=popAt(anchor,'<input id="pp-in" placeholder="Rechercher (ticker ou nom)…" autocomplete="off"><div class="pop-l" id="pp-l"></div>','picker');
-  const fill=()=>{const q=$('#pp-in').value,L=d.cands(it,q).slice(0,40);$('#pp-l').innerHTML=L.map((c,i)=>`<button data-k="${esc(c.k)}" class="${i?'':'sel'}"><span class="pl">${c.ico||''}${esc(c.label)}</span><em class="sb">${esc(c.sub||'')}</em></button>`).join('')||'<div class="pop-e">Aucun résultat</div>';};
-  const choose=k=>{if(!isPro()&&addedTotal()>=LIM.added){closePop();upsell(`${LIM.added} instruments ajoutés`);return;}
+  const fill=()=>{const q=$('#pp-in').value,L=d.cands(it,q).slice(0,40);let h=L.map((c,i)=>`<button data-k="${esc(c.k)}" class="${i?'':'sel'}"><span class="pl">${c.ico||''}${esc(c.label)}</span><em class="sb">${esc(c.sub||'')}</em></button>`).join('');
+    const tk=q.trim().toUpperCase(),known=Object.values(S).some(s=>s.listed&&tkOf(s).toUpperCase()===tk);
+    if(d.addable&&TICKER_RX.test(tk)&&!known)h+=`<button data-new="${esc(tk)}" class="${L.length?'':'sel'}"><span class="pl">+ Ajouter « ${esc(tk)} »</span><em class="sb">code Yahoo Finance</em></button>`;
+    $('#pp-l').innerHTML=h||'<div class="pop-e">Aucun résultat</div>';
+    if(d.addable)$('#pp-l').insertAdjacentHTML('beforeend','<div class="pop-e" id="pp-msg">Valeur absente ? Tape son code Yahoo (ex. NKE, OR.PA, BTC-USD).</div>');};
+  const full=()=>{if(!isPro()&&addedTotal()>=LIM.added){closePop();upsell(`${LIM.added} instruments ajoutés`);return true;}return false;};
+  let adding=false;
+  const addTicker=async tk=>{if(adding||full())return;adding=true;const say=t=>{const m=$('#pp-msg');if(m)m.textContent=t;};say('Ajout en cours…');
+    try{const r=await rpc('market_add_symbol',{p_ticker:tk});let k=r.sym;
+      if(k.startsWith('FX.'))k=fxSym(k.slice(3),'USD');
+      else if(!S[k]||!S[k].listed){if(k.startsWith('Y.'))regAdded(k);else throw new Error('Cet instrument n\'a pas encore de données.');}
+      if(!(it.cfg.syms||[]).includes(k)){choose(k);}
+      say(isPending(k)?`${tk} ajouté : le cours arrivera au prochain passage de la collecte.`:`${tk} ajouté.`);}
+    catch(e){say(e.message==='MISSING_SQL'?'Fonction absente en base : exécute supabase/add_market.sql.':e.message==='ticker invalide'?'Code invalide.':e.message);}
+    adding=false;};
+  const choose=k=>{if(full())return;
     d.add(it,k);it.cfg.added=(it.cfg.added||0)+1;save();const w=$(`.wd[data-id="${it.uid}"]`,grid);if(w)showState(w,'ready');$('#pp-in').value='';fill();$('#pp-in').focus();};
   fill();$('#pp-in').focus();
   $('#pp-in').addEventListener('input',fill);
   $('#pp-in').addEventListener('keydown',e=>{const bs=$$('#pp-l button'),i=bs.findIndex(b=>b.classList.contains('sel'));
     if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const j=Math.max(0,Math.min(bs.length-1,i+(e.key==='ArrowDown'?1:-1)));bs.forEach(b=>b.classList.remove('sel'));if(bs[j]){bs[j].classList.add('sel');bs[j].scrollIntoView({block:'nearest'});}}
-    else if(e.key==='Enter'){e.preventDefault();if(bs[i])choose(bs[i].dataset.k);}else if(e.key==='Escape'){closePop();e.stopPropagation();}});
-  el.addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b)choose(b.dataset.k);});
+    else if(e.key==='Enter'){e.preventDefault();if(bs[i]){if(bs[i].dataset.new)addTicker(bs[i].dataset.new);else choose(bs[i].dataset.k);}}else if(e.key==='Escape'){closePop();e.stopPropagation();}});
+  el.addEventListener('click',e=>{const n=e.target.closest('button[data-new]');if(n){addTicker(n.dataset.new);return;}const b=e.target.closest('button[data-k]');if(b)choose(b.dataset.k);});
 }
 function closeMenus(){$$('.wd-menu').forEach(m=>m.remove());}
 function openMenu(el){closeMenus();const m=document.createElement('div');m.className='wd-menu';m.innerHTML='<button data-act="refresh">Actualiser</button><button data-act="remove">Retirer de la page</button>';el.appendChild(m);}
@@ -4472,9 +4496,11 @@ function renderMarkets(){const el=$('#mk-mkts');if(!el)return;
     return `<div class="mk-row"><i class="mk-dot ${open?'on':''}"></i>${flag(z)}<b>${n}</b><span class="mk-time">${pad2(t.h)}:${pad2(t.m)}</span><span class="mk-st">${st}</span></div>`;}).join('');
   el.innerHTML=`<div class="mk-h"><span>Marchés</span><span><b class="dots">${nOpen}</b>/${PLACES.length} ouverts</span></div>`+rows;}
 const TZ={US:'America/New_York',EU:'Europe/Paris',GB:'Europe/London',JP:'Asia/Tokyo',CH:'Europe/Zurich',CN:'Asia/Shanghai',FR:'Europe/Paris',DE:'Europe/Berlin',CA:'America/Toronto',AU:'Australia/Sydney'};
-function nextEvent(){const now=Date.now();return (MD.events||[]).filter(e=>e.imp>=2&&Date.parse(e.at)>=now).sort((a,b)=>Date.parse(a.at)-Date.parse(b.at))[0]||null;}
+// Pays suivis = ceux des widgets Calendrier de l'utilisateur (à défaut, ceux par défaut du widget)
+function myCountries(){const c=new Set();((st&&st.pages)||[]).forEach(p=>p.items.forEach(i=>{if(i.type==='econ-calendar')(i.cfg.ctry||[]).forEach(x=>c.add(x));}));return c.size?[...c]:['US','EU','GB'];}
+function nextEvent(){const now=Date.now(),mine=myCountries();return (MD.events||[]).filter(e=>e.imp>=2&&Date.parse(e.at)>=now&&evMatch(e,mine)).sort((a,b)=>Date.parse(a.at)-Date.parse(b.at))[0]||null;}
 function renderEvent(){const el=$('#mk-ev');if(!el)return;const e=nextEvent();
-  if(!e){el.innerHTML='<div class="mk-h"><span>Prochain événement</span><span></span></div><div class="mk-big"><span style="color:var(--text2)">Disponible bientôt</span></div><div class="mk-sub">Aucun évènement important à venir dans le calendrier.</div>';return;}
+  if(!e){el.innerHTML='<div class="mk-h"><span>Prochain événement</span><span></span></div><div class="mk-big"><span style="color:var(--text2)">Disponible bientôt</span></div><div class="mk-sub">Aucun évènement important à venir pour les pays suivis.</div>';return;}
   const m=Math.max(0,Math.round((Date.parse(e.at)-Date.now())/60000));
   el.innerHTML=`<div class="mk-h"><span>Prochain événement</span><span>dans <b class="mk-cd">${fmtDur(m)}</b></span></div><div class="mk-big">${flag(e.country)}<span>${esc(e.title)}</span></div><div class="mk-sub"><span class="imp">${[1,2,3].map(k=>`<i class="${k<=e.imp?'on':''}"></i>`).join('')}</span> &nbsp;${new Date(e.at).toLocaleString('fr-FR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}${CN2[e.country]?' · '+CN2[e.country]:''}</div>`;}
 function moodScore(){const g=k=>S[k]&&S[k].last!=null&&S[k].open?(S[k].last/S[k].open-1)*100:null,spx=g('IDX.SPX'),ndx=g('IDX.NDX'),vix=g('VOL.VIX');if(spx==null||ndx==null||vix==null)return null;

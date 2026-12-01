@@ -45,6 +45,17 @@ await page.evaluate(() => { localStorage.setItem('arb_dash_v3_a@t.com', JSON.str
   { uid: 'g1', type: 'govies', x: 4, y: 0, w: 8, h: 5, cfg: { ctry: ['US', 'FR'], mats: ['10Y'] } }] }], active: 'p1' })); showNav('welcome'); showNav('dashboard'); }); await page.waitForTimeout(1200);
 check('widget crédit sans données → « Disponible bientôt »', await page.evaluate(() => /disponible bientôt/i.test(document.querySelector('.wd[data-id="c1"]')?.innerText || '')));
 check('taux souverains : US réel, FR « Bientôt »', await page.evaluate(() => { const t = document.querySelector('.wd[data-id="g1"]')?.innerText || ''; return /4,250/.test(t) && /Bientôt/.test(t); }));
+await page.reload(); await page.waitForTimeout(600); await page.addScriptTag({ path: path.join(here, 'mock.js') });
+await login('Pro'); await page.evaluate(() => showNav('dashboard'));
+await page.evaluate(() => { localStorage.removeItem('arb_dash_v3_a@t.com'); showNav('welcome'); showNav('dashboard'); });
+await page.waitForTimeout(1200); await page.click('.wd[data-type="watchlist"] [data-act="plus"]');
+await page.fill('#pp-in', 'nke'); await page.click('#pp-l button[data-new="NKE"]'); await page.waitForTimeout(500);
+const add = await page.evaluate(() => ({ rpc: window.__added, msg: document.getElementById('pp-msg')?.textContent, row: [...document.querySelectorAll('.wd[data-type="watchlist"] tbody tr')].map(r => r.textContent).find(t => /NKE/.test(t)) }));
+check('ajout d\'un ticker : RPC appelée, ligne « En attente »', add.rpc === 'NKE' && /ajouté/.test(add.msg) && /En attente/.test(add.row || ''), JSON.stringify(add));
+await page.fill('#pp-in', 'bad'); await page.click('#pp-l button[data-new="BAD"]'); await page.waitForTimeout(400);
+check('ajout refusé : message clair', await page.evaluate(() => /Code invalide/.test(document.getElementById('pp-msg')?.textContent || '')));
+await page.keyboard.press('Escape');
+check('nom identique au ticker affiché une seule fois', await page.evaluate(() => !document.querySelector('.wd[data-type="watchlist"] tbody tr td.nm')?.textContent.includes('NKENKE') && ![...document.querySelectorAll('.wd[data-type="watchlist"] td.nm')].some(td => /NKE.*NKE/.test(td.textContent))));
 check('aucune erreur JS (dashboard)', errors.length === 0, errors.join(' | '));
 await page.evaluate(() => localStorage.removeItem('arb_dash_v3_a@t.com')); await page.evaluate(() => { showNav('welcome'); showNav('dashboard'); }); await page.waitForTimeout(1200);
 await page.locator('#dash-grid [data-open="EQ.AAPL"]').first().click(); await page.waitForTimeout(900);
@@ -60,6 +71,7 @@ check('calendrier : filtre pays (US, publication allemande, mondial ; pas JP)', 
 check('calendrier : consensus affiché, pas de colonne « Réel » vide, source citée', /1\.2%/.test(cal) && !/R[ée]el/i.test(cal) && /faireconomy/i.test(cal), cal);
 check('calendrier : évènement passé grisé, à venir non', await page.evaluate(() => { const rows = [...document.querySelectorAll('.wd[data-id="e1"] tbody tr')]; const p = rows.find(r => /test passé/.test(r.textContent)), n = rows.find(r => /test US/.test(r.textContent)); return !!p && p.classList.contains('ev-past') && !!n && !n.classList.contains('ev-past'); }));
 check('taux souverains par défaut : sans Italie, Espagne ni Suisse', await page.evaluate(() => { localStorage.removeItem('arb_dash_v3_a@t.com'); showNav('welcome'); showNav('dashboard'); const t = document.querySelector('.wd[data-type="govies"] .wd-body')?.textContent || ''; return /États-Unis/.test(t) && /Canada/.test(t) && !/Italie|Espagne|Suisse/.test(t); }));
+check('prochain évènement : seulement les pays suivis (Australie ignorée)', await page.evaluate(() => { const t = document.getElementById('mk-ev').textContent; return !/test AU/.test(t) && /Évènement/.test(t); }), await page.evaluate(() => document.getElementById('mk-ev').textContent));
 check('carte « Prochain événement » alimentée', await page.evaluate(() => /Évènement test US/.test(document.getElementById('mk-ev')?.innerText || '')));
 await page.evaluate(() => { localStorage.setItem('arb_dash_v3_a@t.com', JSON.stringify({ pages: [{ id: 'p1', name: 'T', tpl: null, items: [{ uid: 'r1', type: 'policy-rates', x: 0, y: 0, w: 6, h: 4, cfg: { banks: ['SNB', 'BOJ'] } }] }], active: 'p1' })); showNav('welcome'); showNav('dashboard'); }); await page.waitForTimeout(1200);
 const pr = await page.evaluate(() => ({ snb: document.querySelector('.wd[data-id="r1"] [data-s="RATE.SNB"]')?.textContent || '', t: document.querySelector('.wd[data-id="r1"]')?.innerText || '' }));

@@ -25,6 +25,7 @@ window.fetch=async(u,op)=>{u=String(u);
  if((p.startsWith('quizz_engine_question')||p.startsWith('quizz_engine_choice'))&&op?.method&&op.method!=='GET'){window.__writes=(window.__writes||[]);window.__writes.push([op.method,p.slice(0,60),body]);return J([{id:'new1'}],201);}
  if(p.startsWith('quizz_engine_category')||p.startsWith('quizz_engine_theme'))return J([{id:1,name:'x',slug:'finance-de-marche',category_id:1}],op?.method==='POST'?201:200);
  if(p==='rpc/admin_dup_check')return J([]);
+ if(p==='rpc/market_add_symbol'){window.__added=body.p_ticker;return body.p_ticker==='BAD'?J({message:'ticker invalide'},400):J({sym:'Y.'+body.p_ticker,created:true});}
  if(p.startsWith('market_')){   // fixtures de test (aucune valeur réelle) pour le cache de marché
   if(window.__mkErr)return J({message:'boom'},500);
   const SY=[['IDX.SPX','yahoo'],['IDX.CAC','yahoo'],['VOL.VIX','yahoo'],['FX.EUR','yahoo'],['FX.JPY','yahoo'],['CMD.BRENT','yahoo'],['EQ.AAPL','yahoo'],['EQ.MSFT','yahoo'],['EQ.NVDA','yahoo'],['EQ.AMZN','yahoo'],['EQ.MC','yahoo'],['GOV.US.10Y','treasury'],['GOV.EA.10Y','ecb'],['RATE.DFR','ecb'],['RATE.SNB','bis']];
@@ -33,7 +34,7 @@ window.fetch=async(u,op)=>{u=String(u);
   if(p.startsWith('market_quotes'))return J(SY.map(([sym,provider])=>({sym,last:Q[sym][0],open:Q[sym][0],hi:Q[sym][0]+1,lo:Q[sym][0]-1,prev_close:Q[sym][1],state:'REGULAR',src_ts:provider==='yahoo'?new Date().toISOString():new Date().toISOString().slice(0,10)+'T00:00:00+00:00',ts:window.__old&&provider==='yahoo'?new Date(Date.now()-26*3600e3).toISOString():new Date().toISOString()})));
   if(p.startsWith('market_hist')){const t=[],v=[];for(let i=0;i<30;i++){t.push(1700000000+i*86400);v.push(100+i);}return J([{t,v}]);}
   if(p.startsWith('market_events')){const at=h=>new Date(Date.now()+h*3600e3).toISOString(),ev=(id,h,country,title,imp)=>({id,at:at(h),country,title,imp,prev:'1.0%',fcst:'1.2%',actual:null});
-    return J([ev(9,-2,'US','Évènement test passé',2),ev(1,1,'US','Évènement test US',3),ev(2,2,'EU','German Évènement test',2),ev(3,3,'JP','Évènement test JP',3),ev(4,4,'ALL','Évènement test mondial',2)]);}
+    return J([ev(9,-2,'US','Évènement test passé',2),ev(1,1,'US','Évènement test US',3),ev(2,2,'EU','German Évènement test',2),ev(8,.5,'AU','Évènement test AU',3),ev(3,3,'JP','Évènement test JP',3),ev(4,4,'ALL','Évènement test mondial',2)]);}
   if(p.startsWith('market_news')){const bc=/tag=eq\.Banques/.test(decodeURIComponent(p)),ALL=[{id:'n1',ts:new Date(Date.now()-3600e3).toISOString(),title:'Titre test',url:'https://example.com/a',src:'BCE',tag:'Banques centrales',imp:2,sym:null},{id:'n2',ts:new Date(Date.now()-60e3).toISOString(),title:'Titre marché récent',url:'https://example.com/b',src:'Yahoo Finance',tag:'Marchés',imp:1,sym:'EQ.AAPL'},...Array.from({length:30},(_,i)=>({id:'f'+i,ts:new Date(Date.now()-(120+i)*1e3).toISOString(),title:'Flot '+i,url:'https://example.com/f'+i,src:i%2?'Yahoo':'Yahoo Finance Video',tag:'Marchés',imp:1,sym:null})),
     {id:'bc2',ts:new Date(Date.now()-20*3600e3).toISOString(),title:'Discours ancien',url:'https://example.com/c',src:'Fed',tag:'Banques centrales',imp:1,sym:null}];
     return J(ALL.filter(n=>(n.tag==='Banques centrales')===bc).sort((a,b)=>b.ts.localeCompare(a.ts)));}
