@@ -580,6 +580,7 @@
   @keyframes nwmove{to{transform:translateX(-50%)}}
   .nw-i{display:inline-flex;align-items:center;gap:9px;margin-right:46px;white-space:nowrap;font-size:15px;color:var(--text);}
   .nw-i[data-open]{cursor:pointer;} .nw-i[data-open]:hover b{text-decoration:underline;}
+  .nw-i a{text-decoration:none;} .nw-i a:hover b{text-decoration:underline;} .nw-ic{display:inline-flex;cursor:pointer;}
   .nw-i b{font-weight:500;color:#fff;} .nw-i time{color:var(--text3);font-size:13px;}
   .nw-t{font-style:normal;font-size:12px;color:var(--text3);border:1px solid var(--border2);border-radius:999px;padding:1px 8px;}
   .nw-f{width:7px;height:7px;border-radius:50%;background:var(--red);flex-shrink:0;}
@@ -4443,7 +4444,7 @@ function renderNews(force){
   const L=visNews().slice(0,16),sig=L.map(n=>n.id).join(),tr=$('#nw-track');if(!tr)return;
   if(sig===nwSig&&!force)return;nwSig=sig;
   const a=tr.getAnimations()[0],dur=a?parseFloat(getComputedStyle(tr).animationDuration)*1000:0,frac=a&&dur?(a.currentTime%dur)/dur:0;
-  const one=L.map(n=>`<span class="nw-i" ${n.sym?`data-open="${n.sym}"`:''}>${n.imp>=3&&Date.now()-n.ts<3*3600e3?SPARK_SVG.replace('class="spark"','class="spark nw-sp" title="À la une"'):''}<time>${agoS(n.ts)}</time>${n.sym?iconOf(n.sym):''}<b>${esc(n.title)}</b><em class="nw-t">${n.tag}</em></span>`).join('');
+  const one=L.map(n=>`<span class="nw-i" ${n.sym&&!n.url?`data-open="${n.sym}"`:''}>${n.imp>=3&&Date.now()-n.ts<3*3600e3?SPARK_SVG.replace('class="spark"','class="spark nw-sp" title="À la une"'):''}<time>${agoS(n.ts)}</time>${n.sym?(n.url?`<span class="nw-ic" data-open="${n.sym}" title="Ouvrir la fiche">${iconOf(n.sym)}</span>`:iconOf(n.sym)):''}${n.url?`<a href="${esc(n.url)}" target="_blank" rel="noopener noreferrer" title="Lire l'article (${esc(n.src)})"><b>${esc(n.title)}</b></a>`:`<b>${esc(n.title)}</b>`}<em class="nw-t">${n.tag}</em></span>`).join('');
   tr.innerHTML=one?one+one:'<span class="nw-i"><b style="color:var(--text3)">'+(DBNews.loaded?'Aucune actualité pour le moment':'Chargement des actualités…')+'</b></span>';
   const nd=Math.max(30,tr.scrollWidth/2/55);tr.style.animationDuration=nd+'s';
   const na=tr.getAnimations()[0];if(na&&frac)na.currentTime=frac*nd*1000;

@@ -64,6 +64,7 @@ const pr = await page.evaluate(() => ({ snb: document.querySelector('.wd[data-id
 check('taux directeurs : un taux à 0 % s\'affiche, banque sans donnée → « Bientôt »', /0[,.]0/.test(pr.snb) && /Bientôt/.test(pr.t) && /BRI/.test(pr.t), JSON.stringify(pr));
 await login('Free'); await page.evaluate(() => { showNav('welcome'); showNav('dashboard'); }); await page.waitForTimeout(1500);
 check('Free : titre de marché vieux d\'une minute visible (plus de retard)', await page.evaluate(() => /Titre marché récent/.test(document.getElementById('nw-track')?.innerText || '')));
+check('bandeau : titre = lien vers l\'article, nouvel onglet', await page.evaluate(() => { const a = [...document.querySelectorAll('#nw-track a')].find(x => /Titre marché récent/.test(x.textContent)); return !!a && a.href === 'https://example.com/b' && a.target === '_blank' && !a.closest('[data-open]'); }));
 check('plus de badge « Retard 15 min »', await page.evaluate(() => !/Retard 15/.test(document.getElementById('mk-strip')?.innerText || '')));
 await login('admin'); await page.evaluate(() => showNav('admin')); await page.waitForTimeout(400);
 check('admin : écran éditeur affiché', await page.evaluate(() => !!document.getElementById('screen-admin')?.offsetParent));
