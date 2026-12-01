@@ -131,7 +131,7 @@ def cmd_yields(a, db=None):
     for sym, fn in (('RATE.ESTR', official.ecb_estr), ('RATE.DFR', official.ecb_dfr), ('RATE.SOFR', official.nyfed_sofr)):
         try: o = fn(); put(sym, o[-1][1], o[-2][1] if len(o) > 1 else None, o[-1][0])
         except Exception as e: notes.append(f'{sym} KO {str(e)[:40]}')
-    for s in [x for x in universe.build() if x['provider'] in ('bundesbank', 'boe', 'fred', 'boc', 'mof', 'bdf')]:      # Bund (Bundesbank), gilts / SONIA / Bank Rate (BoE)
+    for s in [x for x in universe.build() if x['provider'] in ('bundesbank', 'boe', 'fred', 'boc', 'mof', 'bdf', 'bis')]:      # Bund (Bundesbank), gilts / SONIA / Bank Rate (BoE)
         try:
             o = official.series_for(s['sym'], s['ticker'], s['provider'], 20)
             if o: put(s['sym'], o[-1][1], o[-2][1] if len(o) > 1 else None, o[-1][0])
@@ -143,7 +143,10 @@ def cmd_yields(a, db=None):
         return
     db.upsert('market_quotes', rows, 'sym')
     for p in ('treasury', 'ecb', 'nyfed', 'bundesbank', 'boe', 'boc', 'mof', 'bdf'): db.status(p, True)
+    db.status('bis', not any(n.startswith(BIS_SYMS) for n in notes), next((n for n in notes if n.startswith(BIS_SYMS)), None))
     db.status('fred', not any(n.startswith(('CRD.', 'BE.', 'RATE.FED')) for n in notes), next((n for n in notes if n.startswith(('CRD.', 'BE.', 'RATE.FED'))), None))
+
+BIS_SYMS = tuple(s[0] for s in universe.BIS_RATES)
 
 def cmd_news(a, db=None):
     db = db or (DB() if a.write else None); items = rss.fetch(); errs = [i['_error'] for i in items if '_error' in i]; items = [i for i in items if '_error' not in i]
@@ -265,7 +268,7 @@ def cmd_hist_official(a, db=None):
                 o = dense
             full[sym] = o
         except Exception as e: notes.append(f'{sym} KO {str(e)[:30]}')
-    for s in [x for x in universe.build() if x['provider'] in ('bundesbank', 'boe', 'fred', 'boc', 'mof', 'bdf')]:
+    for s in [x for x in universe.build() if x['provider'] in ('bundesbank', 'boe', 'fred', 'boc', 'mof', 'bdf', 'bis')]:
         try:
             o = official.series_for(s['sym'], s['ticker'], s['provider'], DAYS['5A'])
             if o: full[s['sym']] = o
