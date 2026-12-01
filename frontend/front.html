@@ -387,7 +387,7 @@
   .dbtn:disabled{opacity:.4;cursor:not-allowed;}
   .dash-meta{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:16px;font-size:13px;color:var(--text3);}
   .src-chip{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;background:rgba(46,232,143,.1);color:#9af0c6;font-size:13px;font-weight:500;}
-  .src-chip.stale{background:rgba(255,255,255,.07);color:var(--text2);} .src-chip.stale i{background:#8a8a92;box-shadow:none;animation:none;}
+  .src-chip.stale{background:rgba(255,138,61,.12);color:#ffc08f;} .src-chip.stale i{background:#ff8a3d;box-shadow:none;animation:none;}
   .src-chip.off{background:rgba(255,84,104,.1);color:#ff9aa6;} .src-chip.off i{background:var(--red);box-shadow:none;animation:none;}
   .wd-empty.soon .why{margin-top:6px;font-size:12.5px;color:var(--text3);} .soonc{color:var(--text3);font-size:12.5px;text-align:center;} .dd-fund.soon{opacity:.75;}
   .news-i .t a{color:inherit;text-decoration:none;} .news-i .t a:hover{text-decoration:underline;}
@@ -404,8 +404,8 @@
   .wd-head{display:flex;align-items:center;gap:11px;padding:14px 12px 10px 16px;flex-shrink:0;user-select:none;}
   .dash-grid.editing .wd-head{cursor:grab;}
   .dash-grid.editing .wd.dragging .wd-head{cursor:grabbing;}
-  .wd-title{font-size:17px;font-weight:600;color:#fff;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .wd-tag{margin-left:auto;font-size:12px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:55%;}
+  .wd-title{font-size:17px;font-weight:600;color:#fff;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex-shrink:0;max-width:calc(100% - 130px);}
+  .wd-tag{margin-left:auto;font-size:12px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:55%;min-width:0;}
   .wd-btn{margin-left:auto;width:28px;height:28px;border-radius:50%;border:none;background:transparent;color:var(--text2);cursor:pointer;font-size:16px;line-height:1;flex-shrink:0;}
   .wd-tag+.wd-btn{margin-left:0;}
   .wd-btn:hover{background:rgba(255,255,255,.1);color:#fff;}
@@ -436,6 +436,8 @@
   .mx td.lv,.mx td.diag{text-align:center;min-width:62px;}
   .mx td.diag{color:var(--text3);}
   .mx th{text-align:center;} .mx th:first-child{text-align:left;}
+  .tbl.fxm th,.tbl.fxm td{padding-left:3px;padding-right:3px;font-size:12.5px;} .tbl.fxm td.lv,.tbl.fxm td.diag{min-width:0;} .tbl.fxm .flag{width:12px;height:12px;margin-right:4px;} .tbl.fxm th .rx{margin-left:0;}
+  .tbl tr.ev-past td{opacity:.42;}
   .flag{display:inline-block;width:20px;height:20px;border-radius:50%;vertical-align:-5px;margin-right:9px;border:1px solid rgba(255,255,255,.18);flex-shrink:0;}
   .tools{display:flex;align-items:center;gap:10px;padding:0 8px 8px;}
   .tools span{font-size:13px;color:var(--text3);}
@@ -535,7 +537,7 @@
   .tk-badge{padding:3px 10px;border-radius:999px;border:1px solid var(--border2);font-size:13px;color:var(--text2);font-weight:500;}
   .wd-empty{padding:26px 16px;color:var(--text3);font-size:14px;text-align:center;}
   .corr td{min-width:54px!important;padding:0 6px!important;} .corr th{padding:6px 6px!important;}
-  .tmap{position:relative;margin:0 4px;} 
+  .tmap{position:relative;margin:0 4px;overflow:hidden;} 
   .tm{position:absolute;border-radius:6px;padding:6px 8px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;overflow:hidden;line-height:1.1;transition:background .5s;cursor:pointer;}
   .tm b{font-weight:600;letter-spacing:-.01em;} .tm .lv{font-weight:600;font-size:.82em;align-self:flex-start;}
   .tm.x1 .lv{display:none;} .tm.x1{justify-content:flex-start;padding:4px 6px;} .tm.x0{padding:0;} .tm.x0 b,.tm.x0 .lv{display:none;}
@@ -3978,7 +3980,7 @@ const active=()=>!document.hidden&&$('#screen-dashboard')&&$('#screen-dashboard'
 // Variation = dernier cours vs clôture de la veille (prev_close) ; `dayOpen` = ouverture du jour.
 function applyQuote(q){const s=S[q.sym];if(!s||s.derived||s.fixed||q.last==null)return;
   s.open=q.prev_close!=null?q.prev_close:q.open;s.dayOpen=q.open;s.hi=q.hi;s.lo=q.lo;s.state=q.state;
-  s.asof=q.src_ts?Date.parse(q.src_ts):0;s.qts=q.ts?Date.parse(q.ts):0;if(s.qts>MD.latest)MD.latest=s.qts;
+  s.asof=q.src_ts?Date.parse(q.src_ts):0;s.qts=q.ts?Date.parse(q.ts):0;if(s.qts>MD.latest)MD.latest=s.qts;if(s.prov==='yahoo'&&s.qts>(MD.latestPx||0))MD.latestPx=s.qts;
   if(s.grp==='eq')s.dec=q.last<10?3:2;
   Feed.push(q.sym,q.last);}
 const MD={state:'loading',err:'',latest:0,events:[],busy:0,
@@ -4009,16 +4011,19 @@ const RealAdapter={timer:0,connect(){this.timer=setInterval(()=>{if(active())thi
 // Pastille globale + pastille par widget (source, fraîcheur)
 const PRV={yahoo:'Yahoo',treasury:'Trésor US',ecb:'BCE',nyfed:'NY Fed',bundesbank:'Bundesbank',boe:'BoE',fred:'FRED',boc:'Banque du Canada',mof:'MoF Japon',bdf:'Banque de France (TEC)',bis:'BRI'};
 const hhmm=ms=>new Date(ms).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
-function asOfLbl(ms){if(!ms)return '';const d=new Date(ms),n=new Date(),dd=Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/864e5);return dd<=0?hhmm(ms):dd===1?'hier':d.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'});}
+function asOfLbl(ms){if(!ms)return '';if(ms%864e5===0)return new Date(ms).toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',timeZone:'UTC'});const d=new Date(ms),n=new Date(),dd=Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/864e5);return dd<=0?hhmm(ms):dd===1?'hier':d.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'});}
 function srcLbl(syms){const P=new Set();let t=0;syms.forEach(k=>{const s=S[k];if(!s||s.last==null)return;(s.derived?s.legs.map(l=>S[l]):[s]).forEach(x=>{if(x&&x.prov)P.add(PRV[x.prov]||x.prov);});if(s.asof)t=Math.max(t,s.asof);});
   return P.size?[...P].join(' · ')+(t?' · '+asOfLbl(t):''):'';}
 function setBadge(el){const tag=$('.wd-tag',el);if(!tag||(el.dataset.state&&el.dataset.state!=='ready'))return;const syms=[...new Set($$('[data-s]',el).map(x=>x.dataset.s))];tag.textContent=srcLbl(syms);tag.title=tag.textContent?'Source et heure de la dernière donnée. Cotations Yahoo différées d\'environ 15 min ; taux officiels quotidiens. Usage privé.':'';}
 const setBadges=()=>{if(grid)$$('.wd',grid).forEach(setBadge);};
+// En retard : plus de 20 min pendant la collecte (lun.-ven. 6 h-22 h UTC), 3 h le week-end, 10 h les nuits de semaine
+function isLate(at,now){const d=now.getUTCDay(),h=now.getUTCHours(),max=(d===0||d===6)?3*3600e3:(h>=6&&h<22)?(h===6?10*3600e3:20*60e3):10*3600e3;return now-at>max;}
 function paintStatus(){const el=$('#dash-src');if(!el)return;const t=el.querySelector('span');let txt,cls='';
   if(MD.state==='loading')txt='Chargement des données…';
   else if(MD.state==='error'){txt='Données de marché indisponibles';cls='off';}
   else if(!MD.latest){txt='Aucune cotation reçue';cls='off';}
-  else{txt='Données réelles · mises à jour à '+hhmm(MD.latest)+(MD.err?' · connexion perdue':'');cls=(Date.now()-MD.latest>3*3600e3||MD.err)?'stale':'';}
+  else{const at=MD.latestPx||MD.latest,late=isLate(at,new Date());
+    txt=(late?'Données en retard · dernière mise à jour ':'Données réelles · mises à jour à ')+(late?asOfLbl(at):hhmm(at))+(MD.err?' · connexion perdue':'');cls=(late||MD.err)?'stale':'';}
   t.textContent=txt;el.className='src-chip '+cls;el.title='Cotations Yahoo Finance différées d\'environ 15 min (source non officielle) ; taux officiels quotidiens (Trésor US, BCE, NY Fed). Données à usage privé — non redistribuables.';}
 function fmtField(s,f){
   if(s.last==null)return '—';
@@ -4098,7 +4103,7 @@ W.credit=Object.assign({t:'Crédit & spreads',f:'fi',w:4,h:4,mw:3,mh:3,d:'Spread
 W.vol=Object.assign({t:'Volatilité',f:'vo',w:4,h:4,mw:3,mh:3,d:'VIX, VVIX, MOVE, VXN… Ajoutables.',cfg:defSyms(['VOL.VIX','VOL.VIX3M','VOL.VVIX','VOL.MOVE','VOL.VXN','VOL.VXEEM']),r:it=>symTable(it,['Indice','Dernier','Var.','Var. %'],['last','chg','pct'])},symPick(['VOL']));
 W.watchlist=Object.assign({t:'Watchlist',f:'mk',w:4,h:5,mw:3,mh:3,d:'Ta liste : actions, indices, matières, taux, devises… Tout instrument est ajoutable.',cfg:defSyms(['EQ.AAPL','EQ.MSFT','EQ.NVDA','EQ.AIR','EQ.MC','EQ.TTE','EQ.SAN','EQ.BNP']),r:it=>symTable(it,['Instrument','Dernier','Var.','Var. %'],['last','chg','pct'])},symPick(null));
 W.govies={t:'Taux souverains',f:'fi',w:12,h:6,mw:7,mh:4,d:'Matrice pays × maturité. États-Unis (Trésor), zone euro (BCE, courbe AAA), Allemagne (Bundesbank) et Royaume-Uni (BoE) réels ; autres pays bientôt.',
-  cfg:()=>({ctry:['US','EA','DE','FR','IT','ES','GB','JP','CH','CA'],mats:MATK.slice()}),
+  cfg:()=>({ctry:['US','EA','DE','FR','GB','JP','CA'],mats:MATK.slice()}),   // IT, ES, CH sans source : ajoutables par « + »
   cands:(it,q)=>{q=norm(q||'');return [...CTRY.filter(c=>!it.cfg.ctry.includes(c[0])).map(c=>({k:'C:'+c[0],label:c[1],ico:flag(c[0]),sub:'Pays'})),...MATK.filter(m=>!it.cfg.mats.includes(m)).map(m=>({k:'M:'+m,label:'Maturité '+matL(m),sub:'Colonne'}))].filter(c=>!q||norm(c.label).includes(q));},
   add:(it,k)=>{if(k[0]==='C')it.cfg.ctry=CTRY.map(c=>c[0]).filter(c=>it.cfg.ctry.includes(c)||c===k.slice(2));else it.cfg.mats=MATK.filter(m=>it.cfg.mats.includes(m)||m===k.slice(2));},
   rm:(it,k)=>{if(k[0]==='C')it.cfg.ctry=it.cfg.ctry.filter(c=>c!==k.slice(2));else it.cfg.mats=it.cfg.mats.filter(m=>m!==k.slice(2));},
@@ -4111,7 +4116,7 @@ W['fx-matrix']={t:'Devises : cours croisés',f:'fx',w:6,h:5,mw:5,mh:4,d:'Matrice
   add:(it,k)=>{it.cfg.ccys=CUR.map(c=>c[0]).filter(c=>it.cfg.ccys.includes(c)||c===k);},
   rm:(it,k)=>{it.cfg.ccys=it.cfg.ccys.filter(c=>c!==k);},
   r:it=>{const cc=CUR.filter(c=>it.cfg.ccys.includes(c[0]));if(cc.length<2)return EMPTY;
-    return `<table class="tbl mx"><thead><tr><th>1 unité =</th>${cc.map(([c])=>`<th>${flag(CCYC[c])}${c}${rxb(c)}</th>`).join('')}</tr></thead><tbody>${cc.map(([b])=>`<tr><td class="nm">${flag(CCYC[b])}${b}</td>${cc.map(([q])=>b===q?'<td class="diag">–</td>':(s=>isL(s)?`<td class="lv" data-s="${s}" data-f="last" data-fl data-open="${s}"></td>`:SOONC)(fxSym(b,q))).join('')}</tr>`).join('')}</tbody></table>`;}};
+    return `<table class="tbl mx fxm"><thead><tr><th>1 u. =</th>${cc.map(([c])=>`<th>${flag(CCYC[c])}${c}${rxb(c)}</th>`).join('')}</tr></thead><tbody>${cc.map(([b])=>`<tr><td class="nm">${flag(CCYC[b])}${b}</td>${cc.map(([q])=>b===q?'<td class="diag">–</td>':(s=>isL(s)?`<td class="lv" data-s="${s}" data-f="last" data-fl data-open="${s}"></td>`:SOONC)(fxSym(b,q))).join('')}</tr>`).join('')}</tbody></table>`;}};
 // Swaps & OIS : seuls les fixings jour le jour (€STR, SOFR) existent ; les termes arrivent avec une source de courbes
 const RB={ESTR:'RATE.ESTR',SOFR:'RATE.SOFR',SONIA:'RATE.SONIA'};
 W['swap-ois']=Object.assign({t:'Swaps & OIS',f:'fi',w:6,h:4,mw:4,mh:3,d:'Fixings jour le jour (€STR, SOFR, SONIA) réels ; courbes de swaps par maturité bientôt. Références et maturités ajoutables.',cfg:()=>({refs:['E3M','ESTR','SOFR','SONIA'],mats:['2Y','5Y','10Y','30Y']}),
@@ -4137,7 +4142,7 @@ const IDXSEL=true;
 const mcapOf=e=>{const f=S['EQ.'+e.tk]&&S['EQ.'+e.tk].fund;if(!f||!(+f.mcap>0))return 0;const c=f.ccy==='GBp'?'GBP':(f.ccy||'USD');if(c==='USD')return +f.mcap;
   const fx=S['FX.'+c],k=fx&&fx.last>0?fx.last:0;return k?+f.mcap*k:0;};
 W.heatmap={t:'Heatmap',f:'mk',w:6,h:6,mw:3,mh:3,sel:IDXSEL,sized:1,d:'Heatmap des actions d\'un indice (S&P 500, Nasdaq 100, CAC 40, DAX, FTSE 100, Stoxx 600). Taille = capitalisation.',cfg:()=>({index:'SP'}),
-  r:it=>{const sz=bodySize(it),ms=members(it.cfg.index).map(e=>({e,v:mcapOf(e)})).filter(x=>x.v>0&&S['EQ.'+x.e.tk].last!=null).sort((a,b)=>b.v-a.v).slice(0,it.cfg.index==='NQ'?40:50);
+  r:it=>{const bs=bodySize(it),sz={w:bs.w-8,h:bs.h-10},ms=members(it.cfg.index).map(e=>({e,v:mcapOf(e)})).filter(x=>x.v>0&&S['EQ.'+x.e.tk].last!=null).sort((a,b)=>b.v-a.v).slice(0,it.cfg.index==='NQ'?40:50);
     if(ms.length<3)return SOON('Heatmap : la taille des cases = capitalisation boursière réelle.','Les capitalisations seront ajoutées avec les fondamentaux.');
     const rs=squarify(ms,0,0,sz.w,sz.h);
     return `<div class="tmap" style="height:${sz.h}px">${rs.map(r=>{const w=r.w-2,h=r.h-2,big=Math.sqrt(w*h),fs=Math.max(10,Math.min(22,big/5.5)),cl=(w<30||h<20)?' x0':(w<62||h<40)?' x1':'';
@@ -4177,10 +4182,10 @@ const chips=(arr,lab)=>`<div class="tools chips">${arr.map(k=>`<span class="chip
 // Filtre pays du calendrier : « ALL » (évènements mondiaux) toujours visible ; les publications allemandes / françaises sont classées « zone euro » par la source
 const evMatch=(e,c)=>e.country==='ALL'||c.includes(e.country)||(e.country==='EU'&&((c.includes('DE')&&/^German /.test(e.title))||(c.includes('FR')&&/^French /.test(e.title))));
 W['econ-calendar']=Object.assign({t:'Calendrier économique',f:'ma',w:6,h:4,mw:3,mh:3,d:'Agenda macro par pays, avec impact attendu. Pays ajoutables.',cfg:()=>({ctry:['US','EU','GB']}),
-  r:it=>{const rows=(MD.events||[]).filter(e=>evMatch(e,it.cfg.ctry)).slice(0,60),head=chips(it.cfg.ctry,c=>flag(c)+CN2[c]);
+  r:it=>{const now=Date.now(),all=(MD.events||[]).filter(e=>evMatch(e,it.cfg.ctry)),past=all.filter(e=>Date.parse(e.at)<now),rows=past.slice(-3).concat(all.filter(e=>Date.parse(e.at)>=now).slice(0,60)),head=chips(it.cfg.ctry,c=>flag(c)+CN2[c]);
     if(!rows.length)return head+SOON(MD.events&&MD.events.length?'Aucun évènement à venir cette semaine pour ces pays.':'Calendrier économique : pas de données pour le moment.');
     const act=rows.some(e=>e.actual);      // colonne « Réel » seulement si une valeur publiée existe (le flux n'en fournit pas)
-    return head+tableOf(['Date','Évènement','Impact','Préc.','Prév.'].concat(act?['Réel']:[]),rows.map(e=>`<tr><td class="nm">${new Date(e.at).toLocaleString('fr-FR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}</td><td style="text-align:left;color:var(--text);font-weight:500">${flag(e.country)}${esc(e.title)}</td><td><span class="imp">${[1,2,3].map(k=>`<i class="${k<=e.imp?'on':''}"></i>`).join('')}</span></td><td class="mut">${esc(e.prev||'—')}</td><td class="mut">${esc(e.fcst||'—')}</td>${act?`<td>${esc(e.actual||'—')}</td>`:''}</tr>`).join('')).replace('class="tbl"','class="tbl cal"')+'<div class="wd-sub">Semaine en cours · source faireconomy.media (non officielle)</div>';},
+    return head+tableOf(['Date','Évènement','Impact','Préc.','Prév.'].concat(act?['Réel']:[]),rows.map(e=>`<tr${Date.parse(e.at)<now?' class="ev-past" title="Évènement passé"':''}><td class="nm">${new Date(e.at).toLocaleString('fr-FR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}</td><td style="text-align:left;color:var(--text);font-weight:500">${flag(e.country)}${esc(e.title)}</td><td><span class="imp">${[1,2,3].map(k=>`<i class="${k<=e.imp?'on':''}"></i>`).join('')}</span></td><td class="mut">${esc(e.prev||'—')}</td><td class="mut">${esc(e.fcst||'—')}</td>${act?`<td>${esc(e.actual||'—')}</td>`:''}</tr>`).join('')).replace('class="tbl"','class="tbl cal"')+'<div class="wd-sub">Semaine en cours · source faireconomy.media (non officielle)</div>';},
   cands:(it,q)=>{q=norm(q||'');return Object.keys(CN2).filter(c=>!it.cfg.ctry.includes(c)).map(c=>({k:c,label:CN2[c],ico:flag(c),sub:'Pays'})).filter(c=>!q||norm(c.label).includes(q));},
   add:(it,k)=>{it.cfg.ctry=Object.keys(CN2).filter(c=>it.cfg.ctry.includes(c)||c===k);},rm:(it,k)=>{it.cfg.ctry=it.cfg.ctry.filter(c=>c!==k);}});
 W.news=Object.assign({t:'Actualités',f:'ma',w:6,h:4,mw:4,mh:2,live:1,nodata:1,d:'Titres récents (banques centrales et presse financière ; titres et liens uniquement). Thèmes ajoutables.',cfg:()=>({topics:['Marchés','Banques centrales']}),
@@ -4201,7 +4206,7 @@ W['quiz-market']={t:'Le marché aujourd\'hui → quiz',f:'ar',w:4,h:3,mw:3,mh:3,
     if(!L)return SOON('Le plus gros mouvement du jour.','Dès que les cotations sont chargées.');
     const t=topicOf(L.s);
     return `<div class="shortcut"><div class="qm-l">Plus gros mouvement</div><div class="qm-v" data-open="${L.s}" style="cursor:pointer"><b>${L.x.n}</b> ${spanLv(L.s,'pct')}</div><p>Révise le sujet derrière : <b style="color:#fff">${t[1]}</b>.</p><div><button class="dbtn solid" data-quiz="${L.s}" data-n="3">3 questions &rarr;</button></div></div>`;}};
-W['quiz-shortcut']={t:'S\'entraîner',f:'ar',w:4,h:2,mw:3,mh:2,nodata:1,d:'Raccourci vers le quiz.',r:()=>`<div class="shortcut"><p>Prépare tes entretiens : 4 catégories, 3 niveaux, timer 30 s.</p><div><button class="dbtn solid" onclick="showNav('welcome')">Lancer un quiz &rarr;</button></div></div>`};
+W['quiz-shortcut']={t:'S\'entraîner',f:'ar',w:4,h:2,mw:3,mh:2,nodata:1,d:'Raccourci vers le quiz.',r:()=>`<div class="shortcut"><p>Prépare tes entretiens : 4 catégories, 3 niveaux, chrono au choix.</p><div><button class="dbtn solid" onclick="showNav('welcome')">Lancer un quiz &rarr;</button></div></div>`};
 W.progress={t:'Ma progression',f:'ar',w:4,h:3,mw:3,mh:2,nodata:1,d:'Questions complétées par catégorie.',r:()=>{const C=[['market','Finance de marché','#ff8a3d'],['macro','Macroéconomie','#4d9bff'],['python','Python Finance','#2ee88f'],['brain','Brain Teasers','#b07cff']];return `<div class="rows">${C.map(([k,n,col])=>{const q=(typeof QUESTIONS!=='undefined'&&QUESTIONS[k])||[];const d=q.filter(x=>typeof userProgress!=='undefined'&&userProgress[x.id]?.seen).length;const p=q.length?Math.round(d/q.length*100):0;return `<div class="row" style="grid-template-columns:1fr 90px auto"><span class="nm">${n}</span><span class="bar"><i style="width:${p}%;background:${col}"></i></span><span>${d}/${q.length}</span></div>`;}).join('')}</div>`;}};
 Object.values(W).forEach(d=>{if(d.cands)d.pick=1;});
 
@@ -4474,7 +4479,7 @@ function renderEvent(){const el=$('#mk-ev');if(!el)return;const e=nextEvent();
   el.innerHTML=`<div class="mk-h"><span>Prochain événement</span><span>dans <b class="mk-cd">${fmtDur(m)}</b></span></div><div class="mk-big">${flag(e.country)}<span>${esc(e.title)}</span></div><div class="mk-sub"><span class="imp">${[1,2,3].map(k=>`<i class="${k<=e.imp?'on':''}"></i>`).join('')}</span> &nbsp;${new Date(e.at).toLocaleString('fr-FR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}${CN2[e.country]?' · '+CN2[e.country]:''}</div>`;}
 function moodScore(){const g=k=>S[k]&&S[k].last!=null&&S[k].open?(S[k].last/S[k].open-1)*100:null,spx=g('IDX.SPX'),ndx=g('IDX.NDX'),vix=g('VOL.VIX');if(spx==null||ndx==null||vix==null)return null;
   let up=0,n=0;EQL.forEach(e=>{const x=S['EQ.'+e.tk];if(x&&x.last!=null&&x.open!=null){n++;if(x.last>x.open)up++;}});const b=n>=20?up/n:null;
-  return {sc:Math.max(0,Math.min(100,50+20*spx+10*ndx-2*vix+(b==null?0:30*(b-.5)))),b,spx,vix};}
+  return {sc:Math.max(0,Math.min(100,50+20*Math.tanh(spx/1.5)+10*Math.tanh(ndx/2)-12*Math.tanh(vix/10)+(b==null?0:30*(b-.5)))),b,spx,vix};}
 function renderMood(){const el=$('#mk-mood');if(!el)return;const m=moodScore();
   if(!m){el.innerHTML='<div class="mk-h"><span>Humeur du marché</span><span>indicatif</span></div><div class="mk-big"><span style="color:var(--text2)">Disponible bientôt</span></div><div class="mk-sub">Calculée à partir des cotations réelles dès qu\'elles sont chargées.</div>';return;}
   const lab=m.sc<35?'Risk-off':m.sc>65?'Risk-on':'Neutre';
