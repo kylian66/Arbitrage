@@ -65,6 +65,11 @@ check('taux directeurs : un taux à 0 % s\'affiche, banque sans donnée → « B
 await login('Free'); await page.evaluate(() => { showNav('welcome'); showNav('dashboard'); }); await page.waitForTimeout(1500);
 check('Free : titre de marché vieux d\'une minute visible (plus de retard)', await page.evaluate(() => /Titre marché récent/.test(document.getElementById('nw-track')?.innerText || '')));
 check('bandeau : titre = lien vers l\'article, nouvel onglet', await page.evaluate(() => { const a = [...document.querySelectorAll('#nw-track a')].find(x => /Titre marché récent/.test(x.textContent)); return !!a && a.href === 'https://example.com/b' && a.target === '_blank' && !a.closest('[data-open]'); }));
+const nw = await page.evaluate(() => { const a = [...document.querySelectorAll('#nw-track .nw-i')], half = a.slice(0, a.length / 2); return { t: half.map(x => x.textContent).join('|'), flot: half.filter(x => /Flot /.test(x.textContent)).length }; });
+check('bandeau : titres de banques centrales conservés malgré le flot', /Titre test/.test(nw.t) && /Discours ancien/.test(nw.t), nw.t.slice(0, 200));
+check('bandeau : au plus 3 titres par éditeur (variantes Yahoo réunies)', nw.flot >= 1 && nw.flot <= 3, 'flot=' + nw.flot);
+await page.evaluate(() => { localStorage.setItem('arb_dash_v3_a@t.com', JSON.stringify({ pages: [{ id: 'p1', name: 'T', tpl: null, items: [{ uid: 'n1', type: 'news', x: 0, y: 0, w: 8, h: 6, cfg: { topics: ['Banques centrales'] } }] }], active: 'p1' })); showNav('welcome'); showNav('dashboard'); }); await page.waitForTimeout(1200);
+check('widget Actualités « Banques centrales » alimenté malgré le flot', await page.evaluate(() => { const t = document.querySelector('.wd[data-id="n1"]')?.innerText || ''; return /Titre test/.test(t) && /Discours ancien/.test(t) && !/Flot /.test(t); }));
 check('plus de badge « Retard 15 min »', await page.evaluate(() => !/Retard 15/.test(document.getElementById('mk-strip')?.innerText || '')));
 await login('admin'); await page.evaluate(() => showNav('admin')); await page.waitForTimeout(400);
 check('admin : écran éditeur affiché', await page.evaluate(() => !!document.getElementById('screen-admin')?.offsetParent));

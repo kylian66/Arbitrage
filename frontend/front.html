@@ -4426,11 +4426,13 @@ function closeCmd(){const b=$('#dash-cmd');b.hidden=true;b.innerHTML='';}
 // ── Actualités : market_news (flux RSS officiels + Yahoo Finance, titres et liens uniquement) ──
 const NEWS=[],newsCbs=new Set();let newsQ=0;
 const NewsFeed={items:NEWS,adapter:null,
-  push(it){if(NEWS.some(n=>n.id===it.id))return;NEWS.push(it);NEWS.sort((a,b)=>b.ts-a.ts);if(NEWS.length>150)NEWS.length=150;if(!newsQ)newsQ=setTimeout(()=>{newsQ=0;newsCbs.forEach(f=>f());},0);},
+  push(it){if(NEWS.some(n=>n.id===it.id))return;NEWS.push(it);NEWS.sort((a,b)=>b.ts-a.ts);const nt={};for(let i=0;i<NEWS.length;i++){const g=NEWS[i].tag;nt[g]=(nt[g]||0)+1;if(nt[g]>100)NEWS.splice(i--,1);}if(!newsQ)newsQ=setTimeout(()=>{newsQ=0;newsCbs.forEach(f=>f());},0);},
   onChange(f){newsCbs.add(f);return()=>newsCbs.delete(f);},
   setAdapter(a){if(this.adapter&&this.adapter.disconnect)this.adapter.disconnect();this.adapter=a;a.connect(it=>this.push(it));}};
 const DBNews={timer:0,loaded:false,connect(push){
-  const load=async()=>{try{const r=await MD.get('market_news?select=id,ts,title,url,src,tag,imp,sym&order=ts.desc&limit=150');DBNews.loaded=true;
+  // une requête par thème : sinon les titres de marché, très nombreux, évincent ceux des banques centrales
+  const q=(t,n)=>MD.get('market_news?select=id,ts,title,url,src,tag,imp,sym&tag=eq.'+encodeURIComponent(t)+'&order=ts.desc&limit='+n);
+  const load=async()=>{try{const r=(await Promise.all([q('Marchés',100),q('Banques centrales',50)])).flat();DBNews.loaded=true;
     r.forEach(x=>push({id:x.id,ts:Math.min(Date.parse(x.ts),Date.now()),title:x.title,url:/^https?:\/\//i.test(x.url||'')?x.url:null,src:x.src,tag:x.tag||'Marchés',imp:x.imp||1,sym:S[x.sym]&&S[x.sym].listed?x.sym:null}));}catch(e){}};
   load();this.timer=setInterval(()=>{if(active())load();},300000);},
   disconnect(){clearInterval(this.timer);}};
@@ -4439,9 +4441,14 @@ function ago(ts){const m=Math.max(0,Math.round((Date.now()-ts)/60000));return m<
 const agoS=ts=>{const m=Math.max(0,Math.round((Date.now()-ts)/60000));return m<1?'maintenant':m<60?`${m} min`:`${Math.floor(m/60)} h`;};
 
 // ── Bandeau d'en-tête ──
+// 16 titres : jusqu'à 3 de banques centrales (moins de 48 h), puis les plus récents avec au plus 3 par éditeur ; affichage par date
+function bannerNews(L,now){const pub=n=>/^yahoo/i.test(n.src)?'yahoo':n.src,count={},out=[];
+  const take=n=>{const k=pub(n);if(out.length<16&&!out.includes(n)&&(count[k]||0)<3){count[k]=(count[k]||0)+1;out.push(n);}};
+  L.filter(n=>n.tag==='Banques centrales'&&now-n.ts<48*3600e3).slice(0,3).forEach(take);L.forEach(take);
+  return out.sort((a,b)=>b.ts-a.ts);}
 let nwSig='';
 function renderNews(force){
-  const L=visNews().slice(0,16),sig=L.map(n=>n.id).join(),tr=$('#nw-track');if(!tr)return;
+  const L=bannerNews(visNews(),Date.now()),sig=L.map(n=>n.id).join(),tr=$('#nw-track');if(!tr)return;
   if(sig===nwSig&&!force)return;nwSig=sig;
   const a=tr.getAnimations()[0],dur=a?parseFloat(getComputedStyle(tr).animationDuration)*1000:0,frac=a&&dur?(a.currentTime%dur)/dur:0;
   const one=L.map(n=>`<span class="nw-i" ${n.sym&&!n.url?`data-open="${n.sym}"`:''}>${n.imp>=3&&Date.now()-n.ts<3*3600e3?SPARK_SVG.replace('class="spark"','class="spark nw-sp" title="À la une"'):''}<time>${agoS(n.ts)}</time>${n.sym?(n.url?`<span class="nw-ic" data-open="${n.sym}" title="Ouvrir la fiche">${iconOf(n.sym)}</span>`:iconOf(n.sym)):''}${n.url?`<a href="${esc(n.url)}" target="_blank" rel="noopener noreferrer" title="Lire l'article (${esc(n.src)})"><b>${esc(n.title)}</b></a>`:`<b>${esc(n.title)}</b>`}<em class="nw-t">${n.tag}</em></span>`).join('');
