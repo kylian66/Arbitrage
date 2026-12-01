@@ -34,7 +34,9 @@ window.fetch=async(u,op)=>{u=String(u);
   if(p.startsWith('market_hist')){const t=[],v=[];for(let i=0;i<30;i++){t.push(1700000000+i*86400);v.push(100+i);}return J([{t,v}]);}
   if(p.startsWith('market_events')){const at=h=>new Date(Date.now()+h*3600e3).toISOString(),ev=(id,h,country,title,imp)=>({id,at:at(h),country,title,imp,prev:'1.0%',fcst:'1.2%',actual:null});
     return J([ev(1,1,'US','Évènement test US',3),ev(2,2,'EU','German Évènement test',2),ev(3,3,'JP','Évènement test JP',3),ev(4,4,'ALL','Évènement test mondial',2)]);}
-  if(p.startsWith('market_news'))return J([{id:'n1',ts:new Date(Date.now()-3600e3).toISOString(),title:'Titre test',url:'https://example.com/a',src:'BCE',tag:'Banques centrales',imp:2,sym:null},{id:'n2',ts:new Date(Date.now()-60e3).toISOString(),title:'Titre marché récent',url:'https://example.com/b',src:'Yahoo Finance',tag:'Marchés',imp:1,sym:'EQ.AAPL'}]);
+  if(p.startsWith('market_news')){const bc=/tag=eq\.Banques/.test(decodeURIComponent(p)),ALL=[{id:'n1',ts:new Date(Date.now()-3600e3).toISOString(),title:'Titre test',url:'https://example.com/a',src:'BCE',tag:'Banques centrales',imp:2,sym:null},{id:'n2',ts:new Date(Date.now()-60e3).toISOString(),title:'Titre marché récent',url:'https://example.com/b',src:'Yahoo Finance',tag:'Marchés',imp:1,sym:'EQ.AAPL'},...Array.from({length:30},(_,i)=>({id:'f'+i,ts:new Date(Date.now()-(120+i)*1e3).toISOString(),title:'Flot '+i,url:'https://example.com/f'+i,src:i%2?'Yahoo':'Yahoo Finance Video',tag:'Marchés',imp:1,sym:null})),
+    {id:'bc2',ts:new Date(Date.now()-20*3600e3).toISOString(),title:'Discours ancien',url:'https://example.com/c',src:'Fed',tag:'Banques centrales',imp:1,sym:null}];
+    return J(ALL.filter(n=>(n.tag==='Banques centrales')===bc).sort((a,b)=>b.ts.localeCompare(a.ts)));}
   if(p.startsWith('market_fundamentals'))return J([{sym:'EQ.AAPL',data:{mcap:1234.5,pe:30.1,yield:.5,hi52:210,lo52:150,ccy:'USD'}},{sym:'EQ.MSFT',data:{mcap:900,ccy:'USD'}},{sym:'EQ.NVDA',data:{mcap:700,ccy:'USD'}},{sym:'EQ.AMZN',data:{mcap:500,ccy:'USD'}},{sym:'EQ.MC',data:{mcap:300,ccy:'EUR'}}]);
   return J([]);}
  return of(u,op);};
