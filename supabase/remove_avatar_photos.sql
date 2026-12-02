@@ -37,11 +37,11 @@ drop policy if exists avatars_own_update   on storage.objects;
 drop policy if exists avatars_own_delete   on storage.objects;
 drop policy if exists avatars_own_select   on storage.objects;
 drop policy if exists avatars_admin_delete on storage.objects;
--- Le bucket est supprimé seulement s'il est vide (sinon il reste, sans aucun droit d'écriture)
-delete from storage.buckets b where b.id = 'avatars' and not exists (select 1 from storage.objects o where o.bucket_id = 'avatars');
+-- Le bucket « avatars » lui-même ne peut pas être supprimé en SQL (Supabase l'interdit) : une fois les politiques retirées il reste vide et inutilisable.
+-- Pour le supprimer : Supabase → Storage → avatars → ⋯ → Delete bucket (facultatif).
 
 -- ════════════ Contrôles ════════════
 --  1. select count(*) from public.profiles where avatar like 'ph:%';                                   -- 0
 --  2. select policyname from pg_policies where schemaname = 'storage' and policyname like 'avatars_%';  -- aucune ligne
---  3. select id from storage.buckets where id = 'avatars';                                              -- aucune ligne (ou 1 si des fichiers restaient)
+--  3. (facultatif) supprimer le bucket « avatars » depuis Storage dans le tableau de bord
 --  4. PATCH /rest/v1/profiles?id=eq.<moi> {"avatar":"ph:00000000-0000-4000-8000-000000000000"}          -- échoue (« avatar inconnu »)
