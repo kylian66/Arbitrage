@@ -10,6 +10,9 @@ const check = (name, ok, info = '') => { results.push(ok); console.log((ok ? '  
 const browser = await chromium.launch({ executablePath: process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true });
 const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
 const errors = []; page.on('pageerror', e => errors.push(e.message));
+// Images de logos : un PNG minimal (sinon le front retire l'image introuvable, comportement voulu)
+const PNG1 = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
+await page.route(/\/storage\/v1\/object\/public\/logos\/|google\.com\/s2\/favicons/, r => r.fulfill({ status: 200, contentType: 'image/png', body: PNG1 }));
 await page.goto(`http://localhost:${port}/front.html`); await page.waitForTimeout(800);
 await page.addScriptTag({ path: path.join(here, 'mock.js') });
 const login = plan => page.evaluate(async plan => { localStorage.clear(); sbSession = { access_token: 'x', refresh_token: '', user_id: 'me1' };
@@ -58,8 +61,12 @@ await page.keyboard.press('Escape');
 check('nom identique au ticker affiché une seule fois', await page.evaluate(() => !document.querySelector('.wd[data-type="watchlist"] tbody tr td.nm')?.textContent.includes('NKENKE') && ![...document.querySelectorAll('.wd[data-type="watchlist"] td.nm')].some(td => /NKE.*NKE/.test(td.textContent))));
 await page.reload(); await page.waitForTimeout(600); await page.addScriptTag({ path: path.join(here, 'mock.js') });
 await login('Pro'); await page.evaluate(() => showNav('dashboard')); await page.waitForTimeout(1200);
+check('logos : action = fichier stocké chez nous (Storage), pas Google', await page.evaluate(() => { const i = document.querySelector('.wd[data-type="watchlist"] tr[data-open="EQ.AAPL"] img'); return !!i && /\/storage\/v1\/object\/public\/logos\/EQ\.AAPL\.webp$/.test(i.src) && !/google/.test(i.src); }));
+check('logos : action sans logo stocké = favicon du catalogue en repli', await page.evaluate(() => { const i = document.querySelector('.wd[data-type="watchlist"] tr[data-open="EQ.MSFT"] img'); return !!i && /google\.com\/s2\/favicons/.test(i.src); }));
 await page.click('[data-pg-new]'); await page.click('.pop button[data-n="crypto"]'); await page.waitForTimeout(1500);
-const cx = await page.evaluate(() => { const g = t => document.querySelector(`.wd[data-type="${t}"] .wd-body`)?.textContent || ''; return { p: g('crypto-prices'), h: document.querySelectorAll('.wd[data-type="crypto-heat"] .tm').length, g: g('crypto-global'), f: g('crypto-fng'), n: g('news'), banner: document.getElementById('nw-track').textContent }; });
+check('logos : crypto = fichier stocké chez nous', await page.evaluate(() => /\/storage\/v1\/object\/public\/logos\/CX\.BTC\.webp$/.test(document.querySelector('.wd[data-type="crypto-prices"] tr[data-open="CX.BTC"] img')?.src || '')));
+check('logos : crypto sans logo = initiales (pas d\'image)', await page.evaluate(() => { const r = document.querySelector('.wd[data-type="crypto-prices"] tr[data-open="CX.ETH"]'); return !!r && !r.querySelector('img') && /ET/.test(r.querySelector('.lg i')?.textContent || ''); }));
+const cx =await page.evaluate(() => { const g = t => document.querySelector(`.wd[data-type="${t}"] .wd-body`)?.textContent || ''; return { p: g('crypto-prices'), h: document.querySelectorAll('.wd[data-type="crypto-heat"] .tm').length, g: g('crypto-global'), f: g('crypto-fng'), n: g('news'), banner: document.getElementById('nw-track').textContent }; });
 check('page Crypto : cours, capitalisation et 7 jours', /Bitcoin/.test(cx.p) && /1,20 T\$/.test(cx.p) && /\+3,50%/.test(cx.p), cx.p.slice(0, 200));
 check('page Crypto : heatmap, dominance, Fear & Greed avec source', cx.h === 3 && /57,8/.test(cx.g) && /12/.test(cx.f) && /Peur extrême/.test(cx.f) && /alternative\.me/.test(cx.f), JSON.stringify({ h: cx.h, g: cx.g, f: cx.f }));
 check('actualités crypto dans leur widget, pas dans le bandeau', /Titre crypto test/.test(cx.n) && !/Titre crypto test/.test(cx.banner));
