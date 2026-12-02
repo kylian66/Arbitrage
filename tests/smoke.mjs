@@ -164,10 +164,10 @@ await page.evaluate(() => { window.__upDenied = false; admSetTags(); });
 // ── Lot 3 : images dans les questions (quiz, correction, Bibliothèque) ──
 await page.evaluate(() => { showNav('welcome'); quizLaunch([libFind('q1')], { timer: 0, level: 'mix', cfg: null }); });
 await page.waitForSelector('#answers .answer-btn', { timeout: 8000 });
-check('quiz : image de l\'énoncé et de la réponse affichées depuis le bucket quiz', await page.evaluate(() => { const qi = document.querySelector('#question-text img.qimg'), ai = document.querySelectorAll('#answers .answer-btn')[2]?.querySelector('img.qimg'); return !!qi && /\/storage\/v1\/object\/public\/quiz\/11111111-1111-4111-8111-111111111111\.webp$/.test(qi.src) && qi.alt === 'Courbe de payoff' && !!ai && /33333333/.test(ai.src) && !document.querySelectorAll('#answers .answer-btn')[0].querySelector('img'); }));
+check('quiz : image de l\'énoncé affichée depuis le bucket quiz, aucune image sur les réponses', await page.evaluate(() => { const qi = document.querySelector('#question-text img.qimg');  return !!qi && /\/storage\/v1\/object\/public\/quiz\/11111111-1111-4111-8111-111111111111\.webp$/.test(qi.src) && qi.alt === 'Courbe de payoff' && !document.querySelector('#answers img'); }));
 await page.locator('#answers .answer-btn').nth(2).click(); await page.waitForSelector('#btn-next.show');
 check('quiz : image de la correction affichée après la réponse', await page.evaluate(() => { const i = document.querySelector('#explanation-text img.qimg'); return !!i && /22222222/.test(i.src) && i.alt === 'Schéma de correction'; }));
-check('Bibliothèque : énoncé, bonne réponse et correction avec leurs images', await page.evaluate(() => { const h = libBody(libContent.q1); return (h.match(/class="qimg"/g) || []).length === 3; }));
+check('Bibliothèque : énoncé et correction avec leurs images (pas de réponse)', await page.evaluate(() => { const h = libBody(libContent.q1); return (h.match(/class="qimg"/g) || []).length === 2; }));
 check('image dont le nom n\'est pas un UUID.webp = jamais affichée (pas d\'URL externe)', await page.evaluate(() => qImg('https://evil.test/x.png', 'a') === '' && qImg('../x.webp', 'a') === '' && qImg('11111111-1111-4111-8111-111111111111.webp', 'a<b') .includes('alt="a&lt;b"')));
 await page.evaluate(() => { showNav('admin'); adminNew(); window.__uploads.length = 0; });
 await page.locator('.adm-img[data-slot="q"] input[type=file]').setInputFiles({ name: 'q.png', mimeType: 'image/png', buffer: PNG1 });
