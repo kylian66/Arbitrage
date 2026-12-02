@@ -9,16 +9,17 @@ FEEDS = [
   ('Fed (discours)', 'https://www.federalreserve.gov/feeds/speeches.xml', 'Banques centrales', 1),
   ('BRI (discours)', 'https://www.bis.org/doclist/cbspeeches.rss', 'Banques centrales', 1),
 ]
+CRYPTO_FEEDS = [('CoinDesk', 'https://www.coindesk.com/arc/outboundfeeds/rss/', 'Crypto', 1)]
 def _ts(s):
     try: return parsedate_to_datetime(s).astimezone(dt.timezone.utc)
     except Exception:
         try: return dt.datetime.fromisoformat(s.replace('Z', '+00:00'))
         except Exception: return dt.datetime.now(dt.timezone.utc)
-def fetch(limit=15):
+def fetch(limit=15, feeds=FEEDS, headers=None):
     out = []
-    for src, url, tag, imp in FEEDS:
+    for src, url, tag, imp in feeds:
         try:
-            root = ET.fromstring(get(url, timeout=20))
+            root = ET.fromstring(get(url, headers=headers, timeout=20))
             items = root.findall('.//item') or root.findall('.//{http://purl.org/rss/1.0/}item')
             for it in items[:limit]:
                 g = lambda n: (it.findtext(n) or it.findtext('{http://purl.org/rss/1.0/}'+n) or '').strip()

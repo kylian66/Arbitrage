@@ -9,6 +9,7 @@
   python3 market/ingest.py hist --pers 1J,1S --write | news --write | yields --write
   python3 market/ingest.py fundamentals [--only AAPL,MC.PA] [--write]   capitalisation, PER, rendement, 52 s, résultats
   python3 market/ingest.py news_finnhub | news_marketaux [--write]       titres (clés FINNHUB_KEY, MARKETAUX_KEY)
+  python3 market/ingest.py crypto [--write]                              top 50, dominance, Fear & Greed, titres crypto (clé COINGECKO_KEY)
   python3 market/ingest.py calendar [--write]                            calendrier économique de la semaine
   python3 market/ingest.py tick                une passe unique pour tâche planifiée (voir .github/workflows/market-ingest.yml)
   python3 market/ingest.py run                 boucle : cotations 5 min, historiques courts 30 min, longs 6 h, taux/news 1 h
@@ -16,7 +17,7 @@
 import argparse, json, os, pathlib, sys, time, datetime as dt, urllib.request, urllib.error, urllib.parse
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import universe
-from providers import yahoo, official, rss, finnhub, marketaux, faireconomy, tag
+from providers import yahoo, official, rss, finnhub, marketaux, faireconomy, tag, crypto
 from providers.http import Blocked
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -30,7 +31,8 @@ def env():
     return e
 E = env()
 os.environ.setdefault('FRED_KEY', E.get('FRED_KEY', ''))
-for k in ('BDF_KEY', 'FINNHUB_KEY', 'MARKETAUX_KEY'): os.environ.setdefault(k, E.get(k, ''))
+for k in ('BDF_KEY', 'FINNHUB_KEY', 'MARKETAUX_KEY', 'COINGECKO_KEY'): os.environ.setdefault(k, E.get(k, ''))
+if not os.environ.get('COINGECKO_KEY'): os.environ['COINGECKO_KEY'] = E.get('COIN_GECKO_KEY', '')      # ancien nom toléré
 
 class DB:
     """Client REST minimal (service_role). Sans --write, aucune méthode n'est appelée."""
@@ -252,6 +254,47 @@ def cmd_calendar(a, db=None):
     if moved: db._req('DELETE', f"market_events?id=in.({','.join(moved)})")
     db.status('calendar', True, None, len(rows), 0)
 
+def cmd_crypto(a, db=None):
+    """Crypto « lente » : top 50 et agrégats (CoinGecko), Fear & Greed, titres CoinDesk → tables market_*.
+    Chaque source échoue séparément ; les cours en direct sont lus par le navigateur."""
+    db = db or (DB() if a.write else None); now = dt.datetime.now(dt.timezone.utc).isoformat()
+    syms, quotes, funds, hist, errs = [], [], [], [], []
+    def sym(s, ticker, provider, name): syms.append(dict(sym=s, provider=provider, ticker=ticker, kind='px', name=name, active=True))
+    def quote(s, last, prev, hi=None, lo=None, src_ts=None):
+        quotes.append(dict(sym=s, last=last, prev_close=prev, open=prev, hi=hi, lo=lo, state='REGULAR', src_ts=src_ts or now, ts=now))
+    coins = []
+    try: coins = crypto.coins()
+    except Exception as e: errs.append(('coingecko', str(e)[:60]))
+    for c in coins:
+        sym(c['sym'], c['ticker'], 'coingecko', c['name']); quote(c['sym'], c['last'], c['prev_close'], c['hi'], c['lo'], c['src_ts'])
+        funds.append(dict(sym=c['sym'], data=c['data'], ts=now))
+    try:
+        for s, (name, last, prev) in crypto.global_().items(): sym(s, s, 'coingecko', name); quote(s, last, prev)
+    except Exception as e: errs.append(('coingecko global', str(e)[:60]))
+    try:
+        fg = crypto.fear_greed()
+        if fg:
+            sym('CXG.FNG', 'CXG.FNG', 'alternative', 'Fear & Greed crypto'); quote('CXG.FNG', fg[-1][1], fg[-2][1] if len(fg) > 1 else None, src_ts=iso(fg[-1][0]))
+            for per, days in (('1M', 31), ('3M', 93)):
+                part = fg[-days:]
+                if len(part) > 1: hist.append(dict(sym='CXG.FNG', per=per, t=[t for t, _ in part], v=[v for _, v in part], ts=now))
+    except Exception as e: errs.append(('fear & greed', str(e)[:60]))
+    news = rss.fetch(feeds=rss.CRYPTO_FEEDS, headers=crypto.UA)
+    errs += [('rss', i['_error'][:60]) for i in news if '_error' in i]; news = [i for i in news if '_error' not in i]
+    print(f'crypto : {len(coins)} cryptos, {len(quotes) - len(coins)} agrégats, {len(news)} titres ;', len(errs), 'erreurs', errs[:3])
+    if not a.write:
+        for r in quotes[:3] + quotes[-5:]: print(' ', r['sym'], r['last'], r['prev_close'])
+        return
+    if syms: db.upsert('market_symbols', syms, 'sym')
+    if coins:      # une crypto sortie du top 50 n'est plus proposée
+        keep = ','.join(c['sym'] for c in coins)
+        db._req('PATCH', f'market_symbols?sym=like.CX.*&sym=not.in.({keep})', {'active': False})
+    if quotes: db.upsert('market_quotes', quotes, 'sym')
+    if funds: db.upsert('market_fundamentals', funds, 'sym')
+    if hist: db.upsert('market_hist', hist, 'sym,per')
+    if news: db.upsert('market_news', news, 'id')
+    db.status('coingecko', bool(coins), errs[0] if errs else None, len(quotes), len(errs))
+
 def cmd_fundamentals(a, db=None, limit=None):
     """Fondamentaux des actions (Yahoo) → market_fundamentals ; complète market_symbols.domain si absent."""
     db = db or (DB() if a.write else None); syms = [s for s in active_symbols(db, 'yahoo') if s['sym'].startswith('EQ.')]
@@ -325,6 +368,9 @@ def cmd_tick(a):
     cmd_quotes(a, db)
     if stale('treasury', 55): cmd_yields(a, db)
     if stale('rss', 55): cmd_news(a, db)
+    if stale('coingecko', 9, tried):
+        try: cmd_crypto(a, db)
+        except SystemExit as e: print('crypto ignorée :', e)
     if stale('news_yahoo', 25):
         try: cmd_news_market(a, db)
         except SystemExit as e: print('actualités de marché ignorées :', e)
@@ -353,7 +399,7 @@ def cmd_run(a):
         time.sleep(max(30, wait - (time.time() - t0)))
 
 if __name__ == '__main__':
-    p = argparse.ArgumentParser(); p.add_argument('cmd', choices=['verify','seed','new_symbols','quotes','hist','yields','news','fundamentals','hist_official','news_market','news_finnhub','news_marketaux','calendar','tick','run'])
+    p = argparse.ArgumentParser(); p.add_argument('cmd', choices=['verify','seed','crypto','new_symbols','quotes','hist','yields','news','fundamentals','hist_official','news_market','news_finnhub','news_marketaux','calendar','tick','run'])
     p.add_argument('--only', default='')
     p.add_argument('--write', action='store_true'); p.add_argument('--pers', default='1J,1S,1M,3M,1A,5A'); a = p.parse_args()
     globals()['cmd_' + a.cmd](a)
