@@ -7,7 +7,9 @@ const xpBase=d=>d==1?10:d==2?20:d==3?40:60;
 const J=(o,s=200)=>new Response(JSON.stringify(o),{status:s,headers:{'Content-Type':'application/json'}});
 const of=window.fetch;window.__calls=[];
 window.__ws=[];window.WebSocket=class{constructor(url){this.url=url;this.readyState=0;this.sent=[];window.__ws.push(this);setTimeout(()=>{this.readyState=1;this.onopen&&this.onopen();},20);}send(m){this.sent.push(m);}close(){this.readyState=3;}};
+window.__uploads=[];
 window.fetch=async(u,op)=>{u=String(u);
+ if(u.includes('/storage/v1/object/')&&op&&op.method==='POST'){if(window.__upDenied)return J({message:'new row violates row-level security policy'},403);window.__uploads.push({url:u,type:op.body&&op.body.type,size:op.body&&op.body.size,hdr:op.headers});return J({Key:'ok'});}
  if(u.includes('okx.com')){window.__okx=(window.__okx||[]);window.__okx.push(u);if(u.includes('funding-rate'))return J({data:[{fundingRate:'0.0002'}]});if(u.includes('open-interest'))return J({data:[{oiUsd:'2000000000'}]});if(u.includes('candles')){const base=Math.floor(Date.now()/60000)*60000;return J({data:Array.from({length:40},(_,i)=>[String(base-i*60000),'100','110','90',String(100+(i%5)),'5','500','500',i?'1':'0'])});}return J({data:[]});}
  if(u.includes('binance.com')){if(window.__binDown)return new Response('{}',{status:451});return J(u.includes('premiumIndex')?{lastFundingRate:'0.00008',markPrice:'60000'}:{openInterest:'1000'});}
  if(u.includes('deribit.com')){const mon=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'],nm=(pre,d)=>{const x=new Date(Date.now()+d*864e5);return pre+x.getUTCDate()+mon[x.getUTCMonth()]+String(x.getUTCFullYear()).slice(2);};

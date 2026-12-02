@@ -660,6 +660,13 @@
   .lib-go:hover{background:transparent;color:#fff;} .lib-go:disabled{background:#19191C;border-color:var(--border);color:var(--text3);cursor:not-allowed;}
   .lib-fbtn{display:none;height:38px;padding:0 16px;align-items:center;gap:8px;border-radius:999px;border:1px solid var(--border2);background:transparent;color:#fff;font-family:var(--font);font-size:14px;font-weight:600;cursor:pointer;}
   .lib-chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;}
+  .adm-firms{display:flex;flex-direction:column;gap:6px;margin:-4px 0 10px;}
+  .adm-firm{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text);}
+  .adm-firm-img{width:28px;height:28px;border-radius:7px;background:#fff;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;flex:none;}
+  .adm-firm-img img{max-width:22px;max-height:22px;}
+  .adm-firm-btn{margin-left:auto;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--border-mid);border-radius:999px;padding:4px 11px;cursor:pointer;color:#fff;}
+  .adm-firm-btn:hover{border-color:#fff;}
+  .adm-firm em{font-style:normal;font-size:12px;color:var(--text2);}.adm-firm em.ok{color:var(--green);}.adm-firm em.err{color:var(--red);}
   .lib-chip{display:inline-flex;align-items:center;gap:8px;padding:5px 11px;border:1px solid var(--border-mid);border-radius:999px;font-size:13px;color:#fff;background:#19191C;cursor:pointer;}
   .lib-chip:hover{border-color:#fff;} .lib-chip i{font-style:normal;color:var(--text3);}
   .lib-link{background:none;border:none;color:var(--text2);font-family:var(--font);font-size:13px;text-decoration:underline;cursor:pointer;padding:5px 4px;} .lib-link:hover{color:#fff;}
@@ -1559,6 +1566,7 @@ ST = S0 * np.<span class="f">exp</span>((mu - <span class="n">0.5</span>*sigma**
             <div class="ad-card"><h3>Correction</h3><textarea class="ad-in ad-mono" id="adm-explanation" rows="4" placeholder="Explication affich&#233;e apr&#232;s la r&#233;ponse (LaTeX accept&#233;)"></textarea></div>
             <div class="ad-card"><h3>&#201;tiquettes <small>facultatif</small></h3>
               <div class="ad-f"><span>Entreprises (qui a pos&#233; la question)</span><div class="chips-in" id="chips-companies" data-k="companies"><input placeholder="Choisir ou cr&#233;er&#8230;" role="combobox" aria-expanded="false" autocomplete="off"><div class="cb-menu"></div></div></div>
+              <div class="adm-firms" id="adm-firms"></div>
               <div class="ad-row">
                 <div class="ad-f"><span>M&#233;tiers</span><div class="chips-in" id="chips-jobs" data-k="jobs"><input placeholder="Choisir ou cr&#233;er&#8230;" role="combobox" aria-expanded="false" autocomplete="off"><div class="cb-menu"></div></div></div>
                 <div class="ad-f"><span>Desks</span><div class="chips-in" id="chips-desks" data-k="desks"><input placeholder="Choisir ou cr&#233;er&#8230;" role="combobox" aria-expanded="false" autocomplete="off"><div class="cb-menu"></div></div></div>
@@ -2082,7 +2090,7 @@ function libMatch(q,skip){
 }
 function libLabel(g,v){return g==='cat'?libCatName(v):g==='diff'?LIB_DIFF[v]:g==='status'?LIB_STAT[v]:g==='access'?LIB_ACC[v]:v;}
 function libIcon(g,k){
-  if(g==='company')return `<img src="logos/${libSlug(k)}.png" alt="" onerror="this.remove()">`;
+  if(g==='company'){const sl=libSlug(k);return `<img src="${firmSrc(sl)}" alt="" onerror="firmFb(this,'${sl}')">`;}
   if(g==='cat')return `<span class="dot" style="background:var(--c-${k})"></span>`;
   return '';
 }
@@ -2542,6 +2550,25 @@ const CHECKOUT_API = 'http://localhost:4242';
 })();
 function sbHeaders(){return {'apikey':SB_KEY,'Authorization':'Bearer '+(sbSession?.access_token||SB_KEY),'Content-Type':'application/json'};}
 
+// ════════════ Images : réduction dans le navigateur + envoi vers Supabase Storage ════════════
+async function imgToWebp(file,max,maxBytes){   // → {blob,w,h} : côté le plus long ≤ max, WebP ≤ maxBytes
+  if(!/^image\/(png|jpe?g|webp|gif)$/.test(file.type))throw new Error('Format non pris en charge (PNG, JPEG ou WebP).');
+  if(file.size>8e6)throw new Error('Image trop lourde (8 Mo maximum avant réduction).');
+  let bmp;try{bmp=await createImageBitmap(file);}catch(e){throw new Error('Image illisible.');}
+  const k=Math.min(1,max/Math.max(bmp.width,bmp.height)),w=Math.max(1,Math.round(bmp.width*k)),h=Math.max(1,Math.round(bmp.height*k));
+  const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(bmp,0,0,w,h);
+  for(const q of [.92,.82,.7,.55,.4]){const b=await new Promise(r=>c.toBlob(r,'image/webp',q));if(b&&b.type==='image/webp'&&b.size<=maxBytes)return{blob:b,w,h};}
+  throw new Error('Image trop complexe : elle dépasse '+Math.round(maxBytes/1024)+' Ko après réduction.');
+}
+async function stoUpload(bucket,path,blob){   // jeton de l'utilisateur : les politiques Storage décident (admin, ou son propre dossier)
+  const r=await fetch(`${SB_URL}/storage/v1/object/${bucket}/${path.split('/').map(encodeURIComponent).join('/')}`,{method:'POST',headers:{...sbHeaders(),'Content-Type':blob.type,'x-upsert':'true','cache-control':'max-age=3600'},body:blob});
+  if(!r.ok){let m='HTTP '+r.status;try{m=(await r.json()).message||m;}catch(e){}throw new Error(m==='new row violates row-level security policy'?'Droits insuffisants (admin requis).':m);}
+}
+// Logos d'entreprises (Bibliothèque) : fichier envoyé par l'admin (Storage), sinon PNG livré avec le site (frontend/logos), sinon rien
+const firmBust={};
+const firmSrc=slug=>`${SB_URL}/storage/v1/object/public/logos/firms/${slug}.webp${firmBust[slug]?'?v='+firmBust[slug]:''}`;
+function firmFb(img,slug){if(img.dataset.fb){img.remove();return;}img.dataset.fb='1';img.src='logos/'+slug+'.png';}
+
 // ════════════ ADMIN ════════════
 
 // ════════════ ADN landing : étincelles et mini graphique tramé ════════════
@@ -2665,6 +2692,17 @@ async function admSaveQuestion(d,id){
 function admRenderChips(k){
   const box=$a('chips-'+k);box.querySelectorAll('.lib-chip').forEach(c=>c.remove());const inp=box.querySelector('input');
   admTags[k].forEach(t=>{const c=document.createElement('span');c.className='lib-chip';c.innerHTML=libEsc(t)+' <i>×</i>';c.onclick=()=>{admTags[k]=admTags[k].filter(x=>x!==t);admRenderChips(k);admPreviewSoon();};box.insertBefore(c,inp);});
+  if(k==='companies')admRenderFirms();
+}
+function admRenderFirms(){   // une ligne par entreprise choisie : logo actuel + « Changer le logo »
+  const box=$a('adm-firms');if(!box)return;
+  box.innerHTML=admTags.companies.map(n=>{const sl=libSlug(n);return `<div class="adm-firm" data-sl="${sl}"><span class="adm-firm-img"><img src="${firmSrc(sl)}" alt="" onerror="firmFb(this,'${sl}')"></span><b>${libEsc(n)}</b><label class="adm-firm-btn" tabindex="0">Changer le logo<input type="file" accept="image/png,image/jpeg,image/webp" hidden></label><em></em></div>`;}).join('');
+  box.querySelectorAll('.adm-firm').forEach(row=>{const inp=row.querySelector('input'),msg=row.querySelector('em');
+    inp.onchange=async()=>{const f=inp.files[0];inp.value='';if(!f)return;msg.textContent='Envoi…';msg.className='';
+      try{const {blob}=await imgToWebp(f,256,40*1024);await stoUpload('logos','firms/'+row.dataset.sl+'.webp',blob);firmBust[row.dataset.sl]=Date.now();
+        const n=document.createElement('img');n.alt='';n.onerror=()=>firmFb(n,row.dataset.sl);n.src=firmSrc(row.dataset.sl);row.querySelector('.adm-firm-img').replaceChildren(n);msg.textContent='Logo enregistré';msg.className='ok';}
+      catch(e){msg.textContent=e.message;msg.className='err';}};
+    row.querySelector('label').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click();}};});
 }
 const admExtra={companies:[],jobs:[],desks:[],theme:[]},CB_LABEL={companies:'entreprise',jobs:'métier',desks:'desk',theme:'thème'};
 const cbSingle=k=>k==='theme';

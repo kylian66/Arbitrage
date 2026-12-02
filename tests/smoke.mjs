@@ -147,6 +147,20 @@ check('widget Actualités « Banques centrales » alimenté malgré le flot', aw
 check('plus de badge « Retard 15 min »', await page.evaluate(() => !/Retard 15/.test(document.getElementById('mk-strip')?.innerText || '')));
 await login('admin'); await page.evaluate(() => showNav('admin')); await page.waitForTimeout(400);
 check('admin : écran éditeur affiché', await page.evaluate(() => !!document.getElementById('screen-admin')?.offsetParent));
+// ── Lot 4 : logo d'entreprise envoyé par l'admin ──
+await page.evaluate(() => { admAddTag('companies', 'Citadel'); admAddTag('companies', 'Nouvelle Banque'); });
+check('logo entreprise : une ligne par entreprise choisie, lecture Storage d\'abord', await page.evaluate(() => { const r = [...document.querySelectorAll('#adm-firms .adm-firm')]; return r.length === 2 && /logos\/firms\/citadel\.webp/.test(r[0].querySelector('img').src); }));
+await page.locator('#adm-firms .adm-firm').nth(1).locator('input[type=file]').setInputFiles({ name: 'l.png', mimeType: 'image/png', buffer: PNG1 });
+await page.waitForFunction(() => /Logo enregistré/.test(document.querySelector('#adm-firms .adm-firm:nth-child(2) em').textContent), null, { timeout: 5000 }).catch(() => {});
+check('logo entreprise : envoi WebP vers logos/firms/<slug>.webp avec le jeton utilisateur', await page.evaluate(() => { const u = window.__uploads[0]; return !!u && /\/storage\/v1\/object\/logos\/firms\/nouvelle-banque\.webp$/.test(u.url) && u.type === 'image/webp' && u.size <= 40 * 1024 && /Bearer x/.test(u.hdr.Authorization) && u.hdr['x-upsert'] === 'true'; }));
+await page.evaluate(() => { window.__upDenied = true; });
+await page.locator('#adm-firms .adm-firm').nth(0).locator('input[type=file]').setInputFiles({ name: 'l.png', mimeType: 'image/png', buffer: PNG1 });
+await page.waitForFunction(() => /Droits insuffisants/.test(document.querySelector('#adm-firms .adm-firm em').textContent), null, { timeout: 5000 }).catch(() => {});
+check('logo entreprise : refus Storage → message clair', await page.evaluate(() => /Droits insuffisants/.test(document.querySelector('#adm-firms .adm-firm em').textContent)));
+await page.locator('#adm-firms .adm-firm').nth(0).locator('input[type=file]').setInputFiles({ name: 'x.txt', mimeType: 'text/plain', buffer: Buffer.from('pas une image') });
+await page.waitForTimeout(300);
+check('logo entreprise : fichier non image refusé côté navigateur', await page.evaluate(() => /Format non pris en charge/.test(document.querySelector('#adm-firms .adm-firm em').textContent)));
+await page.evaluate(() => { window.__upDenied = false; admSetTags(); });
 // ── Crypto dérivés (lot 2) : OKX, Binance, Deribit en direct ──
 await page.evaluate(() => { window.__binDown = true; showNav('welcome'); }); await page.waitForTimeout(300); await page.evaluate(() => showNav('dashboard')); await page.waitForTimeout(500);
 await page.click('[data-pg-new]'); await page.click('.pop button[data-n="cryptoderiv"]'); await page.waitForTimeout(2500);
