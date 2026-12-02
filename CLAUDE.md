@@ -439,6 +439,14 @@ Briques réutilisées sur Bibliothèque, Quiz, Résultats et Admin : kicker `{ m
 
 ---
 
+## Images (Supabase Storage)
+**À exécuter : `supabase/add_storage.sql` (buckets `logos`, `quiz`, `avatars`, publics en lecture, sans listage), puis `add_logos.sql` (logos du marché) et `add_quiz_images.sql` (images de quiz).** Le front réduit l'image dans le navigateur (`imgToWebp(file,max,maxBytes)` : canvas → WebP) puis l'envoie avec le jeton de l'utilisateur (`stoUpload(bucket,path,blob)`) ; les politiques Storage décident (admin, ou son propre dossier `<uid>/`).
+- **Logos d'entreprises (Bibliothèque)** : l'admin choisit une entreprise dans l'éditeur → ligne « Changer le logo » (`admRenderFirms`) → `logos/firms/<slug>.webp` (≤ 256 px, ≤ 40 Ko). Lecture : `firmSrc(slug)` puis repli `firmFb` sur `frontend/logos/<slug>.png` puis rien. Le bandeau de la landing (`.firms`) n'est pas touché (PNG livrés).
+- **Images de quiz** : colonnes `quizz_engine_question.image/image_alt/explanation_image/explanation_image_alt` et `quizz_engine_choice.image/image_alt` ; la base ne garde que `<uuid>.webp` (contrainte, pas d'URL externe) et ces colonnes ne sont lisibles que par `quiz_fetch`, `quiz_answer` (image de la correction) et `get_question`. Front : `qImg(fichier,alt)` (valide le nom, alt échappé), affichage dans le quiz, la correction, la Bibliothèque, la revue des résultats et l'aperçu admin. Éditeur : zone `+ Image` sous l'énoncé, chaque réponse et la correction (`admImgs`, `admImgRender`), ≤ 800 px et ≤ 150 Ko, **texte alternatif obligatoire**, « Retirer » détache l'image (le fichier reste dans le bucket). Colonnes absentes : message « exécute add_quiz_images.sql ». Les images de réponses ne servent qu'aux QCM.
+- **Limite assumée** : une image de question premium est lisible par quiconque connaît son nom aléatoire.
+
+---
+
 ## Robustesse et accessibilité
 - **Réseau** : `rpc()` a un délai de 15 s (`AbortController`), des messages clairs (hors ligne / trop lent) et traite un 401 non renouvelable par `sessionExpired()` (retour à la connexion). Bandeau `#net-banner` hors ligne. `nextQuestion()` ignore le double-clic ; `state.done` ignore les réponses tardives après « Terminer ». Une réponse dont la confirmation est perdue n'est pas rejouée automatiquement (le serveur ne compte pas l'XP deux fois).
 - **Accessibilité** : bloc « Accessibilité » en fin de script : éléments cliquables non natifs (`.nav-tab,.lq-h,.pd[data-u],.lb-row[data-u],.rv-h`) → `role=button`, `tabindex=0`, Entrée/Espace ; `aria-pressed` (segmented controls), `aria-current` (navigation), `aria-expanded` (cartes dépliables), labels des champs `.ad-f` ; lien d'évitement ; fiche joueur en `role=dialog` (focus, Échap) ; texte caché `.sr-only` « Bonne/Mauvaise réponse » ; `--text3` relevé à .54 (contraste).

@@ -12,7 +12,7 @@ const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
 const errors = []; page.on('pageerror', e => errors.push(e.message));
 // Images de logos : un PNG minimal (sinon le front retire l'image introuvable, comportement voulu)
 const PNG1 = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
-await page.route(/\/storage\/v1\/object\/public\/logos\/|google\.com\/s2\/favicons/, r => r.fulfill({ status: 200, contentType: 'image/png', body: PNG1 }));
+await page.route(/\/storage\/v1\/object\/public\/(logos|quiz)\/|google\.com\/s2\/favicons/, r => r.fulfill({ status: 200, contentType: 'image/png', body: PNG1 }));
 await page.goto(`http://localhost:${port}/front.html`); await page.waitForTimeout(800);
 await page.addScriptTag({ path: path.join(here, 'mock.js') });
 const login = plan => page.evaluate(async plan => { localStorage.clear(); sbSession = { access_token: 'x', refresh_token: '', user_id: 'me1' };
@@ -161,6 +161,25 @@ await page.locator('#adm-firms .adm-firm').nth(0).locator('input[type=file]').se
 await page.waitForTimeout(300);
 check('logo entreprise : fichier non image refusé côté navigateur', await page.evaluate(() => /Format non pris en charge/.test(document.querySelector('#adm-firms .adm-firm em').textContent)));
 await page.evaluate(() => { window.__upDenied = false; admSetTags(); });
+// ── Lot 3 : images dans les questions (quiz, correction, Bibliothèque) ──
+await page.evaluate(() => { showNav('welcome'); quizLaunch([libFind('q1')], { timer: 0, level: 'mix', cfg: null }); });
+await page.waitForSelector('#answers .answer-btn', { timeout: 8000 });
+check('quiz : image de l\'énoncé et de la réponse affichées depuis le bucket quiz', await page.evaluate(() => { const qi = document.querySelector('#question-text img.qimg'), ai = document.querySelectorAll('#answers .answer-btn')[2]?.querySelector('img.qimg'); return !!qi && /\/storage\/v1\/object\/public\/quiz\/11111111-1111-4111-8111-111111111111\.webp$/.test(qi.src) && qi.alt === 'Courbe de payoff' && !!ai && /33333333/.test(ai.src) && !document.querySelectorAll('#answers .answer-btn')[0].querySelector('img'); }));
+await page.locator('#answers .answer-btn').nth(2).click(); await page.waitForSelector('#btn-next.show');
+check('quiz : image de la correction affichée après la réponse', await page.evaluate(() => { const i = document.querySelector('#explanation-text img.qimg'); return !!i && /22222222/.test(i.src) && i.alt === 'Schéma de correction'; }));
+check('Bibliothèque : énoncé, bonne réponse et correction avec leurs images', await page.evaluate(() => { const h = libBody(libContent.q1); return (h.match(/class="qimg"/g) || []).length === 3; }));
+check('image dont le nom n\'est pas un UUID.webp = jamais affichée (pas d\'URL externe)', await page.evaluate(() => qImg('https://evil.test/x.png', 'a') === '' && qImg('../x.webp', 'a') === '' && qImg('11111111-1111-4111-8111-111111111111.webp', 'a<b') .includes('alt="a&lt;b"')));
+await page.evaluate(() => { showNav('admin'); adminNew(); window.__uploads.length = 0; });
+await page.locator('.adm-img[data-slot="q"] input[type=file]').setInputFiles({ name: 'q.png', mimeType: 'image/png', buffer: PNG1 });
+await page.waitForSelector('.adm-img[data-slot="q"] .adm-img-th', { timeout: 5000 });
+check('éditeur : envoi vers quiz/<uuid>.webp, WebP ≤ 150 Ko', await page.evaluate(() => { const u = window.__uploads[0]; return !!u && /\/storage\/v1\/object\/quiz\/[0-9a-f-]{36}\.webp$/.test(u.url) && u.type === 'image/webp' && u.size <= 150 * 1024; }));
+check('éditeur : texte alternatif obligatoire', await page.evaluate(() => admChecks(admRead()).err.some(m => /texte alternatif/.test(m))));
+await page.fill('.adm-img[data-slot="q"] input.ad-in', 'Schéma de test'); await page.waitForTimeout(300);
+check('éditeur : aperçu avec l\'image, plus d\'erreur d\'alt', await page.evaluate(() => !admChecks(admRead()).err.some(m => /texte alternatif/.test(m)) && /class="qimg"[^>]*alt="Schéma de test"/.test(document.getElementById('adm-preview').innerHTML)));
+await page.locator('.adm-img[data-slot="c1"] input[type=file]').setInputFiles({ name: 'x.txt', mimeType: 'text/plain', buffer: Buffer.from('non') }); await page.waitForTimeout(300);
+check('éditeur : fichier non image refusé', await page.evaluate(() => /Format non pris en charge/.test(document.querySelector('.adm-img[data-slot="c1"] em').textContent)));
+check('éditeur : « Retirer » supprime l\'image', await page.evaluate(() => { document.querySelector('.adm-img[data-slot="q"] .adm-img-x').click(); return !admImgs.q && !!document.querySelector('.adm-img[data-slot="q"] .adm-img-add'); }));
+await page.evaluate(() => adminNew());
 // ── Crypto dérivés (lot 2) : OKX, Binance, Deribit en direct ──
 await page.evaluate(() => { window.__binDown = true; showNav('welcome'); }); await page.waitForTimeout(300); await page.evaluate(() => showNav('dashboard')); await page.waitForTimeout(500);
 await page.click('[data-pg-new]'); await page.click('.pop button[data-n="cryptoderiv"]'); await page.waitForTimeout(2500);
