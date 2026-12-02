@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       cmd:
-        description: 'Commande (tick, seed, quotes, hist, hist_official, yields, news, news_market, news_finnhub, news_marketaux, calendar, crypto, fundamentals, verify)'
+        description: 'Commande (tick, seed, quotes, hist, hist_official, yields, news, news_market, news_finnhub, news_marketaux, calendar, crypto, onchain, fundamentals, verify)'
         default: 'tick'
       write:
         description: 'Écrire dans Supabase (true/false)'

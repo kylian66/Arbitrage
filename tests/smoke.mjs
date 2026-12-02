@@ -152,6 +152,17 @@ check('dérivés : futures SOL (base +0,69 %)', await page.evaluate(() => /0,69 
 await page.evaluate(() => { window.__binDown = false; }); await page.waitForTimeout(16500);
 const dv2 = await page.evaluate(() => ({ f: document.querySelector('.wd[data-type="crypto-funding"] .wd-body')?.textContent || '', o: document.querySelector('.wd[data-type="crypto-oi"] .wd-body')?.textContent || '' }));
 check('dérivés : Binance revient à la passe suivante (funding et OI)', /\+8,8 %/.test(dv2.f) && !/indisp\./.test(dv2.f) && /2,86 Md\$/.test(dv2.o), dv2.f.slice(0, 200) + ' | ' + dv2.o.slice(0, 160));
+// ── On-chain, DeFi, ETF (lot 3) ──
+await page.click('[data-pg-new]'); await page.click('.pop button[data-n="onchain"]'); await page.waitForTimeout(1800);
+const oc = await page.evaluate(() => { const g = t => document.querySelector(`.wd[data-type="${t}"] .wd-body`)?.textContent || ''; return { b: g('btc-network'), d: g('defi-tvl'), e: g('crypto-etf'), tag: document.querySelector('.wd[data-type="btc-network"] .wd-tag')?.textContent || '' }; });
+check('on-chain : hashrate, difficulté, frais, mempool', /972,0 EH\/s/.test(oc.b) && /145,09 T/.test(oc.b) && /2 sat\/vB/.test(oc.b) && /64.000 tx/.test(oc.b), oc.b.slice(0, 260));
+check('on-chain : prochain ajustement de difficulté', /Prochain ajustement/.test(oc.b) && /1.294 blocs/.test(oc.b), oc.b.slice(0, 300));
+check('on-chain : source mempool.space affichée', /mempool\.space/.test(oc.tag), oc.tag);
+check('DeFi : TVL, stablecoins, chaînes et émetteurs', /67,6 Md\$/.test(oc.d) && /281,0 Md\$/.test(oc.d) && /Ethereum/.test(oc.d) && /USDT/.test(oc.d), oc.d.slice(0, 260));
+check('ETF crypto : cours affiché', /iShares Bitcoin Trust/.test(oc.e) && /34,19/.test(oc.e), oc.e.slice(0, 200));
+await page.click('.wd[data-type="btc-network"] [data-open="CXN.HASH"]'); await page.waitForTimeout(700);
+check('on-chain : clic sur le hashrate ouvre la fiche', await page.evaluate(() => !!document.querySelector('#dash-detail:not([hidden]) .dd-panel')));
+await page.click('#dd-close'); await page.waitForTimeout(200);
 check('aucune erreur JS', errors.length === 0, errors.join(' | '));
 await browser.close(); srv.close();
 const bad = results.filter(x => !x).length; console.log(`\n${bad} échec(s) sur ${results.length}`); process.exit(bad ? 1 : 0);
