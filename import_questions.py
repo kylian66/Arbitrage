@@ -156,6 +156,18 @@ def main():
             'jobs': split_tags(row.get('jobs')),
             'desks': split_tags(row.get('desks')),
         }
+        numeric = (row.get('kind') or '').strip().lower().startswith('num')
+        if numeric:   # question numérique : valeur attendue + tolérance, pas de choix (colonnes de add_numeric.sql)
+            try:
+                q_data['answer_value'] = float((row.get('answer') or '').strip().replace(',', '.').replace('%', '').replace(' ', ''))
+                q_data['tolerance'] = float((row.get('tolerance') or '0').strip().replace(',', '.') or 0)
+            except ValueError:
+                print(f"  [{i+1}] SKIP — valeur ou tolérance numérique invalide: {row.get('title','?')}")
+                errors += 1
+                continue
+            q_data['kind'] = 'numeric'
+            q_data['tolerance_mode'] = 'pct' if (row.get('tolerance_mode') or '').strip().lower().startswith(('pct', '%', 'percent')) else 'abs'
+            q_data['unit'] = (row.get('unit') or '').strip() or None
 
         q_result = sb_post('quizz_engine_question', q_data)
         if not q_result:
@@ -168,6 +180,7 @@ def main():
         # Choices (4 par question)
         choices = []
         for n in range(1, 5):
+            if numeric: break
             text = row.get(f'choice_{n}', '').strip()
             is_correct_raw = row.get(f'is_correct_{n}', 'false').strip().lower()
             is_correct = is_correct_raw in ('true', '1', 'yes', 'oui')

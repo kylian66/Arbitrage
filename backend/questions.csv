@@ -1,4 +1,4 @@
-category,theme,title,difficulty,is_premium,text,explanation,choice_1,is_correct_1,choice_2,is_correct_2,choice_3,is_correct_3,choice_4,is_correct_4
-finance-de-marche,options,Grecques: Gamma,2,True,"Dans le modèle Black-Scholes, que représente le Gamma ?","Variation du Delta pour 1€ de variation du sous-jacent.","Sensibilité du Delta",True,"Passage du temps",False,"Volatilité",False,"Taux",False
-python,pandas,Pandas: dropna,1,False,"Quelle méthode supprime les NaN ?","dropna() retire les lignes nulles.","dropna()",True,"fill_na()",False,"remove_null()",False,"clean()",False
-macroeconomie,politique-monetaire,BCE: Inflation,2,False,"Objectif d'inflation BCE ?","2% à moyen terme.","2%",True,"0%",False,"5%",False,"10%",False
+category;theme;title;difficulty;is_premium;text;explanation;choice_1;is_correct_1;choice_2;is_correct_2;choice_3;is_correct_3;choice_4;is_correct_4;companies;jobs;desks;kind;answer;tolerance;tolerance_mode;unit
+finance-de-marche;options;Grecques: Gamma;2;true;"Dans le modèle Black-Scholes, que représente le Gamma ?";"Variation du Delta pour 1 € de variation du sous-jacent.";"Sensibilité du Delta";true;"Passage du temps";false;"Volatilité";false;"Taux";false;;Trading;EQD|Vol;;;;;
+finance-de-marche;options;Delta ATM (numérique);2;false;"Quel est le Delta d'un call ATM (Black-Scholes, taux nul) ? Arrondis à 2 décimales.";"$\Delta=N(d_1)\approx 0{,}5$.";;;;;;;;;;Trading;EQD;numeric;0,5;0,01;abs;
+python;pandas;Pandas: dropna;1;false;"Quelle méthode supprime les NaN ?";"dropna() retire les lignes nulles.";"dropna()";true;"fill_na()";false;"remove_null()";false;"clean()";false;;;;;;;;

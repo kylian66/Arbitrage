@@ -176,8 +176,9 @@ check('éditeur : envoi vers quiz/<uuid>.webp, WebP ≤ 150 Ko', await page.eval
 check('éditeur : texte alternatif obligatoire', await page.evaluate(() => admChecks(admRead()).err.some(m => /texte alternatif/.test(m))));
 await page.fill('.adm-img[data-slot="q"] input.ad-in', 'Schéma de test'); await page.waitForTimeout(300);
 check('éditeur : aperçu avec l\'image, plus d\'erreur d\'alt', await page.evaluate(() => !admChecks(admRead()).err.some(m => /texte alternatif/.test(m)) && /class="qimg"[^>]*alt="Schéma de test"/.test(document.getElementById('adm-preview').innerHTML)));
-await page.locator('.adm-img[data-slot="c1"] input[type=file]').setInputFiles({ name: 'x.txt', mimeType: 'text/plain', buffer: Buffer.from('non') }); await page.waitForTimeout(300);
-check('éditeur : fichier non image refusé', await page.evaluate(() => /Format non pris en charge/.test(document.querySelector('.adm-img[data-slot="c1"] em').textContent)));
+await page.locator('.adm-img[data-slot="e"] input[type=file]').setInputFiles({ name: 'x.txt', mimeType: 'text/plain', buffer: Buffer.from('non') }); await page.waitForTimeout(300);
+check('éditeur : aucune zone d\'image sur les réponses', await page.evaluate(() => !document.querySelector('.adm-img[data-slot^="c"]') && document.querySelectorAll('.adm-img').length === 2));
+check('éditeur : fichier non image refusé', await page.evaluate(() => /Format non pris en charge/.test(document.querySelector('.adm-img[data-slot="e"] em').textContent)));
 check('éditeur : « Retirer » supprime l\'image', await page.evaluate(() => { document.querySelector('.adm-img[data-slot="q"] .adm-img-x').click(); return !admImgs.q && !!document.querySelector('.adm-img[data-slot="q"] .adm-img-add'); }));
 await page.evaluate(() => adminNew());
 

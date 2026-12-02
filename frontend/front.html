@@ -2765,7 +2765,7 @@ async function admSaveQuestion(d,id){
   const num=d.kind==='numeric';
   if(num&&!numCols)throw new Error('Questions numériques indisponibles : exécute supabase/add_numeric.sql.');
   const nfields=numCols?{kind:d.kind,answer_value:num?parseNum(d.nv):null,tolerance:num?(parseNum(d.nt)||0):0,tolerance_mode:num?d.nm:'abs',unit:num?(d.nu||null):null}:{};
-  const I=d.imgs,anyImg=ADM_SLOTS.some(sl=>I[sl]&&!(num&&/^c/.test(sl)));
+  const I=d.imgs,anyImg=ADM_SLOTS.some(sl=>I[sl]);
   const ifields=(anyImg||admImgCols)?{image:I.q?.f||null,image_alt:I.q?.f?I.q.alt.trim():null,explanation_image:I.e?.f||null,explanation_image_alt:I.e?.f?I.e.alt.trim():null}:{};
   const base={title:d.title,content:d.q,explanation:d.explanation,difficulty:+d.diff,is_premium:d.acc==='premium',category_id:catId,theme_id:themeId,updated_at:now,...tags,...nfields,...ifields};
   let qid=id;
@@ -2776,7 +2776,7 @@ async function admSaveQuestion(d,id){
     qid=crypto.randomUUID();
     await admApi('quizz_engine_question',{method:'POST',headers:{'Prefer':'return=minimal'},body:JSON.stringify({id:qid,created_at:now,...base})});
   }
-  if(!num)await admApi('quizz_engine_choice',{method:'POST',headers:{'Prefer':'return=minimal'},body:JSON.stringify(d.answers.map((text,i)=>({text,is_correct:i===d.correct,question_id:qid,...((anyImg||admImgCols)?{image:I['c'+i]?.f||null,image_alt:I['c'+i]?.f?I['c'+i].alt.trim():null}:{})})))});
+  if(!num)await admApi('quizz_engine_choice',{method:'POST',headers:{'Prefer':'return=minimal'},body:JSON.stringify(d.answers.map((text,i)=>({text,is_correct:i===d.correct,question_id:qid})))});
   return qid;
 }
 
@@ -2788,7 +2788,7 @@ function admRenderChips(k){
 }
 // Images d'une question (énoncé q, correction e, réponses c0..c3) : fichier envoyé dans le bucket « quiz » sous un nom UUID aléatoire
 let admImgs={},admImgCols=false;   // admImgCols : la base a renvoyé les colonnes image (add_quiz_images.sql exécuté)
-const ADM_SLOTS=['q','c0','c1','c2','c3','e'];
+const ADM_SLOTS=['q','e'];   // énoncé et correction seulement : pas d'image par réponse
 function admImgRender(sl){
   const box=document.querySelector(`.adm-img[data-slot="${sl}"]`);if(!box)return;const v=admImgs[sl];
   box.innerHTML=v?`<span class="adm-img-th"><img src="${SB_URL}/storage/v1/object/public/quiz/${v.f}" alt=""></span><input class="ad-in" maxlength="200" placeholder="Texte alternatif (obligatoire : décris l'image)" value="${libEsc(v.alt||'')}"><button type="button" class="adm-img-x">Retirer</button>`
@@ -2801,11 +2801,11 @@ function admImgRender(sl){
       try{const {blob}=await imgToWebp(f,800,150*1024),name=crypto.randomUUID()+'.webp';await stoUpload('quiz',name,blob);admImgs[sl]={f:name,alt:''};admImgRender(sl);admPreviewSoon();const a=box.querySelector('input');if(a)a.focus();}
       catch(e){msg.textContent=e.message;msg.className='err';}};}
 }
-function admImgsSet(o){admImgs={};if(o){const g=(sl,f,a)=>{if(f)admImgs[sl]={f,alt:a||''};};g('q',o.image,o.image_alt);g('e',o.explanation_image,o.explanation_image_alt);(o.choices||[]).forEach((c,i)=>{if(i<4)g('c'+i,c.image,c.image_alt);});}ADM_SLOTS.forEach(admImgRender);}
-function admImgsInit(){   // insère une zone sous l'énoncé, chaque réponse et la correction
+function admImgsSet(o){admImgs={};if(o){const g=(sl,f,a)=>{if(f)admImgs[sl]={f,alt:a||''};};g('q',o.image,o.image_alt);g('e',o.explanation_image,o.explanation_image_alt);}ADM_SLOTS.forEach(admImgRender);}
+function admImgsInit(){   // insère une zone sous l'énoncé et sous la correction
   const mk=sl=>{const d=document.createElement('div');d.className='adm-img';d.dataset.slot=sl;return d;};
   $a('adm-question').after(mk('q'));$a('adm-explanation').after(mk('e'));
-  [0,1,2,3].forEach(i=>$a('adm-c'+i).parentElement.after(mk('c'+i)));ADM_SLOTS.forEach(admImgRender);
+  ADM_SLOTS.forEach(admImgRender);
 }
 function admRenderFirms(){   // une ligne par entreprise choisie : logo actuel + « Changer le logo »
   const box=$a('adm-firms');if(!box)return;
@@ -2877,8 +2877,7 @@ function admChecks(d){
   if(!d.theme)err.push('Renseigne un thème.');
   if(!d.title)err.push('Ajoute un titre court.');
   if(!d.q)err.push('L’énoncé est vide.');
-  ADM_SLOTS.forEach(sl=>{const v=d.imgs[sl];if(v&&!v.alt.trim())err.push('Ajoute un texte alternatif à l’image « '+({q:'énoncé',e:'correction'}[sl]||'réponse '+'ABCD'[+sl[1]])+' ».');});
-  if(d.kind==='numeric')ADM_SLOTS.slice(1,5).forEach(sl=>{if(d.imgs[sl])warn.push('Les images de réponses ne servent qu’aux QCM : elles seront ignorées.');});
+  ADM_SLOTS.forEach(sl=>{const v=d.imgs[sl];if(v&&!v.alt.trim())err.push('Ajoute un texte alternatif à l’image « '+({q:'énoncé',e:'correction'}[sl])+' ».');});
   if(d.kind==='numeric'){
     if(parseNum(d.nv)===null)err.push('Renseigne la valeur attendue (nombre).');
     if(d.nt&&(parseNum(d.nt)===null||parseNum(d.nt)<0))err.push('La tolérance doit être un nombre positif.');
