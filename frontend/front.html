@@ -841,8 +841,6 @@
   @media(max-width:900px){.lb-me{grid-template-columns:1fr;gap:16px;} .lb-podium{gap:8px;} .pd{padding:16px 8px 14px;} .pd .n{font-size:34px;} .pd.p1 .n{font-size:44px;} .pd .xp{font-size:20px;} .pd .nm{font-size:14px;} .lb-row{grid-template-columns:40px 1fr auto;} .lb-row .ms{display:none;}}
   /* ── Profil & avatars ── */
   .av-disc{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;flex-shrink:0;color:#fff;font-weight:700;overflow:hidden;} .av-disc svg{width:58%;height:58%;display:block;}
-  .av-disc{position:relative;} .av-ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;} .hd-av .av-ph{border-radius:0;}
-  .pf-ph{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;} .pf-phb{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--border-mid);border-radius:999px;padding:6px 13px;cursor:pointer;color:#fff;} .pf-phb:hover{border-color:#fff;} .pf-ph em{font-style:normal;font-size:12px;color:var(--red);}
   .hd-av{position:relative;overflow:hidden;} .hd-av .av-in{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;border-radius:50%;} .hd-av .av-in svg{width:58%;height:58%;display:block;}
   .pf-cols{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:24px;align-items:start;} .pf-form{display:flex;flex-direction:column;gap:16px;}
   .pf-card{position:sticky;top:84px;overflow:hidden;text-align:center;padding:30px 22px 24px;background:var(--bg2);border:1px solid var(--border);border-radius:22px;} .pf-card::before{content:'';position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(rgba(255,255,255,.08) 1px,transparent 1.3px);background-size:9px 9px;-webkit-mask-image:linear-gradient(180deg,#000,transparent 60%);mask-image:linear-gradient(180deg,#000,transparent 60%);} .pf-card>*{position:relative;}
@@ -1523,9 +1521,7 @@ ST = S0 * np.<span class="f">exp</span>((mu - <span class="n">0.5</span>*sigma**
             <div class="ad-row"><div class="ad-f"><span>Pr&#233;nom</span><input class="ad-in" id="pf-first" maxlength="40" autocomplete="given-name"></div><div class="ad-f"><span>Nom</span><input class="ad-in" id="pf-last" maxlength="40" autocomplete="family-name"></div></div>
             <div class="ad-f"><span>Poste actuel <em>facultatif</em></span><input class="ad-in" id="pf-job" maxlength="80" placeholder="Ex. &#201;tudiant M2 Finance de march&#233; &#8212; HEC"></div>
           </div>
-          <div class="ad-card"><h3>Avatar <small id="pf-avc"></small></h3><div class="pf-av" id="pf-av"></div><div class="pf-nx" id="pf-nx"></div>
-            <div class="pf-ph"><label class="pf-phb" tabindex="0">Importer une photo<input type="file" id="pf-ph-in" accept="image/png,image/jpeg,image/webp" hidden></label><button type="button" class="adm-img-x" id="pf-ph-x" style="display:none">Retirer la photo</button><em id="pf-ph-m"></em></div>
-            <div class="pf-nx">Ta photo (recadrée en carr&#233;) est visible des autres joueurs, sauf si ton profil est priv&#233;. Pas de photo d&#8217;une autre personne ni de contenu inappropri&#233; : un administrateur peut la retirer.</div></div>
+          <div class="ad-card"><h3>Avatar <small id="pf-avc"></small></h3><div class="pf-av" id="pf-av"></div><div class="pf-nx" id="pf-nx"></div></div>
           <div class="ad-card"><h3>Blason affich&#233; <small>parmi ceux que tu as d&#233;bloqu&#233;s</small></h3><div class="pf-bd" id="pf-bd"></div></div>
           <div class="ad-card"><h3>Confidentialit&#233;</h3><label class="pf-sw"><input type="checkbox" id="pf-priv"><span>Profil priv&#233; : j&#8217;appara&#238;s comme &#171;&#160;Anonyme&#160;&#187; dans les classements</span></label></div>
           <div class="ad-msg" id="pf-msg" role="status"></div>
@@ -2027,7 +2023,7 @@ function renderAccount(){
   let hh=0;for(const c of (u.email||nm))hh=(hh*31+c.charCodeAt(0))>>>0;hh%=360;
   const hd=document.getElementById('app-header');hd.style.setProperty('--a1','hsl('+hh+' 85% 62%)');hd.style.setProperty('--a2','hsl('+((hh+70)%360)+' 90% 60%)');
   ['hd-av','hd-av2'].forEach(i=>{const e=document.getElementById(i);e.classList.remove('r-c','r-r','r-e','r-l');if(u.avatar&&avRar(u.avatar))e.classList.add('r-'+avRar(u.avatar));});
-  const avh=avatarInner(u.avatar,ini,sbSession?.user_id);document.getElementById('user-name-badge').innerHTML=avh;document.getElementById('hd-av2').innerHTML=avh;
+  const avh=avatarInner(u.avatar,ini);document.getElementById('user-name-badge').innerHTML=avh;document.getElementById('hd-av2').innerHTML=avh;
   renderGradeMenu();document.getElementById('hd-name').textContent=nm;document.getElementById('hd-email').textContent=u.email||'';
   const p=document.getElementById('hd-plan');p.textContent=u.plan==='admin'?'Admin':u.plan==='Pro'?'Pro':'Free';p.classList.toggle('pro',u.plan==='Pro'||u.plan==='admin');
 }
@@ -2564,13 +2560,12 @@ const CHECKOUT_API = 'http://localhost:4242';
 function sbHeaders(){return {'apikey':SB_KEY,'Authorization':'Bearer '+(sbSession?.access_token||SB_KEY),'Content-Type':'application/json'};}
 
 // ════════════ Images : réduction dans le navigateur + envoi vers Supabase Storage ════════════
-async function imgToWebp(file,max,maxBytes,square){   // → {blob,w,h} : côté le plus long ≤ max (square : recadrage centré carré), WebP ≤ maxBytes
+async function imgToWebp(file,max,maxBytes){   // → {blob,w,h} : côté le plus long ≤ max, WebP ≤ maxBytes
   if(!/^image\/(png|jpe?g|webp|gif)$/.test(file.type))throw new Error('Format non pris en charge (PNG, JPEG ou WebP).');
   if(file.size>8e6)throw new Error('Image trop lourde (8 Mo maximum avant réduction).');
   let bmp;try{bmp=await createImageBitmap(file);}catch(e){throw new Error('Image illisible.');}
-  const sw=square?Math.min(bmp.width,bmp.height):bmp.width,sh=square?sw:bmp.height,sx=(bmp.width-sw)/2,sy=(bmp.height-sh)/2;
-  const k=Math.min(1,max/Math.max(sw,sh)),w=Math.max(1,Math.round(sw*k)),h=Math.max(1,Math.round(sh*k));
-  const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(bmp,sx,sy,sw,sh,0,0,w,h);
+  const k=Math.min(1,max/Math.max(bmp.width,bmp.height)),w=Math.max(1,Math.round(bmp.width*k)),h=Math.max(1,Math.round(bmp.height*k));
+  const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(bmp,0,0,w,h);
   for(const q of [.92,.82,.7,.55,.4]){const b=await new Promise(r=>c.toBlob(r,'image/webp',q));if(b&&b.type==='image/webp'&&b.size<=maxBytes)return{blob:b,w,h};}
   throw new Error('Image trop complexe : elle dépasse '+Math.round(maxBytes/1024)+' Ko après réduction.');
 }
@@ -3185,18 +3180,13 @@ const avOpen=a=>(gami.xp_total||0)>=a[3];
 const avGrade=a=>{let n=GRADES[0][0];GRADES.forEach(g=>{if(a[3]>=g[1])n=g[0];});return n;};
 const avDef=id=>AVATARS.find(a=>a[0]===id);
 const avRar=id=>avDef(id)?.[2]||'';
-// Photo d'avatar : profiles.avatar = 'ph:<uuid>' ; le fichier est avatars/<uid du propriétaire>/<uuid>.webp (bucket public)
-const UUID_RX=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/,PH_RX=/^ph:([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/;
-const phUrl=(av,uid)=>{const m=PH_RX.exec(av||'');return m&&UUID_RX.test(uid||'')?`${SB_URL}/storage/v1/object/public/avatars/${uid}/${m[1]}.webp`:null;};
-function avatarInner(id,ini,uid){
-  const pu=phUrl(id,uid);if(pu)return `<span class="av-in"><img class="av-ph" src="${pu}" alt="" onerror="this.remove()"></span>`;
+function avatarInner(id,ini){
   const d=avDef(id);if(!d)return libEsc(ini||'?');
   const g=AV_X[id]||BADGE_GLYPH[id]||'';
   return `<span class="av-in" style="background:linear-gradient(135deg,${d[4][0]},${d[4][1]})"><svg viewBox="0 0 24 24" fill="#fff" stroke="#fff" stroke-linejoin="round" stroke-linecap="round" stroke-width="1" aria-hidden="true">${g}</svg></span>`;
 }
-function avDisc(id,name,cls,uid){   // pastille ronde : photo ou avatar choisi, sinon initiales sur dégradé dérivé du nom
-  const nm=String(name||'?').trim(),p=nm.split(/\s+/),ini=((p[0]||'?')[0]+(p[1]?p[1][0]:'')).toUpperCase(),d=avDef(id),pu=phUrl(id,uid);
-  if(pu){const hh=lbHue(nm);return `<span class="av-disc ${cls||''}" style="--g:linear-gradient(135deg,hsl(${hh} 85% 62%),hsl(${(hh+70)%360} 90% 60%))">${libEsc(ini)}<img class="av-ph" src="${pu}" alt="" onerror="this.remove()"></span>`;}
+function avDisc(id,name,cls){   // pastille ronde : avatar choisi, sinon initiales sur dégradé dérivé du nom
+  const nm=String(name||'?').trim(),p=nm.split(/\s+/),ini=((p[0]||'?')[0]+(p[1]?p[1][0]:'')).toUpperCase(),d=avDef(id);
   if(d){const g=AV_X[id]||BADGE_GLYPH[id]||'';return `<span class="av-disc r-${d[2]} ${cls||''}" style="--g:linear-gradient(135deg,${d[4][0]},${d[4][1]})"><svg viewBox="0 0 24 24" fill="#fff" stroke="#fff" stroke-linejoin="round" stroke-linecap="round" stroke-width="1" aria-hidden="true">${g}</svg></span>`;}
   const hh=lbHue(nm);return `<span class="av-disc ${cls||''}" style="--g:linear-gradient(135deg,hsl(${hh} 85% 62%),hsl(${(hh+70)%360} 90% 60%))">${libEsc(ini)}</span>`;
 }
@@ -3205,7 +3195,7 @@ const badgeMini=id=>{const b=BADGES.find(x=>x[0]===id);if(!b)return '';badgeDefs
 let pf=null;
 function renderProfile(){
   const u=currentUser;if(!u)return;
-  pf={first:u.first||'',last:u.last||'',job:u.job||'',avatar:u.avatar||'',badge:u.badge||'',priv:!!u.priv,up:[]};
+  pf={first:u.first||'',last:u.last||'',job:u.job||'',avatar:u.avatar||'',badge:u.badge||'',priv:!!u.priv};
   document.getElementById('pf-first').value=pf.first;document.getElementById('pf-last').value=pf.last;
   document.getElementById('pf-job').value=pf.job;document.getElementById('pf-priv').checked=pf.priv;
   const m=document.getElementById('pf-msg');
@@ -3218,7 +3208,6 @@ function profNext(){
   el.innerHTML=nx?`Prochains avatars au grade <b>${libEsc(avGrade(nx))}</b> : encore ${nx[3]-(gami.xp_total||0)} XP.`:'Tous les avatars sont débloqués.';
 }
 function profLists(){profNext();
-  const px=document.getElementById('pf-ph-x');if(px)px.style.display=PH_RX.test(pf.avatar)?'':'none';
   const ini=((pf.first||'?')[0]+(pf.last?pf.last[0]:'')).toUpperCase();
   const nOpen=AVATARS.filter(avOpen).length;
   document.getElementById('pf-avc').textContent=nOpen+' / '+AVATARS.length+' débloqués';
@@ -3229,7 +3218,7 @@ function profLists(){profNext();
 }
 function profPreview(){
   const nm=((pf.first||'')+' '+(pf.last||'')).trim()||'Ton nom',g=gradeOf(gami.xp_total),b=BADGES.find(x=>x[0]===pf.badge);
-  document.getElementById('pf-card').innerHTML=`${avDisc(pf.avatar,nm,'',sbSession?.user_id)}<h2>${libEsc(nm)}</h2><div class="pgt">${libEsc(g.name)}</div>${pf.job?`<div class="pj">${libEsc(pf.job)}</div>`:''}`+
+  document.getElementById('pf-card').innerHTML=`${avDisc(pf.avatar,nm,'')}<h2>${libEsc(nm)}</h2><div class="pgt">${libEsc(g.name)}</div>${pf.job?`<div class="pj">${libEsc(pf.job)}</div>`:''}`+
     (b?`<div class="pbd">${badgeSVG(b,true)}${libEsc(b[1])}</div>`:'')+
     `<div class="pg"><span class="pgr">${(gami.xp_total||0).toLocaleString('fr-FR')} XP</span></div><div class="pf-priv${pf.priv?' on':''}">Profil privé : les autres joueurs te voient comme « Anonyme ».</div>`;
 }
@@ -3243,9 +3232,7 @@ async function profSave(e){
   try{
     const body={name,first_name:first,last_name:last,job:pf.job.trim(),avatar:pf.avatar||null,badge:pf.badge||null,is_private:pf.priv};
     const r=await fetch(SB_URL+'/rest/v1/profiles?id=eq.'+sbSession.user_id,{method:'PATCH',headers:{...sbHeaders(),'Prefer':'return=minimal'},body:JSON.stringify(body)});
-    if(!r.ok){let t='HTTP '+r.status;try{const j=await r.json();t=j.message||t;if(/column|schema cache/i.test(t))t='Colonnes de profil absentes : exécute supabase/add_profile.sql.';else if(/photo introuvable|violates check constraint/i.test(t))t='Photo refusée : exécute supabase/add_avatar_photos.sql (ou réessaie l’envoi).';}catch(_){}throw new Error(t);}
-    const keep=PH_RX.exec(pf.avatar)?.[1],drop=new Set(pf.up);const oldPh=PH_RX.exec(currentUser.avatar||'')?.[1];if(oldPh)drop.add(oldPh);drop.delete(keep);pf.up=keep?[keep]:[];
-    drop.forEach(f=>fetch(`${SB_URL}/storage/v1/object/avatars/${sbSession.user_id}/${f}.webp`,{method:'DELETE',headers:sbHeaders()}).catch(()=>{}));   // ménage : anciennes photos (au mieux)
+    if(!r.ok){let t='HTTP '+r.status;try{const j=await r.json();t=j.message||t;if(/column|schema cache/i.test(t))t='Colonnes de profil absentes : exécute supabase/add_profile.sql.';}catch(_){}throw new Error(t);}
     Object.assign(currentUser,{name,first,last,job:body.job,avatar:pf.avatar,badge:pf.badge,priv:pf.priv});
     updateUserUI();lb.me0=0;
     m.className='ad-msg ok';m.style.display='block';m.textContent='Profil enregistré.';sparkBurst(btn);
@@ -3258,12 +3245,6 @@ async function profSave(e){
   document.getElementById('pf-priv').addEventListener('change',e=>{pf.priv=e.target.checked;profPreview();});
   document.getElementById('pf-av').addEventListener('click',e=>{const b=e.target.closest('button');if(b){const a=avDef(b.dataset.a);if(a&&!avOpen(a)){const m=document.getElementById('pf-msg');m.className='ad-msg err';m.style.display='block';m.textContent=`Avatar verrouillé : il faut le grade ${avGrade(a)} (${a[3]} XP).`;return;}pf.avatar=b.dataset.a;profLists();profPreview();}});
   document.getElementById('pf-bd').addEventListener('click',e=>{const b=e.target.closest('button');if(b){pf.badge=b.dataset.b;profLists();profPreview();}});
-  const inp=document.getElementById('pf-ph-in'),msg=document.getElementById('pf-ph-m');
-  inp.parentElement.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click();}});
-  inp.addEventListener('change',async()=>{const f=inp.files[0];inp.value='';if(!f)return;msg.textContent='Envoi…';
-    try{const {blob}=await imgToWebp(f,256,60*1024,true),id=crypto.randomUUID();await stoUpload('avatars',`${sbSession.user_id}/${id}.webp`,blob);pf.up.push(id);pf.avatar='ph:'+id;msg.textContent='';profLists();profPreview();}
-    catch(e){msg.textContent=e.message;}});
-  document.getElementById('pf-ph-x').addEventListener('click',()=>{pf.avatar='';profLists();profPreview();});
 })();
 
 // Fiche publique d'un joueur (clic dans le classement)
@@ -3274,7 +3255,7 @@ async function openFiche(uid){
   box.innerHTML='<div class="pf-card"><div class="pj">Chargement…</div></div>';box.classList.add('on');window._ficheFrom=document.activeElement;
   try{
     const p=await rpc('public_profile',{uid}),g=gradeOf(p.xp_total),b=BADGES.find(x=>x[0]===p.badge);
-    box.innerHTML=`<div class="pf-card">${avDisc(p.avatar,p.name,'',uid)}<h2>${libEsc(p.name)}</h2>${p.private?'':`<div class="pgt">${libEsc(g.name)}</div>`}${p.job?`<div class="pj">${libEsc(p.job)}</div>`:''}`+(b?`<div class="pbd">${(badgeDefs(),badgeSVG(b,true))}${libEsc(b[1])}</div>`:'')+
+    box.innerHTML=`<div class="pf-card">${avDisc(p.avatar,p.name,'')}<h2>${libEsc(p.name)}</h2>${p.private?'':`<div class="pgt">${libEsc(g.name)}</div>`}${p.job?`<div class="pj">${libEsc(p.job)}</div>`:''}`+(b?`<div class="pbd">${(badgeDefs(),badgeSVG(b,true))}${libEsc(b[1])}</div>`:'')+
       (p.private?'<p class="pb">Ce profil est privé.</p>':`<div class="pg"><span class="pgr">${(+p.xp_total||0).toLocaleString('fr-FR')} XP</span><span class="pgr">${p.mastered||0} maîtrisées</span></div>`)+'</div>';
   box.querySelector('.pf-card').insertAdjacentHTML('afterbegin','<button type="button" class="pf-x" aria-label="Fermer" onclick="closeFiche()">×</button>');box.querySelector('.pf-x').focus();
   }catch(e){box.innerHTML=`<div class="pf-card"><div class="pj">${libEsc(e.message==='MISSING_SQL'?'Base à mettre à jour (add_profile.sql)':e.message)}</div></div>`;}
@@ -3285,7 +3266,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeFiche();});
 // Classement
 const lb={tab:'week',cat:'',rows:[]};
 const lbHue=s=>{let x=0;for(const c of String(s))x=(x*31+c.charCodeAt(0))>>>0;return x%360;};
-const lbAv=(name,avatar,uid)=>avDisc(avatar,name,'lb-av',uid);
+const lbAv=(name,avatar)=>avDisc(avatar,name,'lb-av');
 function lbOpen(tab){lb.tab=tab;showNav('leaderboard');}
 async function renderLeaderboard(){
   document.querySelectorAll('#lb-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===lb.tab));
@@ -3312,12 +3293,12 @@ function renderLbBody(){
   const card=(r,k)=>{
     if(!r)return `<div class="pd p${k} empty"><div class="n">${k}</div><div class="nm">—</div></div>`;
     const g=r.xp_total!=null?gradeOf(r.xp_total).name:'';
-    return `<div class="pd p${k}${r.me?' me':''}"${r.user_id?` data-u="${libEsc(r.user_id)}"`:''}>${k===1?SPARK_SVG:''}<div class="n">${r.rnk}</div>${lbAv(r.name,r.avatar,r.user_id)}<div class="nm">${libEsc(r.name)}${r.badge?badgeMini(r.badge):''}${r.me?'<span class="lb-me-tag">MOI</span>':''}</div>${g?`<div class="gr">${libEsc(g)}</div>`:'<div class="gr">&nbsp;</div>'}${r.job?`<div class="pjob">${libEsc(r.job)}</div>`:''}<div class="xp">${lbVal(r)}</div></div>`;
+    return `<div class="pd p${k}${r.me?' me':''}"${r.user_id?` data-u="${libEsc(r.user_id)}"`:''}>${k===1?SPARK_SVG:''}<div class="n">${r.rnk}</div>${lbAv(r.name,r.avatar)}<div class="nm">${libEsc(r.name)}${r.badge?badgeMini(r.badge):''}${r.me?'<span class="lb-me-tag">MOI</span>':''}</div>${g?`<div class="gr">${libEsc(g)}</div>`:'<div class="gr">&nbsp;</div>'}${r.job?`<div class="pjob">${libEsc(r.job)}</div>`:''}<div class="xp">${lbVal(r)}</div></div>`;
   };
   const t=[top[0],top[1],top[2]];
   const podium=`<div class="lb-podium">${card(t[1],2)}${card(t[0],1)}${card(t[2],3)}</div>`;
   const today=dkeyU(new Date());
-  const list=rest.length?`<div class="lb-list">${rest.map(r=>`<div class="lb-row${r.me?' me':''}"${r.user_id?` data-u="${libEsc(r.user_id)}"`:''}><span class="r">${r.rnk}</span><span class="who">${lbAv(r.name,r.avatar,r.user_id)}<div style="min-width:0"><b>${libEsc(r.name)}${r.badge?badgeMini(r.badge):''}${r.me?'<span class="lb-me-tag">MOI</span>':''}</b>${r.xp_total!=null?`<span>${libEsc(r.job?r.job+' · ':'')}${libEsc(gradeOf(r.xp_total).name)}${r.last_day===today?' · actif aujourd’hui':''}</span>`:''}</div></span><span class="ms">${r.mastered!=null?r.mastered+' maîtrisées':''}</span><span class="xp">${lbVal(r)}</span></div>`).join('')}</div>`:'';
+  const list=rest.length?`<div class="lb-list">${rest.map(r=>`<div class="lb-row${r.me?' me':''}"${r.user_id?` data-u="${libEsc(r.user_id)}"`:''}><span class="r">${r.rnk}</span><span class="who">${lbAv(r.name,r.avatar)}<div style="min-width:0"><b>${libEsc(r.name)}${r.badge?badgeMini(r.badge):''}${r.me?'<span class="lb-me-tag">MOI</span>':''}</b>${r.xp_total!=null?`<span>${libEsc(r.job?r.job+' · ':'')}${libEsc(gradeOf(r.xp_total).name)}${r.last_day===today?' · actif aujourd’hui':''}</span>`:''}</div></span><span class="ms">${r.mastered!=null?r.mastered+' maîtrisées':''}</span><span class="xp">${lbVal(r)}</span></div>`).join('')}</div>`:'';
   box.innerHTML=podium+list;
 }
 function renderLbMe(){

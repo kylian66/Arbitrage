@@ -12,7 +12,7 @@ const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
 const errors = []; page.on('pageerror', e => errors.push(e.message));
 // Images de logos : un PNG minimal (sinon le front retire l'image introuvable, comportement voulu)
 const PNG1 = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
-await page.route(/\/storage\/v1\/object\/public\/(logos|quiz|avatars)\/|google\.com\/s2\/favicons/, r => r.fulfill({ status: 200, contentType: 'image/png', body: PNG1 }));
+await page.route(/\/storage\/v1\/object\/public\/(logos|quiz)\/|google\.com\/s2\/favicons/, r => r.fulfill({ status: 200, contentType: 'image/png', body: PNG1 }));
 await page.goto(`http://localhost:${port}/front.html`); await page.waitForTimeout(800);
 await page.addScriptTag({ path: path.join(here, 'mock.js') });
 const login = plan => page.evaluate(async plan => { localStorage.clear(); sbSession = { access_token: 'x', refresh_token: '', user_id: 'me1' };
@@ -180,22 +180,6 @@ await page.locator('.adm-img[data-slot="c1"] input[type=file]').setInputFiles({ 
 check('éditeur : fichier non image refusé', await page.evaluate(() => /Format non pris en charge/.test(document.querySelector('.adm-img[data-slot="c1"] em').textContent)));
 check('éditeur : « Retirer » supprime l\'image', await page.evaluate(() => { document.querySelector('.adm-img[data-slot="q"] .adm-img-x').click(); return !admImgs.q && !!document.querySelector('.adm-img[data-slot="q"] .adm-img-add'); }));
 await page.evaluate(() => adminNew());
-// ── Lot 5 : photo d'avatar ──
-await page.evaluate(() => { showNav('welcome'); accGo('profile'); }); await page.waitForTimeout(400);
-await page.evaluate(() => { window.__uploads.length = 0; sbSession.user_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'; renderProfile(); });
-// image 40×20 px (rouge) ; compte utilisateur à identifiant UUID (les photos exigent un uid valide)
-const WIDE = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAACgAAAAUCAYAAAD/Rn+7AAAAM0lEQVR4nO3OMREAAAjEMDS9fwG4AhVcGTpkT3UynxUdMGiQDhg0SAcMGqQDBg3SAYPXFiG3xrv7PjW0AAAAAElFTkSuQmCC', 'base64');
-await page.locator('#pf-ph-in').setInputFiles({ name: 'p.png', mimeType: 'image/png', buffer: WIDE });
-await page.waitForFunction(() => /^ph:/.test(pf.avatar), null, { timeout: 5000 }).catch(() => {});
-check('photo : envoi WebP dans avatars/<mon uid>/<uuid>.webp (≤ 60 Ko)', await page.evaluate(() => { const u = window.__uploads[0]; return !!u && /\/storage\/v1\/object\/avatars\/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa\/[0-9a-f-]{36}\.webp$/.test(u.url) && u.type === 'image/webp' && u.size <= 60 * 1024; }));
-check('photo : avatar = ph:<uuid>, aperçu avec l\'image, bouton « Retirer »', await page.evaluate(() => /^ph:[0-9a-f-]{36}$/.test(pf.avatar) && /public\/avatars\/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa\//.test(document.getElementById('pf-card').innerHTML) && document.getElementById('pf-ph-x').style.display !== 'none'));
-await page.evaluate(() => { window.__patch = null; }); await page.click('#pf-save'); await page.waitForTimeout(500);
-check('photo : enregistrée dans le profil (PATCH avatar = ph:<uuid>)', await page.evaluate(() => /^ph:[0-9a-f-]{36}$/.test(window.__patch?.avatar || '') && currentUser.avatar === window.__patch.avatar));
-check('photo : visible ailleurs (classement) via l\'uid du propriétaire, jamais sans uid valide', await page.evaluate(() => { const a = currentUser.avatar, ok = lbAv('Moi', a, 'me1'); const u = '11111111-1111-4111-8111-111111111111'; return !/public\/avatars/.test(ok) && /public\/avatars\/11111111-1111-4111-8111-111111111111\/[0-9a-f-]{36}\.webp/.test(lbAv('Moi', a, u)) && !/<img/.test(lbAv('Moi', a, '../x')) && !/<img/.test(lbAv('Moi', 'ph:../../x', u)); }));
-await page.evaluate(() => { window.__dels = []; const f = window.fetch; window.fetch = (u, o) => { if (o && o.method === 'DELETE' && /storage/.test(String(u))) window.__dels.push(String(u)); return f(u, o); }; pf.avatar = 'bull'; profLists(); }); await page.click('#pf-save'); await page.waitForTimeout(600);
-check('photo : remplacée par un avatar → l\'ancien fichier est supprimé', await page.evaluate(() => window.__dels.length === 1 && /\/storage\/v1\/object\/avatars\/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa\/[0-9a-f-]{36}\.webp$/.test(window.__dels[0])));
-await page.locator('#pf-ph-in').setInputFiles({ name: 'x.txt', mimeType: 'text/plain', buffer: Buffer.from('non') }); await page.waitForTimeout(300);
-check('photo : fichier non image refusé', await page.evaluate(() => /Format non pris en charge/.test(document.getElementById('pf-ph-m').textContent)));
 // ── Crypto dérivés (lot 2) : OKX, Binance, Deribit en direct ──
 await page.evaluate(() => { window.__binDown = true; showNav('welcome'); }); await page.waitForTimeout(300); await page.evaluate(() => showNav('dashboard')); await page.waitForTimeout(500);
 await page.click('[data-pg-new]'); await page.click('.pop button[data-n="cryptoderiv"]'); await page.waitForTimeout(2500);
