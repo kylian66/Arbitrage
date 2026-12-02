@@ -182,6 +182,12 @@ check('éditeur : fichier non image refusé', await page.evaluate(() => /Format 
 check('éditeur : « Retirer » supprime l\'image', await page.evaluate(() => { document.querySelector('.adm-img[data-slot="q"] .adm-img-x').click(); return !admImgs.q && !!document.querySelector('.adm-img[data-slot="q"] .adm-img-add'); }));
 await page.evaluate(() => adminNew());
 
+// ── Grades et avatars ──
+check('8 grades ordonnés (0 → 5 000 XP) et gradeOf aux seuils', await page.evaluate(() => GRADES.length === 8 && GRADES[0][0] === 'Stagiaire café' && GRADES[7][0] === 'Quant (chinois)' && [0, 100, 300, 700, 1300, 2200, 3500, 5000].every((xp, i) => gradeOf(xp).i === i && GRADES[i][1] === xp) && gradeOf(4999).i === 6 && gradeOf(99999).i === 7 && !gradeOf(99999).next));
+check('27 avatars : coffee ouvert à 0 XP, monkey à 2 200, trophy verrouillé à 3 500 et ouvert à 5 000', await page.evaluate(() => { const g = id => AVATARS.find(a => a[0] === id); const ok = (id, xp) => { gami.xp_total = xp; return avOpen(g(id)); }; const r = AVATARS.length === 27 && ok('coffee', 0) && !ok('monkey', 2199) && ok('monkey', 2200) && !ok('trophy', 3500) && ok('trophy', 5000) && avGrade(g('trophy')) === 'Quant (chinois)' && avGrade(g('monkey')) === 'Monkey Pricer (VBA)'; gami.xp_total = 0; return r; }));
+check('chaque avatar a un dessin (AV_X ou blason) et un nom unique', await page.evaluate(() => AVATARS.every(a => AV_X[a[0]] || BADGE_GLYPH[a[0]]) && new Set(AVATARS.map(a => a[1])).size === 27));
+check('blasons de grade : V.I.E (grade 3), Sales (5), Quant (8, maximum)', await page.evaluate(() => { const f = id => BADGES.find(b => b[0] === id); return f('analyst')[1] === 'V.I.E Banque Postale' && f('vp')[1] === 'Sales Roland Garros' && f('md')[1] === 'Quant (chinois)' && f('md')[3]({ grade: 6 }) === false && f('md')[3]({ grade: 7 }) === true; }));
+
 // ── Boîte aux lettres : côté joueur ──
 await login('Free'); await page.evaluate(() => { window.__inboxAdmin = false; showNav('library'); }); await page.waitForTimeout(300);
 check('Bibliothèque : « Proposer une question » visible pour un joueur, « + Question » caché', await page.evaluate(() => document.getElementById('lib-prop').offsetParent !== null && document.getElementById('lib-add').offsetParent === null && /Proposer une question/.test(document.getElementById('lib-prop').textContent)));

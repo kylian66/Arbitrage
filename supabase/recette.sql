@@ -86,8 +86,9 @@ with t(grp, test, ok) as (values
   ('logique','parse_num « −3.5 » = -3.5',       public.parse_num(chr(8722)||'3.5') = -3.5),
   ('logique','parse_num « 12 % » = 12',         public.parse_num('12 %') = 12),
   ('logique','parse_num « abc » = null',        public.parse_num('abc') is null),
-  ('logique','avatar_min_xp bull=0, dragon=1300, crown=3500',
-        public.avatar_min_xp('bull')=0 and public.avatar_min_xp('dragon')=1300 and public.avatar_min_xp('crown')=3500),
+  ('logique','avatar_min_xp bull=0, dragon=1300, crown=3500, monkey=2200, trophy=5000 (update_grades.sql)',
+        public.avatar_min_xp('bull')=0 and public.avatar_min_xp('dragon')=1300 and public.avatar_min_xp('crown')=3500
+        and public.avatar_min_xp('monkey')=2200 and public.avatar_min_xp('trophy')=5000),
   -- ── Données de marché (add_market.sql) ──
   ('marché','tables market_* présentes',
         (select count(*) from pg_class where relnamespace='public'::regnamespace and relname in ('market_symbols','market_quotes','market_hist','market_fundamentals','market_events','market_news','market_status','market_adds')) = 8),
