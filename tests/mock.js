@@ -6,7 +6,9 @@ const today=()=>new Date().toISOString().slice(0,10);
 const xpBase=d=>d==1?10:d==2?20:d==3?40:60;
 const J=(o,s=200)=>new Response(JSON.stringify(o),{status:s,headers:{'Content-Type':'application/json'}});
 const of=window.fetch;window.__calls=[];
+window.__ws=[];window.WebSocket=class{constructor(url){this.url=url;this.readyState=0;this.sent=[];window.__ws.push(this);setTimeout(()=>{this.readyState=1;this.onopen&&this.onopen();},20);}send(m){this.sent.push(m);}close(){this.readyState=3;}};
 window.fetch=async(u,op)=>{u=String(u);
+ if(u.includes('okx.com')){window.__okx=(window.__okx||[]);window.__okx.push(u);if(u.includes('candles'))return J({data:Array.from({length:40},(_,i)=>[String(1700000000000+(39-i)*86400000),'1','1','1',String(100+39-i)])});return J({data:[]});}
  if(!u.includes('/rest/v1/'))return of(u,op);
  const p=u.split('/rest/v1/')[1],body=op?.body?JSON.parse(op.body):{};window.__calls.push((op?.method||'GET')+' '+p.slice(0,60));
  if(p.startsWith('quizz_engine_question?select')){if(p.includes('content'))return J({message:'permission denied for column content'},403);return J(DB.q.map(q=>({id:q.id,title:q.title,difficulty:q.difficulty,is_premium:false,created_at:q.created_at,kind:q.kind||'mcq',unit:q.unit||'',companies:q.companies,jobs:q.jobs,desks:q.desks,category:{slug:q.cat},theme:{name:q.theme}})));}
@@ -30,6 +32,11 @@ window.fetch=async(u,op)=>{u=String(u);
   if(window.__mkErr)return J({message:'boom'},500);
   const SY=[['IDX.SPX','yahoo'],['IDX.CAC','yahoo'],['VOL.VIX','yahoo'],['FX.EUR','yahoo'],['FX.JPY','yahoo'],['CMD.BRENT','yahoo'],['EQ.AAPL','yahoo'],['EQ.MSFT','yahoo'],['EQ.NVDA','yahoo'],['EQ.AMZN','yahoo'],['EQ.MC','yahoo'],['GOV.US.10Y','treasury'],['GOV.EA.10Y','ecb'],['RATE.DFR','ecb'],['RATE.SNB','bis']];
   const Q={'IDX.SPX':[5000,4950],'IDX.CAC':[8000,8100],'VOL.VIX':[15,16],'FX.EUR':[1.1,1.09],'FX.JPY':[.0066,.0067],'CMD.BRENT':[80,82],'EQ.AAPL':[200,198],'EQ.MSFT':[400,402],'EQ.NVDA':[900,880],'EQ.AMZN':[180,181],'EQ.MC':[700,690],'GOV.US.10Y':[4.25,4.20],'GOV.EA.10Y':[2.5,2.45],'RATE.DFR':[3,3],'RATE.SNB':[0,0]};
+  const CXF=[['CX.BTC','Bitcoin',60000,59000,{rank:1,mcap:1200,vol:40,chg7d:3.5}],['CX.ETH','Ethereum',1700,1750,{rank:2,mcap:200,vol:20,chg7d:-2}],['CX.SOL','Solana',150,149,{rank:3,mcap:70,vol:5}],['CXG.CAP','Capitalisation',2100,2000],['CXG.VOL','Volume',80,null],['CXG.BTCD','Dom BTC',57.8,null],['CXG.ETHD','Dom ETH',9.7,null],['CXG.FNG','Fear',12,19]];
+  if(p.startsWith('market_symbols'))SY.push(...CXF.filter(c=>!SY.some(s=>s[0]===c[0])).map(c=>[c[0],c[0]==='CXG.FNG'?'alternative':'coingecko']));
+  if(p.startsWith('market_symbols')&&!window.__noCx)return J(SY.map(([sym,provider])=>({sym,name:(CXF.find(c=>c[0]===sym)||[0,sym.split('.').pop()])[1],provider,sector:'',region:'',domain:null})));
+  CXF.forEach(c=>{if(!SY.some(s=>s[0]===c[0]))SY.push([c[0],c[0]==='CXG.FNG'?'alternative':'coingecko']);Q[c[0]]=[c[2],c[3]];});
+  if(p.startsWith('market_fundamentals'))return J([...CXF.filter(c=>c[4]).map(c=>({sym:c[0],data:c[4]})),{sym:'EQ.AAPL',data:{mcap:1234.5,pe:30.1,yield:.5,hi52:210,lo52:150,ccy:'USD'}},{sym:'EQ.MSFT',data:{mcap:900,ccy:'USD'}},{sym:'EQ.NVDA',data:{mcap:700,ccy:'USD'}},{sym:'EQ.AMZN',data:{mcap:500,ccy:'USD'}},{sym:'EQ.MC',data:{mcap:300,ccy:'EUR'}}]);
   if(p.startsWith('market_symbols'))return J(SY.map(([sym,provider])=>({sym,name:sym.split('.').pop(),provider,sector:'',region:'',domain:null})));
   if(p.startsWith('market_quotes'))return J(SY.map(([sym,provider])=>({sym,last:Q[sym][0],open:Q[sym][0],hi:Q[sym][0]+1,lo:Q[sym][0]-1,prev_close:Q[sym][1],state:'REGULAR',src_ts:provider==='yahoo'?new Date().toISOString():new Date().toISOString().slice(0,10)+'T00:00:00+00:00',ts:window.__old&&provider==='yahoo'?new Date(Date.now()-26*3600e3).toISOString():new Date().toISOString()})));
   if(p.startsWith('market_hist')){const t=[],v=[];for(let i=0;i<30;i++){t.push(1700000000+i*86400);v.push(100+i);}return J([{t,v}]);}
@@ -37,7 +44,8 @@ window.fetch=async(u,op)=>{u=String(u);
     return J([ev(9,-2,'US','Évènement test passé',2),ev(1,1,'US','Évènement test US',3),ev(2,2,'EU','German Évènement test',2),ev(8,.5,'AU','Évènement test AU',3),ev(3,3,'JP','Évènement test JP',3),ev(4,4,'ALL','Évènement test mondial',2)]);}
   if(p.startsWith('market_news')){const bc=/tag=eq\.Banques/.test(decodeURIComponent(p)),ALL=[{id:'n1',ts:new Date(Date.now()-3600e3).toISOString(),title:'Titre test',url:'https://example.com/a',src:'BCE',tag:'Banques centrales',imp:2,sym:null},{id:'n2',ts:new Date(Date.now()-60e3).toISOString(),title:'Titre marché récent',url:'https://example.com/b',src:'Yahoo Finance',tag:'Marchés',imp:1,sym:'EQ.AAPL'},...Array.from({length:30},(_,i)=>({id:'f'+i,ts:new Date(Date.now()-(120+i)*1e3).toISOString(),title:'Flot '+i,url:'https://example.com/f'+i,src:i%2?'Yahoo':'Yahoo Finance Video',tag:'Marchés',imp:1,sym:null})),
     {id:'bc2',ts:new Date(Date.now()-20*3600e3).toISOString(),title:'Discours ancien',url:'https://example.com/c',src:'Fed',tag:'Banques centrales',imp:1,sym:null}];
-    return J(ALL.filter(n=>(n.tag==='Banques centrales')===bc).sort((a,b)=>b.ts.localeCompare(a.ts)));}
+    ALL.push({id:'cx1',ts:new Date(Date.now()-30e3).toISOString(),title:'Titre crypto test',url:'https://example.com/cx',src:'CoinDesk',tag:'Crypto',imp:1,sym:null});
+    const want=(decodeURIComponent(p).match(/tag=eq\.([^&]+)/)||[])[1];return J(ALL.filter(n=>want?n.tag===want:(n.tag==='Banques centrales')===bc).sort((a,b)=>b.ts.localeCompare(a.ts)));}
   if(p.startsWith('market_fundamentals'))return J([{sym:'EQ.AAPL',data:{mcap:1234.5,pe:30.1,yield:.5,hi52:210,lo52:150,ccy:'USD'}},{sym:'EQ.MSFT',data:{mcap:900,ccy:'USD'}},{sym:'EQ.NVDA',data:{mcap:700,ccy:'USD'}},{sym:'EQ.AMZN',data:{mcap:500,ccy:'USD'}},{sym:'EQ.MC',data:{mcap:300,ccy:'EUR'}}]);
   return J([]);}
  return of(u,op);};
