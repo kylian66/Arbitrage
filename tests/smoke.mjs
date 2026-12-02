@@ -4,7 +4,7 @@ import http from 'node:http'; import fs from 'node:fs'; import path from 'node:p
 const here = path.dirname(fileURLToPath(import.meta.url)), front = path.join(here, '..', 'frontend');
 const srv = http.createServer((q, r) => { const f = path.join(front, decodeURIComponent(q.url.split('?')[0]).replace(/^\/$/, '/front.html'));
   if (!f.startsWith(front) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); }
-  r.writeHead(200, { 'Content-Type': f.endsWith('.html') ? 'text/html' : f.endsWith('.png') ? 'image/png' : 'text/plain' }); fs.createReadStream(f).pipe(r); }).listen(0);
+  r.writeHead(200, { 'Content-Type': f.endsWith('.html') ? 'text/html' : f.endsWith('.png') ? 'image/png' : f.endsWith('.svg') ? 'image/svg+xml' : 'text/plain' }); fs.createReadStream(f).pipe(r); }).listen(0);
 const port = srv.address().port, results = [];
 const check = (name, ok, info = '') => { results.push(ok); console.log((ok ? '  ok   ' : '  FAIL ') + name + (ok ? '' : ' ' + info)); };
 const browser = await chromium.launch({ executablePath: process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true });
@@ -63,6 +63,8 @@ await page.reload(); await page.waitForTimeout(600); await page.addScriptTag({ p
 await login('Pro'); await page.evaluate(() => showNav('dashboard')); await page.waitForTimeout(1200);
 check('logos : action = fichier stocké chez nous (Storage), pas Google', await page.evaluate(() => { const i = document.querySelector('.wd[data-type="watchlist"] tr[data-open="EQ.AAPL"] img'); return !!i && /\/storage\/v1\/object\/public\/logos\/EQ\.AAPL\.webp$/.test(i.src) && !/google/.test(i.src); }));
 check('logos : action sans logo stocké = favicon du catalogue en repli', await page.evaluate(() => { const i = document.querySelector('.wd[data-type="watchlist"] tr[data-open="EQ.MSFT"] img'); return !!i && /google\.com\/s2\/favicons/.test(i.src); }));
+check('drapeaux : SVG chargés depuis frontend/flags, plus de dégradés CSS', await page.evaluate(async () => { const ok = await Promise.all(['us', 'fr', 'eu', 'de', 'jp', 'es', 'mx'].map(c => new Promise(r => { const i = new Image(); i.onload = () => r(i.naturalWidth > 0); i.onerror = () => r(false); i.src = 'flags/' + c + '.svg'; }))); const f = document.querySelector('.flag'); return ok.every(Boolean) && /flags\/[a-z]{2}\.svg/.test(f?.getAttribute('style') || '') && !/gradient/.test(f?.getAttribute('style') || ''); }));
+check('drapeaux : zone euro (EA) = drapeau de l\'UE, pays inconnu = rien', await page.evaluate(() => { const g = document.querySelector('.wd[data-type="govies"]'); return !!g && /flags\/eu\.svg/.test(g.innerHTML) && !/flags\/undefined|flags\/\.svg/.test(document.body.innerHTML); }));
 await page.click('[data-pg-new]'); await page.click('.pop button[data-n="crypto"]'); await page.waitForTimeout(1500);
 check('logos : crypto = fichier stocké chez nous', await page.evaluate(() => /\/storage\/v1\/object\/public\/logos\/CX\.BTC\.webp$/.test(document.querySelector('.wd[data-type="crypto-prices"] tr[data-open="CX.BTC"] img')?.src || '')));
 check('logos : crypto sans logo = initiales (pas d\'image)', await page.evaluate(() => { const r = document.querySelector('.wd[data-type="crypto-prices"] tr[data-open="CX.ETH"]'); return !!r && !r.querySelector('img') && /ET/.test(r.querySelector('.lg i')?.textContent || ''); }));
