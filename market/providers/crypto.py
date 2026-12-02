@@ -35,7 +35,7 @@ def parse_coins(raw, top=TOP):
         chg = c.get('price_change_24h')
         data = {k: v for k, v in (('rank', c.get('market_cap_rank')), ('mcap', round(c['market_cap'] / 1e9, 3) if c.get('market_cap') else None),
                                   ('vol', round(c['total_volume'] / 1e9, 3) if c.get('total_volume') else None),
-                                  ('chg7d', c.get('price_change_percentage_7d_in_currency'))) if v is not None}
+                                  ('chg7d', c.get('price_change_percentage_7d_in_currency')), ('img', c.get('image'))) if v is not None}
         out.append(dict(sym='CX.' + tk, ticker=c['id'], name=(c.get('name') or tk)[:60], last=px, prev_close=px - chg if chg is not None else None,
                         hi=c.get('high_24h'), lo=c.get('low_24h'), src_ts=_ts(c.get('last_updated')), data=data))
         if len(out) >= top: break

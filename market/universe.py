@@ -23,8 +23,8 @@ def load_front(path=None):
     p = pathlib.Path(path or pathlib.Path(__file__).resolve().parent.parent/'frontend'/'front.html')
     h = p.read_text(encoding='utf-8')
     rows = [l.split('|') for l in re.search(r"const CAT_RAW=`(.*?)`;", h, re.S).group(1).strip().split('\n')]
-    dm = re.search(r"const DOM=\{(.*?)\};", h, re.S)
-    if dm: DOMAIN.update(dict(re.findall(r"['\"]?([A-Z0-9.]+)['\"]?\s*:\s*['\"]([^'\"]+)['\"]", dm.group(1))))
+    dm = re.search(r"const DOM=Object\.fromEntries\(`(.*?)`", h, re.S)         # forme actuelle : « AAPL:apple.com MSFT:microsoft.com … »
+    if dm: DOMAIN.update(dict(re.findall(r"([A-Z0-9.]+):([a-z0-9.-]+\.[a-z]+)", dm.group(1))))
     return rows
 
 def build():

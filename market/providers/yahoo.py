@@ -61,6 +61,12 @@ def describe(ticker):
     return (m.get('longName') or m.get('shortName') or ticker)[:80]
 
 
+def website(ticker):
+    """Site officiel d'un ticker (fiche Yahoo) ; None si absent ou si Yahoo refuse."""
+    try: return (yf.Ticker(ticker).info or {}).get('website')
+    except Exception: return None
+
+
 def quotes(tickers, workers=None, delay=None, on_error=None, threads=None):
     """Barres 5 min des 5 derniers jours → dernier prix, ouverture / haut / bas du jour, clôture veille, état."""
     tickers = list(dict.fromkeys(tickers))

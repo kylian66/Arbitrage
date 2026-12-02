@@ -14,10 +14,10 @@
   python3 market/ingest.py tick                une passe unique pour tâche planifiée (voir .github/workflows/market-ingest.yml)
   python3 market/ingest.py run                 boucle : cotations 5 min, historiques courts 30 min, longs 6 h, taux/news 1 h
 Écriture = clé SUPABASE_SERVICE_KEY (.env à la racine). Sans --write : lecture seule, rien n'est envoyé à Supabase."""
-import argparse, json, os, pathlib, sys, time, datetime as dt, urllib.request, urllib.error, urllib.parse
+import argparse, json, os, pathlib, re, sys, time, datetime as dt, urllib.request, urllib.error, urllib.parse
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import universe
-from providers import yahoo, official, rss, finnhub, marketaux, faireconomy, tag, crypto, chain
+from providers import yahoo, official, rss, finnhub, marketaux, faireconomy, tag, crypto, chain, logos
 from providers.http import Blocked
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -47,6 +47,12 @@ class DB:
             with urllib.request.urlopen(r, timeout=30) as f: t = f.read(); return json.loads(t) if t else None
         except urllib.error.HTTPError as e: sys.exit(f'Supabase {e.code} sur {path} : {e.read().decode()[:300]}')
     def select(self, path): return self._req('GET', path)
+    def upload(self, bucket, path, data, ctype='image/webp'):
+        h = {'apikey': self.key, 'Authorization': 'Bearer ' + self.key, 'Content-Type': ctype, 'x-upsert': 'true', 'cache-control': 'max-age=604800'}
+        r = urllib.request.Request(f'{self.url}/storage/v1/object/{bucket}/{urllib.parse.quote(path)}', method='POST', headers=h, data=data)
+        try:
+            with urllib.request.urlopen(r, timeout=30) as f: f.read()
+        except urllib.error.HTTPError as e: raise RuntimeError(f'Storage {e.code} : {e.read().decode()[:200]}')
     def upsert(self, table, rows, conflict=None):
         for i in range(0, len(rows), 200):
             q = f'{table}' + (f'?on_conflict={conflict}' if conflict else '')
@@ -329,6 +335,42 @@ def cmd_onchain(a, db=None):
     if hist: db.upsert('market_hist', hist, 'sym,per')
     db.status('onchain', bool(quotes), errs[0] if errs else None, len(quotes), len(errs))
 
+def cmd_logos(a, db=None):
+    """Logos des actions, tickers ajoutés et cryptos : une récupération, puis stockage dans Supabase Storage (bucket « logos »).
+    Les symboles sans logo sont traités par lots (a.limit) ; un échec est retenté 7 jours plus tard ; un logo est revérifié tous les 90 jours.
+    Nécessite supabase/add_storage.sql et add_logos.sql."""
+    now = dt.datetime.now(dt.timezone.utc)
+    rows = []
+    if db:
+        rows = db.select('market_symbols?select=sym,ticker,provider,domain,logo,logo_checked_at&active=eq.true&or=(sym.like.EQ.*,sym.like.Y.*,sym.like.CX.*)&limit=2000')
+        age = lambda r: (now - dt.datetime.fromisoformat(r['logo_checked_at'])).total_seconds() / 86400 if r.get('logo_checked_at') else 1e9
+        rows = [r for r in rows if (not r.get('logo') and age(r) >= 7) or (r.get('logo') and age(r) >= 90)]
+        rows.sort(key=lambda r: (bool(r.get('logo')), -age(r)))
+    else:      # essai local sans base : --only EQ.AAPL,Y.SHOP (domaine déduit du catalogue)
+        by = {s['sym']: s for s in universe.build()}
+        rows = [dict(by[k]) for k in (a.only.split(',') if a.only else []) if k in by]
+    rows = rows[:a.limit]
+    imgs = {}
+    if any(r['sym'].startswith('CX.') for r in rows) and db:
+        imgs = {r['sym']: (r['data'] or {}).get('img') for r in db.select('market_fundamentals?select=sym,data&sym=like.CX.*&limit=200')}
+    ok = bad = 0; errs = []
+    for r in rows:
+        sym = r['sym']; dom = r.get('domain'); patch = {}
+        if not dom and sym.startswith('Y.'):
+            dom = logos.domain_of(yahoo.website(r['ticker']))
+            if dom: patch['domain'] = dom
+        data, why = logos.find(sym, dom, imgs.get(sym) if sym.startswith('CX.') else None)
+        path = re.sub(r'[^A-Za-z0-9._-]', '_', sym) + '.webp'
+        if data and db:
+            try: db.upload('logos', path, data); patch['logo'] = path
+            except RuntimeError as e: data, why = None, str(e)
+        print(f"  {sym:12} {'ok  ' + why + f' {len(data) // 1024 or 1} Ko' if data else 'échec : ' + why}")
+        ok += bool(data); bad += not data
+        if not data: errs.append((sym, why[:40]))
+        if db: db._req('PATCH', 'market_symbols?sym=eq.' + urllib.parse.quote(sym), dict(patch, logo_checked_at=now.isoformat()))
+    print(f'logos : {ok} ajoutés, {bad} sans résultat sur {len(rows)} traités')
+    if db: db.status('logos', True, errs[0] if errs else None, ok, bad)
+
 def cmd_fundamentals(a, db=None, limit=None):
     """Fondamentaux des actions (Yahoo) → market_fundamentals ; complète market_symbols.domain si absent."""
     db = db or (DB() if a.write else None); syms = [s for s in active_symbols(db, 'yahoo') if s['sym'].startswith('EQ.')]
@@ -405,6 +447,9 @@ def cmd_tick(a):
     if stale('coingecko', 9, tried):
         try: cmd_crypto(a, db)
         except SystemExit as e: print('crypto ignorée :', e)
+    if stale('logos', 9, tried):
+        try: cmd_logos(a, db)
+        except SystemExit as e: print('logos ignorés :', e)
     if stale('onchain', 55, tried):
         try: cmd_onchain(a, db)
         except SystemExit as e: print('on-chain ignoré :', e)
@@ -436,7 +481,7 @@ def cmd_run(a):
         time.sleep(max(30, wait - (time.time() - t0)))
 
 if __name__ == '__main__':
-    p = argparse.ArgumentParser(); p.add_argument('cmd', choices=['verify','seed','crypto','onchain','new_symbols','quotes','hist','yields','news','fundamentals','hist_official','news_market','news_finnhub','news_marketaux','calendar','tick','run'])
-    p.add_argument('--only', default='')
+    p = argparse.ArgumentParser(); p.add_argument('cmd', choices=['verify','seed','crypto','onchain','logos','new_symbols','quotes','hist','yields','news','fundamentals','hist_official','news_market','news_finnhub','news_marketaux','calendar','tick','run'])
+    p.add_argument('--only', default=''); p.add_argument('--limit', type=int, default=20)
     p.add_argument('--write', action='store_true'); p.add_argument('--pers', default='1J,1S,1M,3M,1A,5A'); a = p.parse_args()
     globals()['cmd_' + a.cmd](a)
