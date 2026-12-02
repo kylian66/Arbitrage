@@ -86,7 +86,7 @@ Langage visuel inspiré de **jetbrains.com/fr-fr** : noir + blanc, surfaces plei
 ### Composants
 - Boutons principaux : pill **blanche** texte noir, hover → contour blanc ; nav/onglets/difficulté/classement : **segmented control** (pill blanche = actif)
 - Cartes : `#19191C`, bordure 1 px, rayon 16 px, pas de blur
-- **Médaillon rond** (`.tile` + `.t-market|macro|python|brain|nb|dash`) : disque à dégradé, disque noir intérieur, 2 lettres mono (MK, MC, PY, BR, QZ, RV, TH, CL, NB, DB) et petite barre blanche. Variante `.tile.sm` (30 px) pour les badges.
+- **Médaillon rond** (`.tile` + `.t-market|macro|quant|python|brain|nb|dash`) : disque à dégradé, disque noir intérieur, 2 lettres mono (MK, MC, QT, PY, BR, QZ, RV, TH, CL, NB, DB) et petite barre blanche. Variante `.tile.sm` (30 px) pour les badges.
 - **Section scroll** `#showcase` (`.sc-item` à gauche avec un **rail continu** `.sc-rail` — remplissage dégradé + pastille qui suivent la position de scroll via `--p` —, `.sc-panel` à droite en sticky avec badge lumineux + fausse fenêtre `.win`) : un `IntersectionObserver` (rootMargin -45 %) active l'item centré et son panneau. Panneaux : Quiz, Bibliothèque, Classement, Notebooks (GBM simulé, « Bientôt »), Dashboard (données d'exemple, « Bientôt »).
 - **Bandeau `.firms`** « Prépare tes entretiens chez » : défilement CSS infini (`@keyframes marquee`, pause au survol), généré en JS : logo `frontend/logos/<slug>.png` (affiché en blanc) s'il existe, sinon nom en texte ; mention « aucune affiliation ».
 - **Marque Premium** `.pmark` : petit disque dégradé avec un **Γ** (gamma : lettre des options et glyphe du logo). Remplace tout emoji (⭐) dans l'UI.
@@ -173,7 +173,7 @@ Les tables questions sont créées par les migrations Django (préfixe `quizz_en
 
 | Table | Rôle |
 |---|---|
-| `quizz_engine_category` | Catégories (finance-de-marche, macroeconomie, brainteaser, python) |
+| `quizz_engine_category` | Catégories (finance-de-marche, macroeconomie, quantitatif, brainteaser, python ; `quantitatif` ajoutée par `supabase/add_quant_category.sql`, couleur rose `--c-quant`) |
 | `quizz_engine_theme` | Sous-thèmes (options, grecques, taux, obligations...) |
 | `quizz_engine_question` | Questions (id UUID, content, explanation, difficulty, is_premium, category_id, theme_id) |
 | `quizz_engine_choice` | Choix de réponse (text, is_correct, question_id) |
@@ -184,6 +184,7 @@ Les tables questions sont créées par les migrations Django (préfixe `quizz_en
 const CAT_SLUG_MAP = {
   'finance-de-marche': 'market',
   'macroeconomie': 'macro',
+  'quantitatif': 'quant',
   'brainteaser': 'brain',
   'python': 'python'
 };
@@ -280,6 +281,7 @@ choice_1;is_correct_1;choice_2;is_correct_2;choice_3;is_correct_3;choice_4;is_co
 ```
 
 ### Catégories et thèmes
+- `quantitatif` — catégorie vide au départ (probabilités, calcul stochastique, statistiques… à créer via l'éditeur / l'import)
 - `finance-de-marche` — options, grecques, produits-structures, volatilite, taux, obligations, correlation, credit, probabilites, indices
 - `macroeconomie` — politique-monetaire, pib-dette, marches-globaux
 - `brainteaser` — probabilites

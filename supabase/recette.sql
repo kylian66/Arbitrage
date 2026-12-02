@@ -109,6 +109,7 @@ with t(grp, test, ok) as (values
         and not has_function_privilege('anon','public.market_touch(text[])','execute')),
   -- ── Contenu ──
   ('contenu','au moins une catégorie',          exists(select 1 from public.quizz_engine_category)),
+  ('contenu','catégorie Quantitatif présente (add_quant_category.sql)', exists(select 1 from public.quizz_engine_category where slug = 'quantitatif')),
   ('contenu','numériques : answer_value renseignée',
         not exists(select 1 from public.quizz_engine_question where kind='numeric' and answer_value is null)),
   ('contenu','QCM : exactement 1 bonne réponse',
