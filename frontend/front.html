@@ -2498,7 +2498,8 @@ function recordAnswer(q,d,res,ci,chosen,elapsed){
   const num=d.kind==='numeric',cnum={kind:'numeric',value:res.correct_value,unit:res.unit||d.unit,tol:res.tolerance,mode:res.tolerance_mode};
   const im={img:d.img,imgAlt:d.imgAlt,eimg:res.explanation_image,ealt:res.explanation_image_alt};
   libContent[q.id]=num?{content:d.q,...im,...cnum,explanation:res.explanation}:{content:d.q,...im,answers:d.answers,correct:ci,explanation:res.explanation};
-  const gk=dkeyU(new Date());gami.days[gk]=(gami.days[gk]||0)+1;gami.xp_days[gk]=(gami.xp_days[gk]||0)+res.xp;gami.xp_total=res.total_xp;gami.xp_week=(gami.xp_week||0)+res.xp;
+  const gk=dkeyU(new Date());gami.days[gk]=(gami.days[gk]||0)+1;gami.xp_days[gk]=(gami.xp_days[gk]||0)+res.xp;gami.xp_total=(gami.xp_total||0)+(res.xp||0);   // pas res.total_xp : il ne contient pas le bonus des questions acceptées
+  gami.xp_week=(gami.xp_week||0)+res.xp;
   state.xp=(state.xp||0)+res.xp;
   state.answers.push({id:q.id,q:d.q,topic:q.topic,cat:q.cat,correct:!!res.correct,chosen,answers:d.answers,correctIdx:ci,explanation:res.explanation,...im,time:elapsed,xp:res.xp,num:num?cnum:null});
   state.timings.push(elapsed);
@@ -2966,7 +2967,7 @@ async function adminSubmit(e){
     if(prop){try{await rpc('inbox_resolve',{p_id:prop.id,p_status:'accepted',p_note:null});}catch(e){propWarn=' La proposition n’a pas pu être marquée « acceptée » : fais-le dans la boîte de réception ('+e.message+').';}}
     const back=admOrigin==='library';
     sparkBurst($a('adm-submit'));
-    if(prop){adminNew();admTab('inbox');ibCount();if(propWarn)ibMsg('Question publiée.'+propWarn,false);else ibMsg('Question publiée, proposition acceptée.',true);}
+    if(prop){adminNew();admTab('inbox');ibCount();if(propWarn)ibMsg('Question publiée.'+propWarn,false);else ibMsg('Question publiée, proposition acceptée (+50 XP pour l’auteur).',true);}
     else if(back){admOrigin=null;admKeep=false;showNav('library');}else{adminNew();showAdmFeedback(editing?'Question modifiée.':'Question ajoutée.',true);}
   }catch(err){showAdmFeedback('Erreur : '+(/image/.test(err.message)&&/column|schema cache|constraint/.test(err.message)?'images indisponibles : exécute supabase/add_quiz_images.sql dans le SQL Editor.':err.message),false);}
   finally{btn.disabled=false;if(btn.textContent==='Envoi en cours…')btn.textContent=label;admPreview();}
@@ -2985,7 +2986,7 @@ function renderContact(){
   const q=ct.tab==='question';
   $c('ct-question').style.display=q?'':'none';$c('ct-message').style.display=q?'none':'';
   $c('ct-h').innerHTML=q?'Propose une <span class="hl">question</span>':'Écris à l’<span class="hl">équipe</span>';
-  $c('ct-sub').textContent=q?'Une question te semble manquer ? Propose-la : un administrateur la relit, la corrige si besoin et la publie (5 envois maximum par 24 h).':'Signale un problème, pose une question sur l’application ou fais une suggestion. Les administrateurs lisent tout (5 envois maximum par 24 h).';
+  $c('ct-sub').textContent=q?'Une question te semble manquer ? Propose-la : un administrateur la relit, la corrige si besoin et la publie. Si elle est acceptée, tu gagnes de l’XP (5 envois maximum par 24 h).':'Signale un problème, pose une question sur l’application ou fais une suggestion. Les administrateurs lisent tout (5 envois maximum par 24 h).';
   $c('ct-back').style.display=ct.from==='library'?'':'none';
   $c('ct-themes').innerHTML=[...new Set(libAll().map(x=>x.topic).filter(Boolean))].sort().map(t=>`<option value="${libEsc(t)}">`).join('');
   ctSay('ct-qmsg','');ctKind();ctLetters();
@@ -3301,7 +3302,7 @@ function badgeCtx(){
   const cats=new Set(libAll().filter(q=>userProgress[q.id]).map(q=>q.cat));
   return {mastered:gami.mastered||0,answered:gami.answered||ps.length,streak:gami.streak||0,xp:gami.xp_total||0,grade:gradeOf(gami.xp_total).i,
     themesDone:[...themes.values()].filter(t=>t.n>=3&&t.ok===t.n).length,fixed:ps.filter(([,p])=>p.attempts>1&&p.correct).length,cats:cats.size,
-    hard:x.hard||0,night:!!x.night,weekend:!!x.weekend,run:x.best_run||0,marathon:x.marathon||0,dAny:!!x.daily_any,dPerf:!!x.daily_perfect,
+    hard:x.hard||0,night:!!x.night,weekend:!!x.weekend,run:x.best_run||0,marathon:x.marathon||0,dAny:!!x.daily_any,dPerf:!!x.daily_perfect,contrib:x.contrib||0,
     podium:localStorage.getItem('arb_podium_'+(currentUser?.email||''))==='1'};
 }
 // [id, nom, description, test, rareté (c/r/e/s), glyphe, indice (secrets)]
@@ -3330,6 +3331,7 @@ const BADGES=[
   ['weekend','Week-end warrior','Réponds un samedi et un dimanche de suite',c=>c.weekend,'s','rocket','Pas de repos le week-end…'],
   ['run10','Sans faute','10 bonnes réponses d’affilée',c=>c.run>=10,'s','gem','Une série parfaite…'],
   ['marathon','Marathon','30 réponses en une seule journée',c=>c.marathon>=30,'s','bolt','Un effort hors du commun…'],
+  ['author','Contributeur','Fais accepter une question par les admins',c=>c.contrib>=1,'s','bulb','Les meilleures questions viennent des joueurs…'],
   ['collect','Collectionneur','Débloque 15 blasons',c=>c.badges>=15,'s','key','Le vrai joueur les veut tous…']
 ];
 const BADGE_GLYPH={
