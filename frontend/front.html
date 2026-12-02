@@ -4108,7 +4108,7 @@ const hhmm=ms=>new Date(ms).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2
 function asOfLbl(ms){if(!ms)return '';if(ms%864e5===0)return new Date(ms).toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',timeZone:'UTC'});const d=new Date(ms),n=new Date(),dd=Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/864e5);return dd<=0?hhmm(ms):dd===1?'hier':d.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'});}
 function srcLbl(syms){const P=new Set();let t=0;syms.forEach(k=>{const s=S[k];if(!s||s.last==null)return;(s.derived?s.legs.map(l=>S[l]):[s]).forEach(x=>{if(x&&x.prov)P.add(PRV[x.prov]||x.prov);});if(s.asof)t=Math.max(t,s.asof);});
   return P.size?[...P].join(' · ')+(t?' · '+asOfLbl(t):''):'';}
-function setBadge(el){const tag=$('.wd-tag',el);if(!tag||(el.dataset.state&&el.dataset.state!=='ready'))return;const syms=[...new Set($$('[data-s]',el).map(x=>x.dataset.s))];tag.textContent=srcLbl(syms);tag.title=tag.textContent?'Source et heure de la dernière donnée. Cotations Yahoo différées d\'environ 15 min ; taux officiels quotidiens. Usage privé.':'';}
+function setBadge(el){const tag=$('.wd-tag',el);if(!tag||(el.dataset.state&&el.dataset.state!=='ready'))return;const wd=W[el.dataset.type];if(wd&&wd.src){tag.textContent=wd.src();tag.title='Lecture directe des API publiques des plateformes. Usage privé.';return;}const syms=[...new Set($$('[data-s]',el).map(x=>x.dataset.s))];tag.textContent=srcLbl(syms);tag.title=tag.textContent?'Source et heure de la dernière donnée. Cotations Yahoo différées d\'environ 15 min ; taux officiels quotidiens. Usage privé.':'';}
 const setBadges=()=>{if(grid)$$('.wd',grid).forEach(setBadge);};
 // En retard : plus de 20 min pendant la collecte (lun.-ven. 6 h-22 h UTC), 3 h le week-end, 10 h les nuits de semaine
 function isLate(at,now){const d=now.getUTCDay(),h=now.getUTCHours(),max=(d===0||d===6)?3*3600e3:(h>=6&&h<22)?(h===6?10*3600e3:20*60e3):10*3600e3;return now-at>max;}
@@ -4325,6 +4325,53 @@ const FNG_LBL=v=>v<25?'Peur extrême':v<45?'Peur':v<=55?'Neutre':v<=75?'Avidité
 W['crypto-fng']={t:'Fear & Greed crypto',f:'cr',w:4,h:3,mw:3,mh:3,live:1,d:'Indice d\'humeur du marché crypto, 0 (peur extrême) à 100 (avidité extrême), publié chaque jour par alternative.me. Clic : historique.',
   r:()=>{const s=S['CXG.FNG'];if(!s||!s.listed||s.last==null)return CX_SOON();const v=Math.round(s.last);
     return `<div class="cx-f"><div class="mk-big" data-open="CXG.FNG" style="cursor:pointer"><span class="mk-sc">${v}</span><span>${FNG_LBL(v)}</span></div><div class="mk-g"><i style="left:${v}%"></i></div><div class="mk-gl"><span>Peur</span><span>${s.open!=null?'Veille : '+Math.round(s.open):''}</span><span>Avidité</span></div><a class="cx-src" href="https://alternative.me/crypto/fear-and-greed-index/" target="_blank" rel="noopener noreferrer">Source : alternative.me, Crypto Fear &amp; Greed Index</a></div>`;}};
+// ── Dérivés crypto : lus directement par le navigateur chez OKX, Binance et Deribit (API publiques, sans clé) ──
+const DXA=['BTC','ETH','SOL'],DXN={BTC:'Bitcoin',ETH:'Ethereum',SOL:'Solana'},DXP={okx:'OKX',bin:'Binance',der:'Deribit'},DXI={BTC:'BTC',ETH:'ETH',SOL:'SOL_USDC'};
+const MON={JAN:0,FEB:1,MAR:2,APR:3,MAY:4,JUN:5,JUL:6,AUG:7,SEP:8,OCT:9,NOV:10,DEC:11};
+const DX={d:{fund:{},oi:{},fut:{},dvol:{}},at:0,done:0,busy:false,n:0,timer:0,
+  ensure(){if(!this.timer)this.timer=setInterval(()=>this.tick(),3000);if(!this.done&&!this.busy)setTimeout(()=>this.tick(),150);},
+  tick(){if(this.busy||!active()||!$$('.wd',grid).some(el=>W[el.dataset.type]&&W[el.dataset.type].dx))return;if(Date.now()-this.at<15000)return;this.at=Date.now();this.poll(this.n++);},
+  async poll(n){this.busy=true;const ts=Date.now(),D=this.d,jobs=[],get=async u=>{const r=await fetch(u);if(!r.ok)throw new Error(r.status);return r.json();},dr='https://www.deribit.com/api/v2/public/';
+    DXA.forEach(a=>{
+      jobs.push(get(`https://www.okx.com/api/v5/public/funding-rate?instId=${a}-USDT-SWAP`).then(j=>{D.fund[a+'.okx']={r:+j.data[0].fundingRate,ts};}));
+      jobs.push(get(`https://www.okx.com/api/v5/public/open-interest?instType=SWAP&instId=${a}-USDT-SWAP`).then(j=>{D.oi[a+'.okx']={v:+j.data[0].oiUsd,ts};}));
+      jobs.push(get(`https://fapi.binance.com/fapi/v1/premiumIndex?symbol=${a}USDT`).then(async j=>{D.fund[a+'.bin']={r:+j.lastFundingRate,ts};const o=await get(`https://fapi.binance.com/fapi/v1/openInterest?symbol=${a}USDT`);D.oi[a+'.bin']={v:+o.openInterest*+j.markPrice,ts};}));
+      jobs.push(get(`${dr}ticker?instrument_name=${DXI[a]}-PERPETUAL`).then(j=>{const x=j.result;D.fund[a+'.der']={r:+x.funding_8h,ts};D.oi[a+'.der']={v:a==='SOL'?x.open_interest*x.mark_price:+x.open_interest,ts};}));});
+    if(n%2===0)['BTC','ETH','USDC'].forEach(cur=>jobs.push(get(`${dr}get_book_summary_by_currency?currency=${cur}&kind=future`).then(j=>{const by={};
+      j.result.forEach(x=>{const m=x.instrument_name.match(/^(BTC|ETH|SOL)(_USDC)?-(\d{1,2})([A-Z]{3})(\d{2})$/);if(!m||(cur==='USDC')!==(m[1]==='SOL'))return;
+        (by[m[1]]=by[m[1]]||[]).push({exp:Date.UTC(2000+ +m[5],MON[m[4]],+m[3],8),mark:x.mark_price,idx:x.estimated_delivery_price,oi:m[1]==='SOL'?x.open_interest*x.mark_price:x.open_interest});});
+      Object.keys(by).forEach(a=>{D.fut[a]={rows:by[a].sort((p,q)=>p.exp-q.exp),ts};});})));
+    if(n%6===0)['BTC','ETH'].forEach(a=>jobs.push(get(`${dr}get_volatility_index_data?currency=${a}&start_timestamp=${ts-7*864e5}&end_timestamp=${ts}&resolution=3600`).then(j=>{const d=j.result.data;if(d&&d.length>25)D.dvol[a]={t:d.map(r=>r[0]),v:d.map(r=>r[4]),ts};})));
+    await Promise.allSettled(jobs);this.busy=false;this.done=Date.now();this.paint();},
+  paint(){if(!grid)return;$$('.wd',grid).forEach(el=>{const d=W[el.dataset.type];if(d&&d.dx&&(!el.dataset.state||el.dataset.state==='ready'))showState(el,'ready');});}};
+const dxOk=o=>o&&Date.now()-o.ts<90000;
+const DXWAIT=()=>'<div class="wd-empty">Connexion aux plateformes (OKX, Binance, Deribit)…</div>';
+const dxSrc=()=>'OKX · Binance · Deribit · direct'+(DX.done?' · '+new Date(DX.done).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'');
+const dxCol=x=>x>0?'var(--green)':x<0?'var(--red)':'inherit',dxPct=(x,d=2)=>(x>0?'+':'')+fr(x,d)+' %';
+const dxUsd=v=>v>=1e9?fr(v/1e9,2)+' Md$':fr(v/1e6,0)+' M$';
+const DXNA='<td class="mut" title="Plateforme indisponible ou bloquée depuis ton réseau">indisp.</td>';
+W['crypto-funding']={t:'Funding des perpétuels',f:'cr',w:6,h:4,mw:4,mh:3,dx:1,nodata:1,src:dxSrc,d:'Taux de financement (funding) des perpétuels BTC, ETH, SOL sur OKX, Binance et Deribit, annualisé (taux 8 h × 3 × 365) ; taux 8 h dessous. Positif : les acheteurs paient les vendeurs. Lecture directe des plateformes.',
+  r:()=>{DX.ensure();const D=DX.d;if(!DXA.some(a=>Object.keys(DXP).some(p=>dxOk(D.fund[a+'.'+p]))))return DXWAIT();
+    return tableOf(['Crypto',...Object.values(DXP),'Écart'],DXA.map(a=>{const v=Object.keys(DXP).map(p=>D.fund[a+'.'+p]).map(o=>dxOk(o)?o.r:null),an=v.filter(x=>x!=null).map(x=>x*1095*100);
+      return `<tr><td class="nm">${DXN[a]}<span class="tk">${a}</span></td>${v.map(x=>x==null?DXNA:`<td style="color:${dxCol(x)}">${dxPct(x*1095*100,1)}<div style="font-size:11px;font-weight:400;color:var(--text3)">${fr(x*100,4)} % / 8 h</div></td>`).join('')}<td class="mut">${an.length>1?fr(Math.max(...an)-Math.min(...an),1)+' pts':'—'}</td></tr>`;}).join(''))+'<div class="wd-sub" style="padding:8px 10px;color:var(--text3);font-size:12px">Un écart élevé entre plateformes signale une tension ou une opportunité d\'arbitrage de funding.</div>';}};
+W['crypto-oi']={t:'Open interest des perpétuels',f:'cr',w:6,h:4,mw:4,mh:3,dx:1,nodata:1,src:dxSrc,d:'Positions ouvertes sur les perpétuels BTC, ETH, SOL (valeur en dollars) sur OKX, Binance et Deribit, avec le total.',
+  r:()=>{DX.ensure();const D=DX.d;if(!DXA.some(a=>Object.keys(DXP).some(p=>dxOk(D.oi[a+'.'+p]))))return DXWAIT();
+    return tableOf(['Crypto',...Object.values(DXP),'Total'],DXA.map(a=>{const v=Object.keys(DXP).map(p=>D.oi[a+'.'+p]).map(o=>dxOk(o)?o.v:null),t=v.filter(x=>x!=null);
+      return `<tr><td class="nm">${DXN[a]}<span class="tk">${a}</span></td>${v.map(x=>x==null?DXNA:`<td>${dxUsd(x)}</td>`).join('')}<td class="nm">${t.length?dxUsd(t.reduce((s,x)=>s+x,0)):'—'}</td></tr>`;}).join(''));}};
+const dxDate=ms=>new Date(ms).toLocaleDateString('fr-FR',{day:'2-digit',month:'short',year:'2-digit'});
+W['crypto-futures']={t:'Futures datés & base',f:'cr',w:7,h:8,mw:5,mh:5,dx:1,nodata:1,src:()=>'Deribit · direct'+(DX.done?' · '+new Date(DX.done).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):''),
+  d:'Courbe des futures à échéance fixe (Deribit) : prix, base par rapport au spot et base annualisée = (futures / indice − 1) × 365 / jours restants, soit le rendement d\'un « cash and carry ». BTC, ETH ou SOL.',cfg:()=>({asset:'BTC'}),
+  r:it=>{DX.ensure();const a=DXA.includes(it.cfg.asset)?it.cfg.asset:'BTC',F=DX.d.fut[a],seg=`<div class="dseg sm" style="margin:2px 0 8px">${DXA.map(x=>`<button data-dxa="${x}" class="${x===a?'on':''}">${x}</button>`).join('')}</div>`;
+    if(!dxOk(F))return seg+DXWAIT();const now=Date.now(),rows=F.rows.filter(r=>r.exp>now+864e5&&r.idx>0).map(r=>{const days=(r.exp-now)/864e5,base=(r.mark/r.idx-1)*100;return {...r,days,base,ann:days>=1?base*365/days:null};});
+    if(!rows.length)return seg+DXWAIT();const pts=rows.filter(r=>r.ann!=null);let ch='';
+    if(pts.length>1){const pick=[0,1,2,3,4].map(i=>pts[Math.round(i*(pts.length-1)/4)]);ch='<div class="dd-chart" style="padding:6px 0 0">'+chartSvg([{n:'Base annualisée (%)',v:pts.map(r=>r.ann),c:COL[0],pts:1}],pick.map(r=>dxDate(r.exp)),1,true).svg+'</div>';}
+    return seg+tableOf(['Échéance','Jours','Prix','Base','Annualisée','OI'],rows.map(r=>`<tr><td class="nm">${dxDate(r.exp)}</td><td>${fr(r.days,r.days<10?1:0)}</td><td>${fr(r.mark,a==='SOL'?2:1)}</td><td style="color:${dxCol(r.base)}">${dxPct(r.base,2)}</td><td style="color:${dxCol(r.ann)}">${r.ann==null?'—':dxPct(r.ann,1)}</td><td>${dxUsd(r.oi)}</td></tr>`).join(''))+ch;}};
+W['crypto-dvol']={t:'Volatilité implicite DVOL',f:'cr',w:5,h:8,mw:4,mh:4,dx:1,nodata:1,src:()=>'Deribit · direct'+(DX.done?' · '+new Date(DX.done).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):''),
+  d:'DVOL de Deribit : volatilité implicite à 30 jours des options Bitcoin et Ethereum (l\'équivalent crypto du VIX), avec 7 jours d\'historique horaire. Pas de DVOL pour SOL.',
+  r:()=>{DX.ensure();const D=DX.d;if(!dxOk(D.dvol.BTC)&&!dxOk(D.dvol.ETH))return DXWAIT();
+    return '<div style="display:grid;grid-template-columns:1fr;gap:18px">'+['BTC','ETH'].map(a=>{const o=D.dvol[a];if(!dxOk(o))return `<div class="cx-k"><span>DVOL ${DXN[a]}</span><b>—</b><em>indisponible</em></div>`;
+      const n=o.v.length,last=o.v[n-1],d24=last-o.v[n-25],lb=[0,1,2,3,4].map(i=>new Date(o.t[Math.round(i*(n-1)/4)]).toLocaleDateString('fr-FR',{day:'2-digit',month:'short'}));
+      return `<div><div class="cx-k"><span>DVOL ${DXN[a]}</span><b>${fr(last,1)}</b><em><span style="color:${dxCol(d24)}">${d24>0?'+':''}${fr(d24,1)} pts sur 24 h</span></em></div><div class="dd-chart" style="padding:4px 0 0">${chartSvg([{n:'DVOL',v:o.v,c:a==='BTC'?'#ff8a3d':'#4d9bff'}],lb,1,true).svg}</div></div>`;}).join('')+'</div>';}};
 Object.values(W).forEach(d=>{if(d.cands)d.pick=1;});
 
 // ── Modèles de pages ──
@@ -4332,6 +4379,7 @@ const TPL={
  start:{name:'Mon espace',items:[['watchlist',0,0,4,6],['indices',4,0,8,6],['govies',0,6,12,6],['fx-matrix',0,12,6,5],['heatmap',6,12,6,5]]},
  actions:{name:'Actions',items:[['heatmap',0,0,6,6],['indices',6,0,6,6],['watchlist',0,6,4,5],['corr',4,6,5,5],['movers',9,6,3,5],['econ-calendar',0,11,6,4],['news',6,11,6,4,{topics:['Marchés','Macro']}]]},
  crypto:{name:'Crypto',items:[['crypto-global',0,0,8,3],['crypto-fng',8,0,4,3],['crypto-prices',0,3,7,6],['crypto-heat',7,3,5,6],['news',0,9,7,5,{topics:['Crypto']}],['corr',7,9,5,5,{syms:['CX.BTC','CX.ETH','CX.SOL','IDX.SPX','IDX.NDX','CMD.GOLD']}]]},
+ cryptoderiv:{name:'Crypto dérivés',items:[['crypto-funding',0,0,6,4],['crypto-oi',6,0,6,4],['crypto-futures',0,4,7,8],['crypto-dvol',7,4,5,8]]},
  macro:{name:'Macro',items:[['govies',0,0,12,6],['fx-matrix',0,6,6,5],['commodities',6,6,6,5],['swap-ois',0,11,6,4],['breakevens',6,11,6,3],['policy-rates',6,14,6,3],['credit',0,15,4,4],['vol',4,15,4,4],['quiz-market',8,17,4,3]]}
 };
 function mkItem(type,x,y,w,h,cfg){const d=W[type];return {uid:uid(type),type,x:x||0,y:y==null?9999:y,w:w||d.w,h:h||d.h,cfg:Object.assign(d.cfg?d.cfg():{},cfg||{})};}
@@ -4653,7 +4701,7 @@ function bind(){
   $('#dash-pages').addEventListener('click',e=>{
     const m=e.target.closest('[data-pg-menu]');if(m){if(pop&&pop._anchor===m){closePop();return;}pageMenu(m);e.stopPropagation();return;}
     if(e.target.closest('input'))return;
-    const np=e.target.closest('[data-pg-new]');if(np){if(pop&&pop._anchor===np){closePop();return;}if(!isPro()&&st.pages.length>=LIM.pages){upsell(`${LIM.pages} page`);return;}popAt(np,'<button data-n="">Page vide</button><button data-n="start">Modèle de départ (5 widgets)</button><button data-n="actions">Modèle Actions</button><button data-n="macro">Modèle Macro / cross-asset</button><button data-n="crypto">Modèle Crypto</button>','menu').onclick=ev=>{const b=ev.target.closest('[data-n]');if(!b)return;closePop();newPage(b.dataset.n||null);};return;}
+    const np=e.target.closest('[data-pg-new]');if(np){if(pop&&pop._anchor===np){closePop();return;}if(!isPro()&&st.pages.length>=LIM.pages){upsell(`${LIM.pages} page`);return;}popAt(np,'<button data-n="">Page vide</button><button data-n="start">Modèle de départ (5 widgets)</button><button data-n="actions">Modèle Actions</button><button data-n="macro">Modèle Macro / cross-asset</button><button data-n="crypto">Modèle Crypto</button><button data-n="cryptoderiv">Modèle Crypto dérivés</button>','menu').onclick=ev=>{const b=ev.target.closest('[data-n]');if(!b)return;closePop();newPage(b.dataset.n||null);};return;}
     const b=e.target.closest('[data-pg]');if(b&&b.dataset.pg!==st.active){st.active=b.dataset.pg;save();renderPage();}
   });
   $('#dash-pages').addEventListener('dblclick',e=>{const b=e.target.closest('[data-pg]');if(b&&!e.target.closest('input'))renamePage(b.dataset.pg);});
@@ -4671,6 +4719,7 @@ function bind(){
   document.addEventListener('click',e=>{const o=e.target.closest('#page-app [data-open]');if(!o||editing||e.target.closest('#dash-detail,[data-rm],button,select,input'))return;openInstrument(o.dataset.open);});
   grid.addEventListener('change',e=>{const sl=e.target.closest('[data-sel]');if(!sl)return;const el=sl.closest('.wd'),it=itOf(el);it.cfg.index=sl.value;save();el.dataset.sz='';showState(el,'ready');});
   grid.addEventListener('click',e=>{
+    const da=e.target.closest('[data-dxa]');if(da){const el=da.closest('.wd'),it=itOf(el);if(it){it.cfg.asset=da.dataset.dxa;save();showState(el,'ready');}return;}
     const gm=e.target.closest('[data-gm]');if(gm){govMode=gm.dataset.gm;const el=gm.closest('.wd');showState(el,'ready');return;}
     const rm=e.target.closest('[data-rm]');if(rm){const el=rm.closest('.wd'),it=itOf(el),d=W[it.type];if(d.rm)d.rm(it,rm.dataset.rm);else it.cfg.syms=(it.cfg.syms||[]).filter(s=>s!==rm.dataset.rm);if(it.cfg.added>0)it.cfg.added--;save();showState(el,'ready');e.stopPropagation();return;}
     const qz=e.target.closest('[data-quiz]');if(qz){quizFor(qz.dataset.quiz,+qz.dataset.n||0);return;}
