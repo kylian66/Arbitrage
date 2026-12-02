@@ -17,7 +17,7 @@
 import argparse, json, os, pathlib, sys, time, datetime as dt, urllib.request, urllib.error, urllib.parse
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import universe
-from providers import yahoo, official, rss, finnhub, marketaux, faireconomy, tag, crypto
+from providers import yahoo, official, rss, finnhub, marketaux, faireconomy, tag, crypto, chain
 from providers.http import Blocked
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -295,6 +295,40 @@ def cmd_crypto(a, db=None):
     if news: db.upsert('market_news', news, 'id')
     db.status('coingecko', bool(coins), errs[0] if errs else None, len(quotes), len(errs))
 
+def cmd_onchain(a, db=None):
+    """Réseau Bitcoin (mempool.space), DeFi (DefiLlama) et liste des ETF crypto → tables market_*. Chaque source échoue séparément."""
+    db = db or (DB() if a.write else None); now = dt.datetime.now(dt.timezone.utc).isoformat()
+    syms, quotes, funds, hist, errs = [], [], [], [], []
+    def put(s, name, provider, last, prev, data=None, hs=None):
+        syms.append(dict(sym=s, provider=provider, ticker=s, kind='px', name=name, active=True))
+        quotes.append(dict(sym=s, last=last, prev_close=prev, open=prev, hi=None, lo=None, state='REGULAR', src_ts=now, ts=now))
+        if data: funds.append(dict(sym=s, data=data, ts=now))
+        for per, (t, v) in (hs or {}).items(): hist.append(dict(sym=s, per=per, t=t, v=v, ts=now))
+    btc = {}
+    try: btc = chain.bitcoin()
+    except Exception as e: errs.append(('mempool', str(e)[:60]))
+    if 'hash' in btc: put('CXN.HASH', 'Hashrate Bitcoin (EH/s)', 'mempool', btc['hash'][0], btc['hash'][1], hs=btc['hash'][2])
+    if 'diff' in btc: put('CXN.DIFF', 'Difficulté Bitcoin (T)', 'mempool', btc['diff'][0], btc['diff'][1], btc['diff'][2])
+    if 'fee' in btc: put('CXN.FEE', 'Frais Bitcoin (sat/vB)', 'mempool', btc['fee'][0], None, btc['fee'][1])
+    if 'memp' in btc: put('CXN.MEMP', 'Mempool Bitcoin (transactions)', 'mempool', btc['memp'][0], None, btc['memp'][1])
+    df = {}
+    try: df = chain.defi()
+    except Exception as e: errs.append(('defillama', str(e)[:60]))
+    if 'tvl' in df: put('DFL.TVL', 'TVL DeFi totale', 'defillama', df['tvl'][0], df['tvl'][1], {'chains': [[n, round(v, 3)] for n, v in df.get('chains', [])]}, df['tvl'][2])
+    if 'stable' in df: put('DFL.STB', 'Capitalisation des stablecoins', 'defillama', df['stable'][0], df['stable'][1],
+                            {'top': [[s, round(v, 3), d1 and round(d1, 3), d7 and round(d7, 3)] for s, v, d1, d7 in df.get('top', [])]}, df['stable'][2])
+    etfs = [dict(sym='ETF.' + t, provider='yahoo', ticker=t, kind='px', name=n, active=True) for t, n in chain.ETFS]
+    print(f'onchain : {len(quotes)} indicateurs, {len(hist)} séries, {len(etfs)} ETF ;', len(errs), 'erreurs', errs[:3])
+    if not a.write:
+        for r in quotes: print(' ', r['sym'], r['last'], r['prev_close'])
+        for r in funds: print(' ', r['sym'], str(r['data'])[:140])
+        return
+    db.upsert('market_symbols', etfs + syms, 'sym')
+    if quotes: db.upsert('market_quotes', quotes, 'sym')
+    if funds: db.upsert('market_fundamentals', funds, 'sym')
+    if hist: db.upsert('market_hist', hist, 'sym,per')
+    db.status('onchain', bool(quotes), errs[0] if errs else None, len(quotes), len(errs))
+
 def cmd_fundamentals(a, db=None, limit=None):
     """Fondamentaux des actions (Yahoo) → market_fundamentals ; complète market_symbols.domain si absent."""
     db = db or (DB() if a.write else None); syms = [s for s in active_symbols(db, 'yahoo') if s['sym'].startswith('EQ.')]
@@ -371,6 +405,9 @@ def cmd_tick(a):
     if stale('coingecko', 9, tried):
         try: cmd_crypto(a, db)
         except SystemExit as e: print('crypto ignorée :', e)
+    if stale('onchain', 55, tried):
+        try: cmd_onchain(a, db)
+        except SystemExit as e: print('on-chain ignoré :', e)
     if stale('news_yahoo', 25):
         try: cmd_news_market(a, db)
         except SystemExit as e: print('actualités de marché ignorées :', e)
@@ -399,7 +436,7 @@ def cmd_run(a):
         time.sleep(max(30, wait - (time.time() - t0)))
 
 if __name__ == '__main__':
-    p = argparse.ArgumentParser(); p.add_argument('cmd', choices=['verify','seed','crypto','new_symbols','quotes','hist','yields','news','fundamentals','hist_official','news_market','news_finnhub','news_marketaux','calendar','tick','run'])
+    p = argparse.ArgumentParser(); p.add_argument('cmd', choices=['verify','seed','crypto','onchain','new_symbols','quotes','hist','yields','news','fundamentals','hist_official','news_market','news_finnhub','news_marketaux','calendar','tick','run'])
     p.add_argument('--only', default='')
     p.add_argument('--write', action='store_true'); p.add_argument('--pers', default='1J,1S,1M,3M,1A,5A'); a = p.parse_args()
     globals()['cmd_' + a.cmd](a)
