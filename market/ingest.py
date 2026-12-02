@@ -280,7 +280,7 @@ def cmd_crypto(a, db=None):
                 if len(part) > 1: hist.append(dict(sym='CXG.FNG', per=per, t=[t for t, _ in part], v=[v for _, v in part], ts=now))
     except Exception as e: errs.append(('fear & greed', str(e)[:60]))
     news = rss.fetch(feeds=rss.CRYPTO_FEEDS, headers=crypto.UA)
-    errs += [('rss', i['_error'][:60]) for i in news if '_error' in i]; news = [i for i in news if '_error' not in i]
+    errs += [('rss', i['_error'][:60]) for i in news if '_error' in i]; news = crypto.attach([i for i in news if '_error' not in i], coins)
     print(f'crypto : {len(coins)} cryptos, {len(quotes) - len(coins)} agrégats, {len(news)} titres ;', len(errs), 'erreurs', errs[:3])
     if not a.write:
         for r in quotes[:3] + quotes[-5:]: print(' ', r['sym'], r['last'], r['prev_close'])
