@@ -8,7 +8,7 @@ const J=(o,s=200)=>new Response(JSON.stringify(o),{status:s,headers:{'Content-Ty
 const of=window.fetch;window.__calls=[];
 window.__ws=[];window.WebSocket=class{constructor(url){this.url=url;this.readyState=0;this.sent=[];window.__ws.push(this);setTimeout(()=>{this.readyState=1;this.onopen&&this.onopen();},20);}send(m){this.sent.push(m);}close(){this.readyState=3;}};
 window.fetch=async(u,op)=>{u=String(u);
- if(u.includes('okx.com')){window.__okx=(window.__okx||[]);window.__okx.push(u);if(u.includes('candles'))return J({data:Array.from({length:40},(_,i)=>[String(1700000000000+(39-i)*86400000),'1','1','1',String(100+39-i)])});return J({data:[]});}
+ if(u.includes('okx.com')){window.__okx=(window.__okx||[]);window.__okx.push(u);if(u.includes('candles')){const base=Math.floor(Date.now()/60000)*60000;return J({data:Array.from({length:40},(_,i)=>[String(base-i*60000),'100','110','90',String(100+(i%5)),'5','500','500',i?'1':'0'])});}return J({data:[]});}
  if(!u.includes('/rest/v1/'))return of(u,op);
  const p=u.split('/rest/v1/')[1],body=op?.body?JSON.parse(op.body):{};window.__calls.push((op?.method||'GET')+' '+p.slice(0,60));
  if(p.startsWith('quizz_engine_question?select')){if(p.includes('content'))return J({message:'permission denied for column content'},403);return J(DB.q.map(q=>({id:q.id,title:q.title,difficulty:q.difficulty,is_premium:false,created_at:q.created_at,kind:q.kind||'mcq',unit:q.unit||'',companies:q.companies,jobs:q.jobs,desks:q.desks,category:{slug:q.cat},theme:{name:q.theme}})));}
@@ -42,10 +42,10 @@ window.fetch=async(u,op)=>{u=String(u);
   if(p.startsWith('market_hist')){const t=[],v=[];for(let i=0;i<30;i++){t.push(1700000000+i*86400);v.push(100+i);}return J([{t,v}]);}
   if(p.startsWith('market_events')){const at=h=>new Date(Date.now()+h*3600e3).toISOString(),ev=(id,h,country,title,imp)=>({id,at:at(h),country,title,imp,prev:'1.0%',fcst:'1.2%',actual:null});
     return J([ev(9,-2,'US','Évènement test passé',2),ev(1,1,'US','Évènement test US',3),ev(2,2,'EU','German Évènement test',2),ev(8,.5,'AU','Évènement test AU',3),ev(3,3,'JP','Évènement test JP',3),ev(4,4,'ALL','Évènement test mondial',2)]);}
-  if(p.startsWith('market_news')){const bc=/tag=eq\.Banques/.test(decodeURIComponent(p)),ALL=[{id:'n1',ts:new Date(Date.now()-3600e3).toISOString(),title:'Titre test',url:'https://example.com/a',src:'BCE',tag:'Banques centrales',imp:2,sym:null},{id:'n2',ts:new Date(Date.now()-60e3).toISOString(),title:'Titre marché récent',url:'https://example.com/b',src:'Yahoo Finance',tag:'Marchés',imp:1,sym:'EQ.AAPL'},...Array.from({length:30},(_,i)=>({id:'f'+i,ts:new Date(Date.now()-(120+i)*1e3).toISOString(),title:'Flot '+i,url:'https://example.com/f'+i,src:i%2?'Yahoo':'Yahoo Finance Video',tag:'Marchés',imp:1,sym:null})),
-    {id:'bc2',ts:new Date(Date.now()-20*3600e3).toISOString(),title:'Discours ancien',url:'https://example.com/c',src:'Fed',tag:'Banques centrales',imp:1,sym:null}];
-    ALL.push({id:'cx1',ts:new Date(Date.now()-30e3).toISOString(),title:'Titre crypto test',url:'https://example.com/cx',src:'CoinDesk',tag:'Crypto',imp:1,sym:null});
-    const want=(decodeURIComponent(p).match(/tag=eq\.([^&]+)/)||[])[1];return J(ALL.filter(n=>want?n.tag===want:(n.tag==='Banques centrales')===bc).sort((a,b)=>b.ts.localeCompare(a.ts)));}
+  if(p.startsWith('market_news')){const bc=/tag=eq\.Macro/.test(decodeURIComponent(p)),ALL=[{id:'n1',ts:new Date(Date.now()-3600e3).toISOString(),title:'Titre test',url:'https://example.com/a',src:'BCE',tag:'Macro',imp:2,sym:null},{id:'n2',ts:new Date(Date.now()-60e3).toISOString(),title:'Titre marché récent',url:'https://example.com/b',src:'Yahoo Finance',tag:'Marchés',imp:1,sym:'EQ.AAPL'},...Array.from({length:30},(_,i)=>({id:'f'+i,ts:new Date(Date.now()-(120+i)*1e3).toISOString(),title:'Flot '+i,url:'https://example.com/f'+i,src:i%2?'Yahoo':'Yahoo Finance Video',tag:'Marchés',imp:1,sym:null})),
+    {id:'bc2',ts:new Date(Date.now()-20*3600e3).toISOString(),title:'Discours ancien',url:'https://example.com/c',src:'Fed',tag:'Macro',imp:1,sym:null}];
+    ALL.push({id:'cx1',ts:new Date(Date.now()-30e3).toISOString(),title:'Titre crypto test',url:'https://example.com/cx',src:'CoinDesk',tag:'Crypto',imp:1,sym:'CX.BTC'});
+    const want=(decodeURIComponent(p).match(/tag=eq\.([^&]+)/)||[])[1];return J(ALL.filter(n=>want?n.tag===want:(n.tag==='Macro')===bc).sort((a,b)=>b.ts.localeCompare(a.ts)));}
   if(p.startsWith('market_fundamentals'))return J([{sym:'EQ.AAPL',data:{mcap:1234.5,pe:30.1,yield:.5,hi52:210,lo52:150,ccy:'USD'}},{sym:'EQ.MSFT',data:{mcap:900,ccy:'USD'}},{sym:'EQ.NVDA',data:{mcap:700,ccy:'USD'}},{sym:'EQ.AMZN',data:{mcap:500,ccy:'USD'}},{sym:'EQ.MC',data:{mcap:300,ccy:'EUR'}}]);
   return J([]);}
  return of(u,op);};

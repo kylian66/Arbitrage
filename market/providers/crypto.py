@@ -46,6 +46,22 @@ def coins():
     return parse_coins(_gecko('/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=100&price_change_percentage=7d'))
 
 
+def attach(items, coins):
+    """Rattache un titre à une crypto du top 50 s'il la nomme (nom propre ou ticker de 3 lettres et plus, casse respectée) ; sinon sym = None.
+    Le nom le plus long l'emporte (« Bitcoin Cash » avant « Bitcoin »), puis la première mention du titre."""
+    pats = []
+    for c in coins:
+        tk = c['sym'][3:]; words = [c['name']] + ([tk] if len(tk) >= 3 else [])
+        pats += [(len(w), re.compile(r'(?<![\w&])' + re.escape(w) + r'(?![\w&])'), c['sym']) for w in words if w]
+    for it in items:
+        best = None
+        for ln, rx, sym in pats:
+            m = rx.search(it['title'])
+            if m and (best is None or ln > best[0] or (ln == best[0] and m.start() < best[1])): best = (ln, m.start(), sym)
+        it['sym'] = best[2] if best else None
+    return items
+
+
 def parse_global(raw):
     """→ {symbole: (nom, valeur, valeur de la veille ou None)}. Montants en milliards de dollars."""
     d = raw.get('data') or {}

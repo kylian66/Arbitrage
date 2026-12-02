@@ -3,13 +3,17 @@ import hashlib, datetime as dt, xml.etree.ElementTree as ET
 from email.utils import parsedate_to_datetime
 from .http import get
 FEEDS = [
-  ('BCE',   'https://www.ecb.europa.eu/rss/press.xml',  'Banques centrales', 2),
-  ('Fed',   'https://www.federalreserve.gov/feeds/press_all.xml', 'Banques centrales', 2),
-  ('BoE',   'https://www.bankofengland.co.uk/rss/news', 'Banques centrales', 2),
-  ('Fed (discours)', 'https://www.federalreserve.gov/feeds/speeches.xml', 'Banques centrales', 1),
-  ('BRI (discours)', 'https://www.bis.org/doclist/cbspeeches.rss', 'Banques centrales', 1),
+  ('BCE',   'https://www.ecb.europa.eu/rss/press.xml',  'Macro', 2),
+  ('Fed',   'https://www.federalreserve.gov/feeds/press_all.xml', 'Macro', 2),
+  ('BoE',   'https://www.bankofengland.co.uk/rss/news', 'Macro', 2),
+  ('Fed (discours)', 'https://www.federalreserve.gov/feeds/speeches.xml', 'Macro', 1),
+  ('BRI (discours)', 'https://www.bis.org/doclist/cbspeeches.rss', 'Macro', 1),
+  ('BCE (blog)', 'https://www.ecb.europa.eu/rss/blog.html', 'Macro', 1),
+  ('Banque du Canada', 'https://www.bankofcanada.ca/content_type/press-releases/feed/', 'Macro', 2),
+  ('BoJ', 'https://www.boj.or.jp/en/rss/whatsnew.xml', 'Macro', 1),
 ]
-CRYPTO_FEEDS = [('CoinDesk', 'https://www.coindesk.com/arc/outboundfeeds/rss/', 'Crypto', 1)]
+CRYPTO_FEEDS = [('CoinDesk', 'https://www.coindesk.com/arc/outboundfeeds/rss/', 'Crypto', 1), ('Cointelegraph', 'https://cointelegraph.com/rss', 'Crypto', 1),
+                ('Decrypt', 'https://decrypt.co/feed', 'Crypto', 1), ('The Block', 'https://www.theblock.co/rss.xml', 'Crypto', 1)]
 def _ts(s):
     try: return parsedate_to_datetime(s).astimezone(dt.timezone.utc)
     except Exception:
