@@ -660,6 +660,41 @@
   .lib-go:hover{background:transparent;color:#fff;} .lib-go:disabled{background:#19191C;border-color:var(--border);color:var(--text3);cursor:not-allowed;}
   .lib-fbtn{display:none;height:38px;padding:0 16px;align-items:center;gap:8px;border-radius:999px;border:1px solid var(--border2);background:transparent;color:#fff;font-family:var(--font);font-size:14px;font-weight:600;cursor:pointer;}
   .lib-chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;}
+  .ib-n{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;margin-left:7px;border-radius:9px;background:linear-gradient(135deg,#8f5cff,#ff8a3d);color:#fff;font-size:11px;font-weight:700;font-family:var(--font);} .ib-n:empty{display:none;}
+  .ib-dot{position:absolute;top:-1px;right:-1px;width:11px;height:11px;border-radius:50%;background:linear-gradient(135deg,#8f5cff,#ff8a3d);border:2px solid #000;pointer-events:none;}
+  .ct-form{max-width:760px;display:flex;flex-direction:column;gap:14px;}
+  .ct-letter{flex-shrink:0;width:34px;height:34px;margin-top:2px;border-radius:10px;border:1.5px solid var(--border2);background:transparent;color:var(--text2);font-family:var(--font);font-size:13.5px;font-weight:600;cursor:pointer;transition:all .15s;} .ct-letter:hover{border-color:#fff;color:#fff;} .ct-letter.on{background:var(--green);border-color:var(--green);color:#000;}
+  .ct-about{font-size:13.5px;color:var(--text2);margin:-2px 0 10px;padding:8px 12px;border:1px solid var(--border);border-radius:10px;}
+  .ct-rep{background:none;border:0;padding:0;margin-top:12px;color:var(--text2);font-size:13px;cursor:pointer;text-decoration:underline;} .ct-rep:hover{color:#fff;}
+  #ct-modal{position:fixed;inset:0;z-index:270;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.66);backdrop-filter:blur(6px);} #ct-modal.on{display:flex;} .ct-card{width:min(480px,100%);background:#19191C;border:1px solid var(--border2);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:12px;} .ct-card h3{margin:0;color:#fff;font-size:18px;font-weight:600;letter-spacing:-.02em;}
+  .ib-f{margin-bottom:14px;} .ib-list{display:flex;flex-direction:column;gap:10px;}
+  .ib-item{background:#19191C;border:1px solid var(--border);border-radius:14px;overflow:hidden;} .ib-item.st-new{border-color:var(--border2);}
+  .ib-h{display:flex;align-items:center;gap:12px;padding:13px 16px;cursor:pointer;} .ib-h:hover{background:rgba(255,255,255,.03);}
+  .ib-ic{width:30px;height:30px;border-radius:50%;background:#232327;display:inline-flex;align-items:center;justify-content:center;color:#fff;flex:none;}
+  .ib-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;} .ib-t b{color:#fff;font-weight:500;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .ib-t small{color:var(--text2);font-size:12.5px;}
+  .ib-st{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--text2);border:1px solid var(--border-mid);border-radius:999px;padding:3px 9px;flex:none;} .st-new .ib-st{color:#fff;border-color:#fff;} .st-accepted .ib-st{color:var(--green);border-color:var(--green);} .st-rejected .ib-st{color:var(--red);border-color:var(--red);}
+  .ib-b{display:none;padding:4px 18px 18px;border-top:1px solid var(--border);} .ib-item.open .ib-b{display:block;}
+  .ib-meta{font-size:12.5px;color:var(--text2);margin:12px 0 8px;} .ib-text{white-space:pre-wrap;color:#fff;font-size:14.5px;line-height:1.55;margin-bottom:10px;overflow-wrap:anywhere;}
+  .ib-ans{display:flex;gap:10px;align-items:flex-start;padding:8px 12px;margin:6px 0;border:1px solid var(--border);border-radius:10px;font-size:14px;color:var(--text);} .ib-ans b{color:var(--text2);width:16px;flex:none;} .ib-ans.ok{border-color:var(--green);} .ib-ans.ok b{color:var(--green);}
+  .ib-cm{margin:12px 0;padding:10px 12px;border-left:2px solid var(--border2);color:var(--text);font-size:13.5px;white-space:pre-wrap;overflow-wrap:anywhere;} .ib-cm b{display:block;color:var(--text2);font-weight:500;font-size:12px;margin-bottom:3px;}
+  .ib-ctx{font-size:13.5px;color:var(--text2);margin-bottom:8px;} .ib-ctx a{color:#fff;} .ib-done{font-size:13px;color:var(--text2);margin:10px 0;}
+  .ib-acts{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px;} .ib-del{margin-left:auto;}
+  .ib-rej{display:none;gap:8px;flex-basis:100%;} .ib-rej input,.ib-rej-ed input{flex:1;min-width:0;} .ib-rej-ed{display:flex;gap:8px;flex-basis:100%;margin-top:8px;}
+  .qimg{display:block;max-width:100%;max-height:300px;margin:12px 0 4px;border-radius:10px;background:#fff;}
+  .answer-btn .qimg,.lq-ans .qimg{max-height:130px;margin:8px 0 2px;}
+  .adm-img{display:flex;align-items:center;gap:10px;margin:6px 0 12px;font-size:13px;}
+  .adm-img-add{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;border:1px dashed var(--border2);border-radius:999px;padding:5px 12px;cursor:pointer;color:var(--text2);}
+  .adm-img-add:hover{border-color:#fff;color:#fff;}
+  .adm-img-th{width:44px;height:44px;border-radius:8px;background:#fff;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;flex:none;}.adm-img-th img{max-width:100%;max-height:100%;}
+  .adm-img .ad-in{flex:1;min-width:0;}.adm-img-x{background:none;border:1px solid var(--border-mid);color:var(--text);border-radius:999px;padding:4px 11px;font-family:var(--mono);font-size:11px;cursor:pointer;}
+  .adm-img em{font-style:normal;color:var(--red);font-size:12px;}
+  .adm-firms{display:flex;flex-direction:column;gap:6px;margin:-4px 0 10px;}
+  .adm-firm{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text);}
+  .adm-firm-img{width:28px;height:28px;border-radius:7px;background:#fff;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;flex:none;}
+  .adm-firm-img img{max-width:22px;max-height:22px;}
+  .adm-firm-btn{margin-left:auto;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--border-mid);border-radius:999px;padding:4px 11px;cursor:pointer;color:#fff;}
+  .adm-firm-btn:hover{border-color:#fff;}
+  .adm-firm em{font-style:normal;font-size:12px;color:var(--text2);}.adm-firm em.ok{color:var(--green);}.adm-firm em.err{color:var(--red);}
   .lib-chip{display:inline-flex;align-items:center;gap:8px;padding:5px 11px;border:1px solid var(--border-mid);border-radius:999px;font-size:13px;color:#fff;background:#19191C;cursor:pointer;}
   .lib-chip:hover{border-color:#fff;} .lib-chip i{font-style:normal;color:var(--text3);}
   .lib-link{background:none;border:none;color:var(--text2);font-family:var(--font);font-size:13px;text-decoration:underline;cursor:pointer;padding:5px 4px;} .lib-link:hover{color:#fff;}
@@ -1326,14 +1361,15 @@ ST = S0 * np.<span class="f">exp</span>((mu - <span class="n">0.5</span>*sigma**
       <button class="hd-search" id="hd-search" onclick="dashSearch()" aria-label="Rechercher"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Rechercher</span><kbd id="hd-kbd">Ctrl K</kbd></button>
       <button id="btn-upgrade" onclick="buyPremium()"><span class="pmark">&Gamma;</span><span class="t">Passer Pro</span></button>
       <div class="hd-acc" id="hd-acc">
-        <button class="hd-av" id="hd-av" aria-haspopup="menu" aria-expanded="false" aria-label="Compte" onclick="toggleAcc(event)"><span id="user-name-badge">U</span></button>
+        <button class="hd-av" id="hd-av" aria-haspopup="menu" aria-expanded="false" aria-label="Compte" onclick="toggleAcc(event)"><span id="user-name-badge">U</span></button><span class="ib-dot" id="ib-dot" style="display:none"></span>
         <div class="hd-menu" id="hd-menu" role="menu">
           <div class="hd-id"><span class="hd-av" id="hd-av2">U</span><div><b id="hd-name">&#8212;</b><span class="em" id="hd-email"></span><span class="hd-plan" id="hd-plan">Free</span></div></div>
           <div class="hd-sep"></div>
           <button class="hd-it" id="nav-profile" onclick="accGo('profile')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.500-6 8-6s6.500 2 8 6"/></svg>Mon profil</button>
           <button class="hd-it" onclick="accGo('dashboard')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Mon espace</button>
           <button class="hd-it" onclick="accGo('leaderboard')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0V4zM17 5h3v2a3 3 0 01-3 3M7 5H4v2a3 3 0 003 3"/></svg>Classement</button>
-          <button class="hd-it" id="nav-admin" style="display:none" onclick="accGo('admin')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/></svg>Admin</button>
+          <button class="hd-it" id="nav-contact" onclick="contactOpen('message')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z"/></svg>Signaler / poser une question</button>
+          <button class="hd-it" id="nav-admin" style="display:none" onclick="accGo('admin')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/></svg>Admin<span class="ib-n"></span></button>
           <div class="hd-sep"></div>
           <button class="hd-it" id="hd-pro" style="display:none" onclick="buyPremium()"><span class="pmark" style="margin:0;width:20px;height:20px;font-size:11px">&Gamma;</span>Passer Pro</button>
           <button class="hd-it danger" onclick="logoutUser()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>Se d&#233;connecter</button>
@@ -1396,6 +1432,7 @@ ST = S0 * np.<span class="f">exp</span>((mu - <span class="n">0.5</span>*sigma**
         <p class="lib-sub">Toutes les questions au m&#234;me endroit : filtre par entreprise, m&#233;tier ou desk, lis les r&#233;ponses, suis ce que tu as d&#233;j&#224; vu et lance un quiz sur ta s&#233;lection.</p>
         </div>
         <button class="lib-go" id="lib-add" style="display:none" onclick="adminOpen(null,'library')">+ Question</button>
+        <button class="lib-go" id="lib-prop" style="display:none" onclick="contactOpen('question','library')">Proposer une question</button>
       </div>
       <div class="lib-cats" id="lib-cats"></div>
       <div class="lib-layout">
@@ -1436,6 +1473,7 @@ ST = S0 * np.<span class="f">exp</span>((mu - <span class="n">0.5</span>*sigma**
         <div class="lq-ans" id="qq-ans" style="margin-bottom:0"></div>
         <div class="explanation-text" id="explanation-text"></div>
         <div class="qq-xp" id="qq-xp"></div>
+        <button type="button" class="ct-rep" onclick="ctReportCurrent()">&#9873; Signaler un probl&#232;me avec cette question</button>
       </div>
       <button class="btn-next" id="btn-next" onclick="nextQuestion()">Question suivante &#8594;</button>
       <div class="qq-kbd">Raccourcis : 1-4 ou A-D pour r&#233;pondre &#183; Entr&#233;e pour continuer</div>
@@ -1516,6 +1554,53 @@ ST = S0 * np.<span class="f">exp</span>((mu - <span class="n">0.5</span>*sigma**
       </div>
     </div>
 
+    <!-- CONTRIBUER -->
+    <div class="screen" id="screen-contact">
+      <div class="lib-head">
+        <div class="sec-kicker"><em>{</em> contribuer <em>}</em><svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C12.8 7.2 16.8 11.2 24 12 16.8 12.8 12.8 16.8 12 24 11.2 16.8 7.2 12.8 0 12 7.2 11.2 11.2 7.2 12 0Z"/></svg></div>
+        <h1 class="lib-title" id="ct-h"></h1>
+        <p class="lib-sub" id="ct-sub"></p>
+        <button type="button" class="lib-link" id="ct-back" style="display:none" onclick="showNav('library')">&#8592; Retour &#224; la Biblioth&#232;que</button>
+      </div>
+      <section id="ct-question">
+        <form class="ad-form ct-form" id="ct-qform" onsubmit="ctSendQuestion(event)">
+          <div class="ad-card"><h3>Classement</h3>
+            <div class="ad-row">
+              <label class="ad-f"><span>Cat&#233;gorie</span><select class="ad-in" id="ct-cat"><option value="">— Choisir —</option><option value="macroeconomie">Macroéconomie</option><option value="finance-de-marche">Finance de marché</option><option value="brainteaser">Brain Teasers</option><option value="python">Python Finance</option></select></label>
+              <label class="ad-f"><span>Th&#232;me <em>ex. options, taux&#8230;</em></span><input class="ad-in" id="ct-theme" maxlength="60" list="ct-themes" autocomplete="off"><datalist id="ct-themes"></datalist></label>
+            </div>
+            <div class="ad-row">
+              <label class="ad-f"><span>Titre court <em>facultatif</em></span><input class="ad-in" id="ct-title" maxlength="120" autocomplete="off"></label>
+              <label class="ad-f"><span>Difficult&#233; sugg&#233;r&#233;e</span><select class="ad-in" id="ct-diff"><option value="1">Facile</option><option value="2" selected>Moyen</option><option value="3">Difficile</option></select></label>
+            </div>
+            <label class="ad-f"><span>Type de question</span><select class="ad-in" id="ct-kind" onchange="ctKind()"><option value="mcq">QCM (4 r&#233;ponses)</option><option value="numeric">Num&#233;rique (une valeur &#224; saisir)</option></select></label>
+          </div>
+          <div class="ad-card"><h3>Question <small>formules : $&#8230;$ en ligne, $$&#8230;$$ en bloc</small></h3><textarea class="ad-in ad-mono" id="ct-q" rows="4" maxlength="2000" placeholder="Quel est le Delta d'un call ATM ? $\Delta=N(d_1)$"></textarea></div>
+          <div class="ad-card" id="ct-mcq"><h3>R&#233;ponses <small>clique la lettre de la bonne r&#233;ponse</small></h3>
+            <div class="ad-ans"><button type="button" class="ct-letter" data-i="0">A</button><textarea class="ad-in ad-mono" id="ct-c0" rows="1" maxlength="300" placeholder="Choix A"></textarea></div>
+            <div class="ad-ans"><button type="button" class="ct-letter" data-i="1">B</button><textarea class="ad-in ad-mono" id="ct-c1" rows="1" maxlength="300" placeholder="Choix B"></textarea></div>
+            <div class="ad-ans"><button type="button" class="ct-letter" data-i="2">C</button><textarea class="ad-in ad-mono" id="ct-c2" rows="1" maxlength="300" placeholder="Choix C"></textarea></div>
+            <div class="ad-ans"><button type="button" class="ct-letter" data-i="3">D</button><textarea class="ad-in ad-mono" id="ct-c3" rows="1" maxlength="300" placeholder="Choix D"></textarea></div>
+          </div>
+          <div class="ad-card" id="ct-num" style="display:none"><h3>Valeur attendue</h3>
+            <div class="ad-row">
+              <label class="ad-f"><span>Valeur</span><input class="ad-in" id="ct-nv" inputmode="decimal" autocomplete="off" placeholder="0,52"></label>
+              <label class="ad-f"><span>Tol&#233;rance <em>facultatif</em></span><input class="ad-in" id="ct-nt" inputmode="decimal" autocomplete="off" placeholder="0,01"></label>
+            </div>
+            <div class="ad-row">
+              <label class="ad-f"><span>Tol&#233;rance en</span><select class="ad-in" id="ct-nm"><option value="abs">valeur absolue</option><option value="pct">pourcentage</option></select></label>
+              <label class="ad-f"><span>Unit&#233; <em>facultatif</em></span><input class="ad-in" id="ct-nu" maxlength="20" autocomplete="off" placeholder="%, bp, $&#8230;"></label>
+            </div>
+          </div>
+          <div class="ad-card"><h3>Correction</h3><textarea class="ad-in ad-mono" id="ct-ex" rows="4" maxlength="2000" placeholder="Explication affich&#233;e apr&#232;s la r&#233;ponse"></textarea></div>
+          <div class="ad-card"><h3>Commentaire <small>facultatif, pour les administrateurs (source, pr&#233;cisions&#8230;)</small></h3><textarea class="ad-in" id="ct-cm" rows="2" maxlength="500"></textarea></div>
+          <div class="ad-msg" id="ct-qmsg" role="status"></div>
+          <div class="ad-actions"><button class="lib-go" id="ct-qsend" type="submit">Envoyer ma proposition</button></div>
+        </form>
+      </section>
+      <section id="ct-message" style="display:none"><form class="ad-form ct-form" id="ct-mform"></form></section>
+    </div>
+
     <!-- ADMIN -->
     <div class="screen" id="screen-admin">
       <div class="lib-head">
@@ -1523,11 +1608,11 @@ ST = S0 * np.<span class="f">exp</span>((mu - <span class="n">0.5</span>*sigma**
         <h1 class="lib-title">G&#232;re les <span class="hl">questions</span></h1>
         <p class="lib-sub">Ajoute, modifie ou importe des questions. Le texte, les r&#233;ponses et la correction s&#8217;&#233;crivent en LaTeX (<code>$&#8230;$</code> en ligne, <code>$$&#8230;$$</code> en bloc).</p>
       </div>
-      <div class="lib-seg ad-tabs" id="ad-tabs"><button class="on" data-t="edit">&#201;diteur</button><button data-t="import">Import en masse</button></div>
+      <div class="lib-seg ad-tabs" id="ad-tabs"><button class="on" data-t="edit">&#201;diteur</button><button data-t="import">Import en masse</button><button data-t="inbox">Bo&#238;te de r&#233;ception<span class="ib-n"></span></button></div>
 
       <section id="ad-edit">
         <div class="ad-find"><input class="lb-search" id="adm-search" type="text" placeholder="Modifier une question existante : titre, &#233;nonc&#233;, th&#232;me&#8230;" oninput="adminSearch(this.value)" autocomplete="off"><div class="adm-results" id="adm-results"></div></div>
-        <div class="ad-banner" id="adm-edit-banner"><span id="adm-edit-label"></span><span><button type="button" class="lib-link" id="adm-back" style="display:none" onclick="adminBack()">&#8592; Retour &#224; la Biblioth&#232;que</button><button type="button" class="dbtn" onclick="adminNew()">Annuler la modification</button></span></div>
+        <div class="ad-banner" id="adm-edit-banner"><span id="adm-edit-label"></span><span><button type="button" class="lib-link" id="adm-back" style="display:none" onclick="adminBack()">&#8592; Retour &#224; la Biblioth&#232;que</button><button type="button" class="dbtn" onclick="admCancel()">Annuler la modification</button></span><div id="adm-prop-extra" style="flex-basis:100%"></div></div>
         <div class="ad-cols">
           <form class="ad-form" id="adm-form" onsubmit="adminSubmit(event)">
             <div class="ad-card"><h3>Classement</h3>
@@ -1559,6 +1644,7 @@ ST = S0 * np.<span class="f">exp</span>((mu - <span class="n">0.5</span>*sigma**
             <div class="ad-card"><h3>Correction</h3><textarea class="ad-in ad-mono" id="adm-explanation" rows="4" placeholder="Explication affich&#233;e apr&#232;s la r&#233;ponse (LaTeX accept&#233;)"></textarea></div>
             <div class="ad-card"><h3>&#201;tiquettes <small>facultatif</small></h3>
               <div class="ad-f"><span>Entreprises (qui a pos&#233; la question)</span><div class="chips-in" id="chips-companies" data-k="companies"><input placeholder="Choisir ou cr&#233;er&#8230;" role="combobox" aria-expanded="false" autocomplete="off"><div class="cb-menu"></div></div></div>
+              <div class="adm-firms" id="adm-firms"></div>
               <div class="ad-row">
                 <div class="ad-f"><span>M&#233;tiers</span><div class="chips-in" id="chips-jobs" data-k="jobs"><input placeholder="Choisir ou cr&#233;er&#8230;" role="combobox" aria-expanded="false" autocomplete="off"><div class="cb-menu"></div></div></div>
                 <div class="ad-f"><span>Desks</span><div class="chips-in" id="chips-desks" data-k="desks"><input placeholder="Choisir ou cr&#233;er&#8230;" role="combobox" aria-expanded="false" autocomplete="off"><div class="cb-menu"></div></div></div>
@@ -1574,6 +1660,11 @@ ST = S0 * np.<span class="f">exp</span>((mu - <span class="n">0.5</span>*sigma**
             <div class="ad-checks" id="adm-checks"></div>
           </div></aside>
         </div>
+      </section>
+
+      <section id="ad-inbox" style="display:none">
+        <div class="lib-seg ib-f" id="ib-f"><button class="on" data-f="new">&#192; traiter</button><button data-f="done">Trait&#233;s</button><button data-f="all">Tous</button></div>
+        <div class="ib-list" id="ib-list"></div>
       </section>
 
       <section id="ad-import" style="display:none">
@@ -1608,7 +1699,7 @@ async function rpc(name,args){
   finally{clearTimeout(to);}
   if(r.status===401){sessionExpired();throw new Error('Session expirée : reconnecte-toi.');}
   if(!r.ok){let m='HTTP '+r.status;try{const j=await r.json();m=j.message||m;if(j.code==='PGRST202'||r.status===404)m='MISSING_SQL';}catch(e){}throw new Error(m);}
-  return r.json();
+  const t=await r.text();return t?JSON.parse(t):null;   // fonction sans valeur de retour : corps vide
 }
 function sessionExpired(){   // jeton invalide et non renouvelable : retour à la connexion (la progression est côté serveur)
   if(!currentUser)return;
@@ -1990,12 +2081,13 @@ function showScreen(id){
 }
 function showNav(target){
   document.getElementById('app-header').classList.remove('nav-open');closeAcc();
-  document.querySelector('.main').classList.toggle('wide',target==='dashboard');document.querySelector('.main').classList.toggle('lib',target==='profile'||target==='library'||target==='explorer'||target==='revision'||target==='admin');
+  document.querySelector('.main').classList.toggle('wide',target==='dashboard');document.querySelector('.main').classList.toggle('lib',target==='profile'||target==='library'||target==='explorer'||target==='revision'||target==='admin'||target==='contact');
   if(target==='dashboard'){showScreen('dashboard');setNavActive('dashboard');if(window.dashShow)dashShow();}
   else if(target==='welcome'){renderQuizSetup();showScreen('welcome');setNavActive('quiz');}
   else if(target==='library'||target==='explorer'||target==='revision'){renderLibrary();showScreen('library');setNavActive('library');}
   else if(target==='leaderboard'){renderLeaderboard();showScreen('leaderboard');setNavActive('leaderboard');}
   else if(target==='profile'){renderProfile();showScreen('profile');setNavActive('profile');}
+  else if(target==='contact'){renderContact();showScreen('contact');setNavActive(ct.tab==='question'?'library':'contact');}
   else if(target==='admin'){if(currentUser?.plan==='admin'){if(!admKeep)admOrigin=null;admKeep=false;showScreen('admin');setNavActive('admin');admPreview();}}
 }
 function setNavActive(tab){document.querySelectorAll('.nav-tab,.hd-it').forEach(t=>t.classList.remove('active'));document.getElementById('nav-'+tab).classList.add('active');}
@@ -2026,6 +2118,7 @@ function updateUserUI() {
   document.getElementById('hd-pro').style.display = isFree ? 'flex' : 'none';
   document.getElementById('nav-admin').style.display   = isAdmin ? 'flex' : 'none';
   renderAccount();
+  if(isAdmin)ibStart();
 }
 
 function updateCatCounts(){ if(typeof renderQuizSetup==='function'&&document.getElementById('qz-cats')) renderQuizSetup(); }
@@ -2082,7 +2175,7 @@ function libMatch(q,skip){
 }
 function libLabel(g,v){return g==='cat'?libCatName(v):g==='diff'?LIB_DIFF[v]:g==='status'?LIB_STAT[v]:g==='access'?LIB_ACC[v]:v;}
 function libIcon(g,k){
-  if(g==='company')return `<img src="logos/${libSlug(k)}.png" alt="" onerror="this.remove()">`;
+  if(g==='company'){const sl=libSlug(k);return `<img src="${firmSrc(sl)}" alt="" onerror="firmFb(this,'${sl}')">`;}
   if(g==='cat')return `<span class="dot" style="background:var(--c-${k})"></span>`;
   return '';
 }
@@ -2133,7 +2226,7 @@ function renderLibBar(){
   document.getElementById('lib-v-q').classList.toggle('on',lib.view==='q');document.getElementById('lib-v-t').classList.toggle('on',lib.view==='t');
 }
 function libBody(c){
-  return `<div class="lq-qt">${rt(c.content)}</div><div class="lq-ans">${c.kind==='numeric'?`<span>Valeur attendue</span><span style="color:#fff;font-weight:400">${numAns(c)}</span>`:`<span>Bonne réponse</span><span style="color:#fff;font-weight:400">${rt((c.answers||[])[c.correct]||'')}</span>`}</div><div class="lq-ex">${rt(c.explanation||'')}</div><div class="lq-act"><button class="dbtn" data-act="theme">▶ Quiz sur ce thème</button></div>`;
+  return `<div class="lq-qt">${rt(c.content)}${qImg(c.img,c.imgAlt)}</div><div class="lq-ans">${c.kind==='numeric'?`<span>Valeur attendue</span><span style="color:#fff;font-weight:400">${numAns(c)}</span>`:`<span>Bonne réponse</span><span style="color:#fff;font-weight:400">${rt((c.answers||[])[c.correct]||'')}</span>`}</div><div class="lq-ex">${rt(c.explanation||'')}${qImg(c.eimg,c.ealt)}</div><div class="lq-act"><button class="dbtn" data-act="theme">▶ Quiz sur ce thème</button><button class="dbtn" data-act="report">⚑ Signaler un problème</button></div>`;
 }
 function libCard(q){
   const s=libStatus(q),lock=libLocked(q),unl=libUnlocked(q);
@@ -2146,13 +2239,13 @@ function libCard(q){
   const d=q.difficulty||2;
   let body;
   if(!unl)body=`<div class="lq-lock">${LOCK_SVG}<div><b>Question verrouillée</b><span>Rencontre-la dans un quiz pour voir l’énoncé et la correction.</span></div></div><div class="lq-act"><button class="dbtn" data-act="theme">▶ Quiz sur ce thème</button></div>`;
-  else if(q.id==='preview')body=libBody({content:q.q,answers:q.answers,correct:q.correct,explanation:q.explanation,kind:q.kind,value:q.nval,unit:q.unit,tol:q.ntol,mode:q.nmode});
+  else if(q.id==='preview')body=libBody({content:q.q,img:q.imgs?.q?.f,imgAlt:q.imgs?.q?.alt,eimg:q.imgs?.e?.f,ealt:q.imgs?.e?.alt,answers:q.answers,correct:q.correct,explanation:q.explanation,kind:q.kind,value:q.nval,unit:q.unit,tol:q.ntol,mode:q.nmode});
   else body=libContent[q.id]?libBody(libContent[q.id]):'<div class="lq-load">Chargement…</div>';
   return `<div class="lq" data-id="${libEsc(q.id)}"><div class="lq-h"><span class="lq-st ${st}" title="${tip}">${mark}</span><div class="lq-main"><div class="lq-tags">${tags}</div><div class="lq-q"${lock?' style="filter:blur(5px);user-select:none"':''}>${libEsc(q.title||'Question sans titre')}</div></div><div class="lq-r">${s.isNew?'<span class="lq-new">Nouveau</span>':''}${currentUser?.plan==='admin'&&q.id!=='preview'?'<button class="lq-edit" data-edit="1" title="Modifier cette question"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></button>':''}<span class="lq-diff" title="${LIB_DIFF[d]}">${[1,2,3].map(i=>`<i class="${i<=d?'on':''}"></i>`).join('')}</span><span class="lq-chev">${CHEV_SVG}</span></div></div><div class="lq-b">${body}</div></div>`;
 }
 async function libLoad(q,card){   // énoncé + correction d'une question déjà rencontrée
   if(!libContent[q.id]){
-    try{const r=await rpc('get_question',{qid:q.id}),ch=r.choices||[];libContent[q.id]=r.kind==='numeric'?{content:r.content,kind:'numeric',value:r.answer_value,unit:r.unit||'',tol:r.tolerance,mode:r.tolerance_mode,explanation:r.explanation}:{content:r.content,answers:ch.map(c=>c.text),correct:ch.findIndex(c=>c.is_correct),explanation:r.explanation};}
+    try{const r=await rpc('get_question',{qid:q.id}),ch=r.choices||[];const im={img:r.image,imgAlt:r.image_alt,eimg:r.explanation_image,ealt:r.explanation_image_alt};libContent[q.id]=r.kind==='numeric'?{content:r.content,...im,kind:'numeric',value:r.answer_value,unit:r.unit||'',tol:r.tolerance,mode:r.tolerance_mode,explanation:r.explanation}:{content:r.content,...im,answers:ch.map(c=>c.text),correct:ch.findIndex(c=>c.is_correct),explanation:r.explanation};}
     catch(e){const b=card.querySelector('.lq-b');if(b)b.innerHTML='<div class="lq-load">Impossible de charger : '+libEsc(e.message==='MISSING_SQL'?'base à mettre à jour':e.message)+'</div>';return;}
   }
   const b=card.querySelector('.lq-b');if(b)b.innerHTML=libBody(libContent[q.id]);
@@ -2175,7 +2268,7 @@ function renderLibList(){
   box.innerHTML=part.map(libCard).join('')+(l.length>part.length?`<button class="dbtn lib-more" data-more="1">Afficher plus (${l.length-part.length})</button>`:'');
 }
 function libRender(){renderLibCats();renderLibFacets();renderLibBar();renderLibList();}
-function renderLibrary(){document.getElementById('lib-add').style.display=currentUser?.plan==='admin'?'':'none';libRender();}
+function renderLibrary(){const adm=currentUser?.plan==='admin';document.getElementById('lib-add').style.display=adm?'':'none';document.getElementById('lib-prop').style.display=currentUser&&!adm?'':'none';libRender();}
 function libToggle(g,v){const s=lib.f[g];s.has(v)?s.delete(v):s.add(v);lib.shown=30;libRender();}
 function libSearch(v){lib.q=v.trim();lib.shown=30;libRender();}
 function libSetSort(v){lib.sort=v;lib.shown=30;libRender();}
@@ -2214,6 +2307,7 @@ function libQuizSel(){libQuiz(lib._list);}
       return;}
     const card=e.target.closest('.lq');if(!card)return;const q=libFind(card.dataset.id);if(!q)return;
     if(e.target.closest('[data-edit]')){adminOpen(q.id,'library');return;}
+    if(e.target.closest('[data-act="report"]')){ctReport(q.id);return;}
     if(e.target.closest('[data-act="theme"]')){libQuiz(libAll().filter(x=>x.cat===q.cat&&x.topic===q.topic));return;}
     if(!e.target.closest('.lq-h'))return;
     if(libLocked(q)){buyPremium();return;}
@@ -2349,7 +2443,7 @@ async function qzEnsure(i){   // charge le contenu (sans bonne réponse) par paq
   const qs=state.questions;if(qzData[qs[i].id])return;
   const ids=[];for(let j=i;j<qs.length&&ids.length<40;j++)if(!qzData[qs[j].id]&&!libLocked(qs[j]))ids.push(qs[j].id);
   const rows=await rpc('quiz_fetch',{ids});
-  rows.forEach(r=>{const ch=r.choices||[];qzData[r.qid]={q:r.qtext,kind:r.kind||'mcq',unit:r.unit||'',answers:ch.map(c=>c.text),choiceIds:ch.map(c=>c.id)};});
+  rows.forEach(r=>{const ch=r.choices||[];qzData[r.qid]={q:r.qtext,img:r.image,imgAlt:r.image_alt,kind:r.kind||'mcq',unit:r.unit||'',answers:ch.map(c=>c.text),choiceIds:ch.map(c=>c.id)};});
 }
 const srMark=(b,t)=>b&&b.insertAdjacentHTML('beforeend',`<span class="sr-only"> — ${t}</span>`);
 function qzErr(msg){const e=document.getElementById('qq-err');e.textContent=msg||'';e.classList.toggle('show',!!msg);}
@@ -2384,7 +2478,7 @@ async function renderQuestion(){
   }
   const d=qzData[q.id];
   if(!d){state.questions.splice(state.current,1);if(state.current>=state.questions.length){showResults();return;}renderQuestion();return;}   // question indisponible
-  document.getElementById('question-text').innerHTML=rt(d.q);
+  document.getElementById('question-text').innerHTML=rt(d.q)+qImg(d.img,d.imgAlt);
   answersEl.innerHTML='';
   (d.kind==='numeric'?renderNumInput(d,answersEl):['A','B','C','D'].slice(0,d.answers.length)).forEach((l,i)=>{
     const btn=document.createElement('button');btn.className='answer-btn';btn.dataset.i=i;
@@ -2402,14 +2496,15 @@ function recordAnswer(q,d,res,ci,chosen,elapsed){
   const p=userProgress[q.id];userProgress[q.id]={seen:true,correct:!!(p?.correct||res.correct),attempts:(p?.attempts||0)+1};
   if(newSet.delete(q.id))saveNew();updateNewBadge();
   const num=d.kind==='numeric',cnum={kind:'numeric',value:res.correct_value,unit:res.unit||d.unit,tol:res.tolerance,mode:res.tolerance_mode};
-  libContent[q.id]=num?{content:d.q,...cnum,explanation:res.explanation}:{content:d.q,answers:d.answers,correct:ci,explanation:res.explanation};
+  const im={img:d.img,imgAlt:d.imgAlt,eimg:res.explanation_image,ealt:res.explanation_image_alt};
+  libContent[q.id]=num?{content:d.q,...im,...cnum,explanation:res.explanation}:{content:d.q,...im,answers:d.answers,correct:ci,explanation:res.explanation};
   const gk=dkeyU(new Date());gami.days[gk]=(gami.days[gk]||0)+1;gami.xp_days[gk]=(gami.xp_days[gk]||0)+res.xp;gami.xp_total=res.total_xp;gami.xp_week=(gami.xp_week||0)+res.xp;
   state.xp=(state.xp||0)+res.xp;
-  state.answers.push({id:q.id,q:d.q,topic:q.topic,cat:q.cat,correct:!!res.correct,chosen,answers:d.answers,correctIdx:ci,explanation:res.explanation,time:elapsed,xp:res.xp,num:num?cnum:null});
+  state.answers.push({id:q.id,q:d.q,topic:q.topic,cat:q.cat,correct:!!res.correct,chosen,answers:d.answers,correctIdx:ci,explanation:res.explanation,...im,time:elapsed,xp:res.xp,num:num?cnum:null});
   state.timings.push(elapsed);
   document.getElementById('qq-score').textContent=`${state.score} juste${state.score>1?'s':''} · ${state.xp} XP`;
   document.getElementById('qq-ans').innerHTML=num?`<span>Valeur attendue</span><span style="color:#fff;font-weight:400">${numAns(cnum)}</span>`:`<span>Bonne réponse</span><span style="color:#fff;font-weight:400">${rt(d.answers[ci]||'')}</span>`;
-  document.getElementById('explanation-text').innerHTML=rt(res.explanation||'');
+  document.getElementById('explanation-text').innerHTML=rt(res.explanation||'')+qImg(res.explanation_image,res.explanation_image_alt);
   const xe=document.getElementById('qq-xp');
   xe.innerHTML=res.xp>0?`<b>+${res.xp} XP</b>${res.first_try?'':'révision (moitié des points)'}`:(res.correct?'Déjà acquise · 0 XP':'');
   xe.classList.toggle('show',res.xp>0||!!res.correct);
@@ -2503,7 +2598,7 @@ function showResults(){
   // revue
   const rl=document.getElementById('review-list');rl.classList.remove('only-ko');
   document.querySelectorAll('#rs-filter button').forEach(b=>b.classList.toggle('on',b.dataset.f==='all'));
-  rl.innerHTML=state.answers.map(a=>`<div class="rv ${a.correct?'ok':'ko'}"><div class="rv-h"><span class="lq-st ${a.correct?'ok':'ko'}">${a.correct?'✓':'✕'}</span><div class="rv-q">${rt(a.q)}<small>${libEsc(libCatName(a.cat))} · ${libEsc(a.topic)}</small></div><span class="lq-chev">${CHEV_SVG}</span></div><div class="rv-b"><div class="rv-a">Ta réponse : <b>${a.num?(a.chosen!==''?libEsc(a.chosen):'temps écoulé'):(a.chosen>=0?rt(a.answers[a.chosen]):'temps écoulé')}</b></div>${a.correct?'':`<div class="rv-a">${a.num?'Valeur attendue':'Bonne réponse'} : <b>${a.num?numAns(a.num):rt(a.answers[a.correctIdx]||'')}</b></div>`}<div class="lq-ex">${rt(a.explanation||'')}</div></div></div>`).join('');
+  rl.innerHTML=state.answers.map(a=>`<div class="rv ${a.correct?'ok':'ko'}"><div class="rv-h"><span class="lq-st ${a.correct?'ok':'ko'}">${a.correct?'✓':'✕'}</span><div class="rv-q">${rt(a.q)}${qImg(a.img,a.imgAlt)}<small>${libEsc(libCatName(a.cat))} · ${libEsc(a.topic)}</small></div><span class="lq-chev">${CHEV_SVG}</span></div><div class="rv-b"><div class="rv-a">Ta réponse : <b>${a.num?(a.chosen!==''?libEsc(a.chosen):'temps écoulé'):(a.chosen>=0?rt(a.answers[a.chosen]):'temps écoulé')}</b></div>${a.correct?'':`<div class="rv-a">${a.num?'Valeur attendue':'Bonne réponse'} : <b>${a.num?numAns(a.num):rt(a.answers[a.correctIdx]||'')}</b></div>`}<div class="lq-ex">${rt(a.explanation||'')}${qImg(a.eimg,a.ealt)}</div></div></div>`).join('');
   const hasKo=correct<total;document.getElementById('rs-retry').style.display=hasKo?'':'none';document.getElementById('rs-lib').style.display=hasKo?'':'none';
   m.hist=[...(m.hist||[]),{pct,ts:Date.now()}].slice(-14);
   ditherChart(document.getElementById('rs-dith'),m.hist.map(x=>x.pct),{max:100});
@@ -2541,6 +2636,28 @@ const CHECKOUT_API = 'http://localhost:4242';
   };
 })();
 function sbHeaders(){return {'apikey':SB_KEY,'Authorization':'Bearer '+(sbSession?.access_token||SB_KEY),'Content-Type':'application/json'};}
+
+// ════════════ Images : réduction dans le navigateur + envoi vers Supabase Storage ════════════
+async function imgToWebp(file,max,maxBytes){   // → {blob,w,h} : côté le plus long ≤ max, WebP ≤ maxBytes
+  if(!/^image\/(png|jpe?g|webp|gif)$/.test(file.type))throw new Error('Format non pris en charge (PNG, JPEG ou WebP).');
+  if(file.size>8e6)throw new Error('Image trop lourde (8 Mo maximum avant réduction).');
+  let bmp;try{bmp=await createImageBitmap(file);}catch(e){throw new Error('Image illisible.');}
+  const k=Math.min(1,max/Math.max(bmp.width,bmp.height)),w=Math.max(1,Math.round(bmp.width*k)),h=Math.max(1,Math.round(bmp.height*k));
+  const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(bmp,0,0,w,h);
+  for(const q of [.92,.82,.7,.55,.4]){const b=await new Promise(r=>c.toBlob(r,'image/webp',q));if(b&&b.type==='image/webp'&&b.size<=maxBytes)return{blob:b,w,h};}
+  throw new Error('Image trop complexe : elle dépasse '+Math.round(maxBytes/1024)+' Ko après réduction.');
+}
+async function stoUpload(bucket,path,blob){   // jeton de l'utilisateur : les politiques Storage décident (admin, ou son propre dossier)
+  const r=await fetch(`${SB_URL}/storage/v1/object/${bucket}/${path.split('/').map(encodeURIComponent).join('/')}`,{method:'POST',headers:{...sbHeaders(),'Content-Type':blob.type,'x-upsert':'true','cache-control':'max-age=3600'},body:blob});
+  if(!r.ok){let m='HTTP '+r.status;try{m=(await r.json()).message||m;}catch(e){}throw new Error(m==='new row violates row-level security policy'?'Droits insuffisants (admin requis).':m);}
+}
+// Logos d'entreprises (Bibliothèque) : fichier envoyé par l'admin (Storage), sinon PNG livré avec le site (frontend/logos), sinon rien
+const firmBust={};
+const firmSrc=slug=>`${SB_URL}/storage/v1/object/public/logos/firms/${slug}.webp${firmBust[slug]?'?v='+firmBust[slug]:''}`;
+// Images de quiz (bucket « quiz ») : la base ne renvoie que le nom <uuid>.webp, validé ici avant d'en faire une URL
+const QI_RX=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.webp$/;
+const qImg=(f,alt)=>f&&QI_RX.test(f)?`<img class="qimg" src="${SB_URL}/storage/v1/object/public/quiz/${f}" alt="${libEsc(alt||'')}" loading="lazy" onerror="this.remove()">`:'';
+function firmFb(img,slug){if(img.dataset.fb){img.remove();return;}img.dataset.fb='1';img.src='logos/'+slug+'.png';}
 
 // ════════════ ADMIN ════════════
 
@@ -2617,7 +2734,7 @@ const admCatSlug=v=>ADM_ALIAS[libSlug(v||'')]||'';
 const SNIPS=[['$x$','$|$'],['$$x$$','$$\n|\n$$'],['a/b','\\frac{|}{}'],['√','\\sqrt{|}'],['Σ','\\sum_{i=1}^{n} |'],['∫','\\int_{a}^{b} | \\, dx'],['σ','\\sigma'],['Δ','\\Delta'],['∂','\\partial'],['N(d₁)','N(d_1)'],['E[ ]','\\mathbb{E}[|]'],['P( )','\\mathbb{P}(|)']];
 let admKind='mcq',admNm='abs';
 const parseNum=t=>{const s=String(t==null?'':t).replace(/\u2212/g,'-').replace(/[\s\u00a0\u202f]/g,'').replace(',','.');const m=s.match(/^[+-]?\d*\.?\d+(?:[eE][+-]?\d+)?/);return m?parseFloat(m[0]):null;};
-let admEditingId=null,admCorrect=-1,admDiff='2',admAcc='free',admPv='quiz',admLast='adm-question',admOrigin=null,admKeep=false,admTags={companies:[],jobs:[],desks:[],theme:[]},admTimer=0;
+let admProposal=null,admEditingId=null,admCorrect=-1,admDiff='2',admAcc='free',admPv='quiz',admLast='adm-question',admOrigin=null,admKeep=false,admTags={companies:[],jobs:[],desks:[],theme:[]},admTimer=0;
 const admCache={cat:{},theme:{}};
 const $a=id=>document.getElementById(id);
 
@@ -2648,7 +2765,9 @@ async function admSaveQuestion(d,id){
   const num=d.kind==='numeric';
   if(num&&!numCols)throw new Error('Questions numériques indisponibles : exécute supabase/add_numeric.sql.');
   const nfields=numCols?{kind:d.kind,answer_value:num?parseNum(d.nv):null,tolerance:num?(parseNum(d.nt)||0):0,tolerance_mode:num?d.nm:'abs',unit:num?(d.nu||null):null}:{};
-  const base={title:d.title,content:d.q,explanation:d.explanation,difficulty:+d.diff,is_premium:d.acc==='premium',category_id:catId,theme_id:themeId,updated_at:now,...tags,...nfields};
+  const I=d.imgs,anyImg=ADM_SLOTS.some(sl=>I[sl]);
+  const ifields=(anyImg||admImgCols)?{image:I.q?.f||null,image_alt:I.q?.f?I.q.alt.trim():null,explanation_image:I.e?.f||null,explanation_image_alt:I.e?.f?I.e.alt.trim():null}:{};
+  const base={title:d.title,content:d.q,explanation:d.explanation,difficulty:+d.diff,is_premium:d.acc==='premium',category_id:catId,theme_id:themeId,updated_at:now,...tags,...nfields,...ifields};
   let qid=id;
   if(id){
     await admApi('quizz_engine_question?id=eq.'+id,{method:'PATCH',headers:{'Prefer':'return=minimal'},body:JSON.stringify(base)});
@@ -2665,6 +2784,38 @@ async function admSaveQuestion(d,id){
 function admRenderChips(k){
   const box=$a('chips-'+k);box.querySelectorAll('.lib-chip').forEach(c=>c.remove());const inp=box.querySelector('input');
   admTags[k].forEach(t=>{const c=document.createElement('span');c.className='lib-chip';c.innerHTML=libEsc(t)+' <i>×</i>';c.onclick=()=>{admTags[k]=admTags[k].filter(x=>x!==t);admRenderChips(k);admPreviewSoon();};box.insertBefore(c,inp);});
+  if(k==='companies')admRenderFirms();
+}
+// Images d'une question (énoncé q, correction e, réponses c0..c3) : fichier envoyé dans le bucket « quiz » sous un nom UUID aléatoire
+let admImgs={},admImgCols=false;   // admImgCols : la base a renvoyé les colonnes image (add_quiz_images.sql exécuté)
+const ADM_SLOTS=['q','e'];   // énoncé et correction seulement : pas d'image par réponse
+function admImgRender(sl){
+  const box=document.querySelector(`.adm-img[data-slot="${sl}"]`);if(!box)return;const v=admImgs[sl];
+  box.innerHTML=v?`<span class="adm-img-th"><img src="${SB_URL}/storage/v1/object/public/quiz/${v.f}" alt=""></span><input class="ad-in" maxlength="200" placeholder="Texte alternatif (obligatoire : décris l'image)" value="${libEsc(v.alt||'')}"><button type="button" class="adm-img-x">Retirer</button>`
+    :`<label class="adm-img-add" tabindex="0">+ Image<input type="file" accept="image/png,image/jpeg,image/webp" hidden></label><em></em>`;
+  const msg=box.querySelector('em');
+  if(v){box.querySelector('input').oninput=e=>{v.alt=e.target.value;admPreviewSoon();};box.querySelector('.adm-img-x').onclick=()=>{delete admImgs[sl];admImgRender(sl);admPreviewSoon();};}
+  else{const inp=box.querySelector('input'),lab=box.querySelector('label');
+    lab.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click();}};
+    inp.onchange=async()=>{const f=inp.files[0];inp.value='';if(!f)return;msg.textContent='Envoi…';msg.className='';
+      try{const {blob}=await imgToWebp(f,800,150*1024),name=crypto.randomUUID()+'.webp';await stoUpload('quiz',name,blob);admImgs[sl]={f:name,alt:''};admImgRender(sl);admPreviewSoon();const a=box.querySelector('input');if(a)a.focus();}
+      catch(e){msg.textContent=e.message;msg.className='err';}};}
+}
+function admImgsSet(o){admImgs={};if(o){const g=(sl,f,a)=>{if(f)admImgs[sl]={f,alt:a||''};};g('q',o.image,o.image_alt);g('e',o.explanation_image,o.explanation_image_alt);}ADM_SLOTS.forEach(admImgRender);}
+function admImgsInit(){   // insère une zone sous l'énoncé et sous la correction
+  const mk=sl=>{const d=document.createElement('div');d.className='adm-img';d.dataset.slot=sl;return d;};
+  $a('adm-question').after(mk('q'));$a('adm-explanation').after(mk('e'));
+  ADM_SLOTS.forEach(admImgRender);
+}
+function admRenderFirms(){   // une ligne par entreprise choisie : logo actuel + « Changer le logo »
+  const box=$a('adm-firms');if(!box)return;
+  box.innerHTML=admTags.companies.map(n=>{const sl=libSlug(n);return `<div class="adm-firm" data-sl="${sl}"><span class="adm-firm-img"><img src="${firmSrc(sl)}" alt="" onerror="firmFb(this,'${sl}')"></span><b>${libEsc(n)}</b><label class="adm-firm-btn" tabindex="0">Changer le logo<input type="file" accept="image/png,image/jpeg,image/webp" hidden></label><em></em></div>`;}).join('');
+  box.querySelectorAll('.adm-firm').forEach(row=>{const inp=row.querySelector('input'),msg=row.querySelector('em');
+    inp.onchange=async()=>{const f=inp.files[0];inp.value='';if(!f)return;msg.textContent='Envoi…';msg.className='';
+      try{const {blob}=await imgToWebp(f,256,40*1024);await stoUpload('logos','firms/'+row.dataset.sl+'.webp',blob);firmBust[row.dataset.sl]=Date.now();
+        const n=document.createElement('img');n.alt='';n.onerror=()=>firmFb(n,row.dataset.sl);n.src=firmSrc(row.dataset.sl);row.querySelector('.adm-firm-img').replaceChildren(n);msg.textContent='Logo enregistré';msg.className='ok';}
+      catch(e){msg.textContent=e.message;msg.className='err';}};
+    row.querySelector('label').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click();}};});
 }
 const admExtra={companies:[],jobs:[],desks:[],theme:[]},CB_LABEL={companies:'entreprise',jobs:'métier',desks:'desk',theme:'thème'};
 const cbSingle=k=>k==='theme';
@@ -2712,7 +2863,7 @@ function admRead(){
   return {catSlug:$a('adm-cat').value,theme:admTags.theme[0]||'',diff:admDiff,acc:admAcc,title:$a('adm-title').value.trim(),q,
     answers:[0,1,2,3].map(i=>$a('adm-c'+i).value.trim()),correct:admCorrect,explanation:$a('adm-explanation').value.trim(),
     companies:[...admTags.companies],jobs:[...admTags.jobs],desks:[...admTags.desks],
-    kind:admKind,nv:$a('adm-nv').value.trim(),nu:$a('adm-nu').value.trim(),nt:$a('adm-nt').value.trim(),nm:admNm};
+    imgs:JSON.parse(JSON.stringify(admImgs)),kind:admKind,nv:$a('adm-nv').value.trim(),nu:$a('adm-nu').value.trim(),nt:$a('adm-nt').value.trim(),nm:admNm};
 }
 const admNormQ=s=>libNorm(s).replace(/\s+/g,' ').trim();
 let admDupKey='',admDupFound=false;
@@ -2726,6 +2877,7 @@ function admChecks(d){
   if(!d.theme)err.push('Renseigne un thème.');
   if(!d.title)err.push('Ajoute un titre court.');
   if(!d.q)err.push('L’énoncé est vide.');
+  ADM_SLOTS.forEach(sl=>{const v=d.imgs[sl];if(v&&!v.alt.trim())err.push('Ajoute un texte alternatif à l’image « '+({q:'énoncé',e:'correction'}[sl])+' ».');});
   if(d.kind==='numeric'){
     if(parseNum(d.nv)===null)err.push('Renseigne la valeur attendue (nombre).');
     if(d.nt&&(parseNum(d.nt)===null||parseNum(d.nt)<0))err.push('La tolérance doit être un nombre positif.');
@@ -2741,13 +2893,13 @@ function admChecks(d){
   else if(!d.companies.length&&!d.jobs.length&&!d.desks.length)warn.push('Aucune étiquette (entreprise, métier, desk).');
   return {err,warn};
 }
-function admFakeQ(d){return {id:'preview',cat:CAT_SLUG_MAP[d.catSlug]||'market',catSlug:d.catSlug,topic:d.theme||'thème',title:d.title,q:d.q,answers:d.answers,correct:d.correct>=0?d.correct:0,explanation:d.explanation,difficulty:+d.diff,isPremium:d.acc==='premium',companies:d.companies,jobs:d.jobs,desks:d.desks,kind:d.kind||'mcq',nval:parseNum(d.nv),unit:d.nu||'',ntol:parseNum(d.nt)||0,nmode:d.nm||'abs'};}
+function admFakeQ(d){return {id:'preview',cat:CAT_SLUG_MAP[d.catSlug]||'market',catSlug:d.catSlug,topic:d.theme||'thème',title:d.title,q:d.q,answers:d.answers,correct:d.correct>=0?d.correct:0,explanation:d.explanation,difficulty:+d.diff,isPremium:d.acc==='premium',companies:d.companies,jobs:d.jobs,desks:d.desks,kind:d.kind||'mcq',nval:parseNum(d.nv),unit:d.nu||'',ntol:parseNum(d.nt)||0,nmode:d.nm||'abs',imgs:d.imgs||{}};}
 function admPreviewHTML(d,mode){
-  const f=admFakeQ(d),ph=t=>`<span class="ad-ph">${t}</span>`;
+  const f=admFakeQ(d),ph=t=>`<span class="ad-ph">${t}</span>`,I=d.imgs||{},im=sl=>qImg(I[sl]?.f,I[sl]?.alt),qh=(d.q?rt(d.q):ph('Énoncé de la question…'))+im('q'),eh=(d.explanation?rt(d.explanation):ph('Correction…'))+im('e');
   if(mode==='lib')return libCard(f).replace('class="lq"','class="lq open"').replace(/<span class="lq-st[^>]*>.*?<\/span>/,'<span class="lq-st"></span>');
   const tags=`<span class="lq-tag tag-${f.cat}">${libEsc(libCatName(f.cat))}</span><span class="lq-tag">${libEsc(f.topic)}</span>`+f.desks.map(c=>`<span class="lq-tag d">${libEsc(c)}</span>`).join('')+f.companies.map(c=>`<span class="lq-tag">${libIcon('company',c)}${libEsc(c)}</span>`).join('');
-  if(d.kind==='numeric'){const nv=parseNum(d.nv);return `<div class="qq-tags">${tags}<span class="lq-tag num">Numérique</span></div><div class="question-text">${d.q?rt(d.q):ph('Énoncé de la question…')}</div><div class="qn-wrap correct" style="margin-bottom:14px"><span class="qn-in" style="padding:12px 0;font-size:24px">${nv===null?ph('valeur'):fmtNum(nv)}</span>${d.nu?`<span class="qn-u">${libEsc(d.nu)}</span>`:''}</div><div class="explanation show"><div class="lq-ans" style="margin-bottom:0"><span>Valeur attendue</span><span style="color:#fff;font-weight:400">${nv===null?ph('—'):numAns({value:nv,unit:d.nu,tol:parseNum(d.nt)||0,mode:d.nm})}</span></div><div class="explanation-text">${d.explanation?rt(d.explanation):ph('Correction…')}</div></div>`;}
-  return `<div class="qq-tags">${tags}</div><div class="question-text">${d.q?rt(d.q):ph('Énoncé de la question…')}</div><div class="answers">${d.answers.map((a,i)=>`<div class="answer-btn${i===d.correct?' correct':''}"><span class="answer-letter">${'ABCD'[i]}</span><span>${a?rt(a):ph('Réponse '+'ABCD'[i]+'…')}</span></div>`).join('')}</div><div class="explanation show"><div class="lq-ans" style="margin-bottom:0"><span>Bonne réponse</span><span style="color:#fff;font-weight:400">${d.correct>=0&&d.answers[d.correct]?rt(d.answers[d.correct]):ph('—')}</span></div><div class="explanation-text">${d.explanation?rt(d.explanation):ph('Correction…')}</div></div>`;
+  if(d.kind==='numeric'){const nv=parseNum(d.nv);return `<div class="qq-tags">${tags}<span class="lq-tag num">Numérique</span></div><div class="question-text">${qh}</div><div class="qn-wrap correct" style="margin-bottom:14px"><span class="qn-in" style="padding:12px 0;font-size:24px">${nv===null?ph('valeur'):fmtNum(nv)}</span>${d.nu?`<span class="qn-u">${libEsc(d.nu)}</span>`:''}</div><div class="explanation show"><div class="lq-ans" style="margin-bottom:0"><span>Valeur attendue</span><span style="color:#fff;font-weight:400">${nv===null?ph('—'):numAns({value:nv,unit:d.nu,tol:parseNum(d.nt)||0,mode:d.nm})}</span></div><div class="explanation-text">${eh}</div></div>`;}
+  return `<div class="qq-tags">${tags}</div><div class="question-text">${qh}</div><div class="answers">${d.answers.map((a,i)=>`<div class="answer-btn${i===d.correct?' correct':''}"><span class="answer-letter">${'ABCD'[i]}</span><span>${(a?rt(a):ph('Réponse '+'ABCD'[i]+'…'))+im('c'+i)}</span></div>`).join('')}</div><div class="explanation show"><div class="lq-ans" style="margin-bottom:0"><span>Bonne réponse</span><span style="color:#fff;font-weight:400">${d.correct>=0&&d.answers[d.correct]?rt(d.answers[d.correct])+im('c'+d.correct):ph('—')}</span></div><div class="explanation-text">${eh}</div></div>`;
 }
 function admPreview(){
   const d=admRead(),ck=admChecks(d);
@@ -2768,14 +2920,15 @@ function showAdmFeedback(msg,ok){const el=$a('adm-feedback');el.textContent=msg;
 // Navigation et édition
 function admTab(t){
   document.querySelectorAll('#ad-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
-  $a('ad-edit').style.display=t==='edit'?'':'none';$a('ad-import').style.display=t==='import'?'':'none';
+  $a('ad-edit').style.display=t==='edit'?'':'none';$a('ad-import').style.display=t==='import'?'':'none';$a('ad-inbox').style.display=t==='inbox'?'':'none';
   if(t==='edit')admPreview();
+  if(t==='inbox')ibLoad();
 }
 function adminOpen(id,origin){admOrigin=origin||null;admKeep=true;showNav('admin');admTab('edit');if(id)adminSelectQuestion(id);else adminNew();}
 function adminBack(){const o=admOrigin;admOrigin=null;showNav(o==='library'?'library':'dashboard');}
 function adminNew(){
   admEditingId=null;admCorrect=-1;admDiff='2';admAcc='free';admKind='mcq';admNm='abs';
-  $a('adm-form').reset();admSetTags();
+  $a('adm-form').reset();admSetTags();admImgsSet();admProposal=null;$a('adm-prop-extra').innerHTML='';
   $a('adm-edit-banner').classList.remove('on');$a('adm-submit').textContent='Ajouter la question';$a('adm-feedback').className='ad-msg';
   $a('adm-back').style.display=admOrigin?'':'none';
   admPreview();
@@ -2796,7 +2949,7 @@ async function adminSelectQuestion(id){
   admKind=r.kind==='numeric'?'numeric':'mcq';admNm=r.tolerance_mode==='pct'?'pct':'abs';
   $a('adm-nv').value=admKind==='numeric'&&r.answer_value!=null?String(r.answer_value).replace('.',','):'';$a('adm-nt').value=admKind==='numeric'&&+r.tolerance?String(r.tolerance).replace('.',','):'';$a('adm-nu').value=admKind==='numeric'?(r.unit||''):'';
   admCorrect=-1;[0,1,2,3].forEach(i=>{const c=choices[i];$a('adm-c'+i).value=c?c.text:'';if(c?.is_correct)admCorrect=i;});
-  admSetTags(q);admEditingId=id;
+  admSetTags(q);admImgsSet(r);admImgCols=Object.prototype.hasOwnProperty.call(r,'image');admEditingId=id;admProposal=null;$a('adm-prop-extra').innerHTML='';
   $a('adm-edit-banner').classList.add('on');$a('adm-edit-label').textContent='Modification : '+(q.title||'Question sans titre');
   $a('adm-back').style.display=admOrigin?'':'none';$a('adm-submit').textContent='Enregistrer les modifications';
   $a('adm-results').innerHTML='';$a('adm-search').value='';$a('adm-feedback').className='ad-msg';
@@ -2809,12 +2962,179 @@ async function adminSubmit(e){
   try{
     await admSaveQuestion(d,editing);
     await loadQuestions();updateCatCounts();
+    const prop=admProposal;let propWarn='';
+    if(prop){try{await rpc('inbox_resolve',{p_id:prop.id,p_status:'accepted',p_note:null});}catch(e){propWarn=' La proposition n’a pas pu être marquée « acceptée » : fais-le dans la boîte de réception ('+e.message+').';}}
     const back=admOrigin==='library';
     sparkBurst($a('adm-submit'));
-    if(back){admOrigin=null;admKeep=false;showNav('library');}else{adminNew();showAdmFeedback(editing?'Question modifiée.':'Question ajoutée.',true);}
-  }catch(err){showAdmFeedback('Erreur : '+err.message,false);}
+    if(prop){adminNew();admTab('inbox');ibCount();if(propWarn)ibMsg('Question publiée.'+propWarn,false);else ibMsg('Question publiée, proposition acceptée.',true);}
+    else if(back){admOrigin=null;admKeep=false;showNav('library');}else{adminNew();showAdmFeedback(editing?'Question modifiée.':'Question ajoutée.',true);}
+  }catch(err){showAdmFeedback('Erreur : '+(/image/.test(err.message)&&/column|schema cache|constraint/.test(err.message)?'images indisponibles : exécute supabase/add_quiz_images.sql dans le SQL Editor.':err.message),false);}
   finally{btn.disabled=false;if(btn.textContent==='Envoi en cours…')btn.textContent=label;admPreview();}
 }
+
+
+// ════════════ Contribuer : proposer une question, écrire à l'équipe ════════════
+const CT_TOPICS={problem:'Signaler un problème',ask:'Poser une question sur l’application',request:'Suggestion / demande',other:'Autre'};
+let ct={correct:-1,tab:'message',from:null};
+const $c=id=>document.getElementById(id);
+const ctErr=e=>e&&e.message==='MISSING_SQL'?'Base à mettre à jour : exécute supabase/add_inbox.sql.':/limit reached/.test(e?.message||'')?'Tu as atteint la limite de 5 envois par 24 h. Réessaie plus tard.':'Envoi impossible : '+(e?.message||'erreur');
+function ctSay(el,t,ok){if(typeof el==='string')el=$c(el);if(!el)return;el.textContent=t||'';el.className='ad-msg '+(ok?'ok':'err');el.style.display=t?'block':'none';}
+function ctKind(){const num=$c('ct-kind').value==='numeric';$c('ct-mcq').style.display=num?'none':'';$c('ct-num').style.display=num?'':'none';}
+function ctLetters(){document.querySelectorAll('#ct-mcq .ct-letter').forEach(b=>b.classList.toggle('on',+b.dataset.i===ct.correct));}
+function renderContact(){
+  const q=ct.tab==='question';
+  $c('ct-question').style.display=q?'':'none';$c('ct-message').style.display=q?'none':'';
+  $c('ct-h').innerHTML=q?'Propose une <span class="hl">question</span>':'Écris à l’<span class="hl">équipe</span>';
+  $c('ct-sub').textContent=q?'Une question te semble manquer ? Propose-la : un administrateur la relit, la corrige si besoin et la publie (5 envois maximum par 24 h).':'Signale un problème, pose une question sur l’application ou fais une suggestion. Les administrateurs lisent tout (5 envois maximum par 24 h).';
+  $c('ct-back').style.display=ct.from==='library'?'':'none';
+  $c('ct-themes').innerHTML=[...new Set(libAll().map(x=>x.topic).filter(Boolean))].sort().map(t=>`<option value="${libEsc(t)}">`).join('');
+  ctSay('ct-qmsg','');ctKind();ctLetters();
+  if(!q)ctMsgMount($c('ct-mform'),null);
+}
+function contactOpen(tab,from){ct.tab=tab==='question'?'question':'message';ct.from=from||null;showNav('contact');}
+function ctDraft(){
+  const g=id=>$c(id).value.trim(),kind=$c('ct-kind').value;
+  const p={cat:g('ct-cat'),theme:g('ct-theme'),title:g('ct-title'),difficulty:g('ct-diff'),kind,content:g('ct-q'),explanation:g('ct-ex')};
+  if(kind==='numeric'){p.value=parseNum(g('ct-nv'));p.tolerance=parseNum(g('ct-nt'))||0;p.mode=$c('ct-nm').value;p.unit=g('ct-nu');}
+  else{p.answers=[0,1,2,3].map(i=>g('ct-c'+i));p.correct=ct.correct;}
+  return p;
+}
+function ctCheck(p){
+  const e=[];
+  if(!p.cat)e.push('Choisis une catégorie.');
+  if(!p.content)e.push('Écris l’énoncé de la question.');
+  if(p.kind==='numeric'){if(p.value===null)e.push('Renseigne la valeur attendue (un nombre).');if(p.tolerance<0)e.push('La tolérance doit être positive.');}
+  else{if(p.answers.some(a=>!a))e.push('Remplis les 4 réponses.');if(p.correct<0)e.push('Indique la bonne réponse en cliquant sa lettre.');}
+  const lx=[p.content,p.explanation,...(p.answers||[])].filter(Boolean).flatMap(t=>rtCheck(t));
+  if(lx.length)e.push('Formule LaTeX invalide : '+lx[0]);
+  return e;
+}
+async function ctSendQuestion(e){
+  e.preventDefault();const p=ctDraft(),err=ctCheck(p);if(err.length){ctSay('ct-qmsg',err[0]);return;}
+  const btn=$c('ct-qsend'),label=btn.textContent;btn.disabled=true;btn.textContent='Envoi…';
+  try{await rpc('inbox_submit',{p_kind:'question',p_topic:null,p_body:$c('ct-cm').value.trim(),p_payload:p,p_context:null});
+    ctSay('ct-qmsg','Merci ! Ta proposition a été envoyée aux administrateurs.',true);$c('ct-qform').reset();ct.correct=-1;ctKind();ctLetters();sparkBurst(btn);}
+  catch(x){ctSay('ct-qmsg',ctErr(x));}
+  btn.disabled=false;btn.textContent=label;
+}
+// Formulaire de message (onglet « Écrire à l'équipe » et fenêtre « Signaler » depuis une question)
+function ctMsgMount(form,qid,onSent,modal){
+  const q=qid?libFind(qid):null;
+  form.innerHTML=`<label class="ad-f"><span>Sujet</span><select class="ad-in" data-f="topic">${Object.entries(CT_TOPICS).map(([k,v])=>`<option value="${k}">${libEsc(v)}</option>`).join('')}</select></label>`+
+    (q?`<div class="ct-about">À propos de la question « ${libEsc(q.title||'sans titre')} »</div>`:'')+
+    `<label class="ad-f"><span>Message</span><textarea class="ad-in" rows="5" maxlength="2000" data-f="body" placeholder="Décris le problème ou ta demande…"></textarea></label><div class="ad-msg" role="status"></div><div class="ad-actions"><button class="lib-go" type="submit">Envoyer</button>${modal?'<button type="button" class="dbtn" onclick="ctClose()">Fermer</button>':''}</div>`;
+  if(q)form.querySelector('[data-f=topic]').value='problem';
+  form.onsubmit=async e=>{e.preventDefault();
+    const topic=form.querySelector('[data-f=topic]').value,body=form.querySelector('[data-f=body]').value.trim(),msg=form.querySelector('.ad-msg'),btn=form.querySelector('[type=submit]');
+    if(!body){ctSay(msg,'Écris ton message.');return;}
+    btn.disabled=true;
+    try{await rpc('inbox_submit',{p_kind:'message',p_topic:topic,p_body:body,p_payload:null,p_context:q?{qid:q.id}:null});
+      ctSay(msg,'Merci ! Ton message a été envoyé aux administrateurs.',true);form.querySelector('[data-f=body]').value='';sparkBurst(btn);if(onSent)onSent();}
+    catch(x){ctSay(msg,ctErr(x));}
+    btn.disabled=false;};
+}
+function ctReport(qid){
+  let box=$c('ct-modal');
+  if(!box){box=document.createElement('div');box.id='ct-modal';box.addEventListener('click',e=>{if(e.target===box)ctClose();});document.body.appendChild(box);}
+  box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-label','Signaler un problème');
+  box.innerHTML='<form class="ct-card"></form>';const f=box.firstChild;ctMsgMount(f,qid,()=>setTimeout(ctClose,1400),true);
+  f.insertAdjacentHTML('afterbegin','<h3>Signaler un problème</h3>');box.classList.add('on');f.querySelector('textarea').focus();
+}
+function ctClose(){const b=$c('ct-modal');if(b)b.classList.remove('on');}
+function ctReportCurrent(){const q=state.questions[state.current];if(q)ctReport(q.id);}
+(function(){
+  $c('ct-mcq').addEventListener('click',e=>{const b=e.target.closest('.ct-letter');if(b){ct.correct=+b.dataset.i;ctLetters();}});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')ctClose();});
+})();
+
+// ════════════ Boîte de réception (admins) : propositions de questions et messages ════════════
+const IB_ST={new:'À traiter',accepted:'Acceptée',rejected:'Rejetée',done:'Traité'};
+let ib={f:'new',items:[],open:null,timer:0};
+const ibAgo=ts=>{const m=Math.max(0,Math.round((Date.now()-ts)/60000));return m<1?'à l’instant':m<60?`il y a ${m} min`:m<1440?`il y a ${Math.floor(m/60)} h`:`il y a ${Math.floor(m/1440)} j`;};
+function ibBadge(n){document.querySelectorAll('.ib-n').forEach(el=>{el.textContent=n>0?String(n):'';});const d=$c('ib-dot');if(d)d.style.display=n>0?'block':'none';}
+async function ibCount(){if(currentUser?.plan!=='admin')return;try{ibBadge(+(await rpc('inbox_count',{}))||0);}catch(e){}}   // SQL absent : pas de pastille
+function ibStart(){ibCount();if(!ib.timer)ib.timer=setInterval(()=>{if(!document.hidden)ibCount();},120000);}
+function ibMsg(t,ok){const b=$c('ib-list');if(!b)return;let m=$c('ib-msg');if(!m){m=document.createElement('div');m.id='ib-msg';b.before(m);}ctSay(m,t,ok);}
+async function ibLoad(){
+  const box=$c('ib-list');if(!ib.items.length)box.innerHTML='<div class="adm-note">Chargement…</div>';
+  try{ib.items=await rpc('inbox_list',{p_filter:ib.f});}
+  catch(e){box.innerHTML='';ibMsg(e.message==='MISSING_SQL'?'Base à mettre à jour : exécute supabase/add_inbox.sql.':'Erreur : '+e.message);return;}
+  ibRender();ibCount();
+}
+function ibTitle(it){
+  if(it.kind==='question'){const p=it.payload||{};return String(p.title||p.content||'Question sans titre').slice(0,90);}
+  return (CT_TOPICS[it.topic]||'Message')+' — '+String(it.body||'').slice(0,70);
+}
+function ibDetail(it){
+  const st=it.status!=='new'?`<div class="ib-done">${IB_ST[it.status]}${it.handler?' par '+libEsc(it.handler):''}${it.handled_at?' · '+libEsc(new Date(it.handled_at).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})):''}${it.admin_note?' — '+libEsc(it.admin_note):''}</div>`:'';
+  let body='',acts='';
+  if(it.kind==='question'){
+    const p=it.payload||{},num=p.kind==='numeric';
+    body=`<div class="ib-meta">${libEsc(libCatName(CAT_SLUG_MAP[p.cat])||p.cat||'—')} · ${libEsc(p.theme||'thème ?')} · difficulté ${libEsc(({1:'facile',2:'moyenne',3:'difficile'})[p.difficulty]||'?')}${num?' · numérique':' · QCM'}</div>
+      <div class="lq-qt">${rt(p.content||'')}</div>`+
+      (num?`<div class="ib-ans ok"><b>=</b><span>${numAns({value:p.value,unit:p.unit,tol:p.tolerance,mode:p.mode})}</span></div>`
+          :(p.answers||[]).map((a,i)=>`<div class="ib-ans${i===p.correct?' ok':''}"><b>${'ABCD'[i]}</b><span>${rt(a)}</span></div>`).join(''))+
+      (p.explanation?`<div class="lq-ex">${rt(p.explanation)}</div>`:'')+
+      (it.body?`<div class="ib-cm"><b>Commentaire du joueur</b>${libEsc(it.body)}</div>`:'');
+    acts=`<button class="lib-go" data-do="edit">Ouvrir dans l’éditeur</button><button class="dbtn" data-do="reject-ask">Rejeter…</button>
+      <div class="ib-rej"><input class="ad-in" maxlength="500" placeholder="Motif du rejet (facultatif)"><button class="dbtn" data-do="reject">Confirmer le rejet</button></div>`;
+  }else{
+    const q=it.context?.qid?libFind(it.context.qid):null;
+    body=`<div class="ib-meta">${libEsc(CT_TOPICS[it.topic]||'Message')}</div><div class="ib-text">${libEsc(it.body||'')}</div>`+
+      (q?`<div class="ib-ctx">Question concernée : <a href="#" data-do="open-q">${libEsc(q.title||'sans titre')}</a></div>`:(it.context?.qid?'<div class="ib-ctx">Question concernée : supprimée</div>':''));
+    acts=it.status==='new'?'<button class="lib-go" data-do="done">Marquer traité</button>':'<button class="dbtn" data-do="reopen">Remettre à traiter</button>';
+  }
+  return body+st+`<div class="ib-acts">${acts}<button class="dbtn ib-del" data-do="del-ask">Supprimer</button></div>`;
+}
+function ibRender(){
+  const box=$c('ib-list');
+  if(!ib.items.length){box.innerHTML=`<div class="adm-note">${ib.f==='new'?'Rien à traiter. 🎉':'Aucun envoi.'}</div>`;return;}
+  box.innerHTML=ib.items.map(it=>`<div class="ib-item st-${it.status}${ib.open===it.id?' open':''}" data-id="${libEsc(it.id)}"><div class="ib-h" role="button" tabindex="0"><span class="ib-ic">${it.kind==='question'?'✎':it.topic==='ask'?'?':'✉'}</span><div class="ib-t"><b>${libEsc(ibTitle(it))}</b><small>${libEsc(it.author)} · ${libEsc(ibAgo(new Date(it.created_at).getTime()))}</small></div><span class="ib-st">${IB_ST[it.status]}</span></div><div class="ib-b">${ibDetail(it)}</div></div>`).join('');
+}
+async function ibSet(id,status,note){try{await rpc('inbox_resolve',{p_id:id,p_status:status,p_note:note||null});ibMsg('');await ibLoad();}catch(e){ibMsg('Erreur : '+e.message);}}
+async function ibDelete(id){try{await rpc('inbox_delete',{p_id:id});ibMsg('');await ibLoad();}catch(e){ibMsg('Erreur : '+e.message);}}
+function adminFromProposal(it){
+  const p=it.payload||{};
+  admTab('edit');adminNew();
+  $a('adm-cat').value=p.cat||'';admDiff=String(p.difficulty||2);admAcc='free';
+  $a('adm-title').value=p.title||'';$a('adm-question').value=p.content||'';$a('adm-explanation').value=p.explanation||'';
+  admKind=p.kind==='numeric'?'numeric':'mcq';admNm=p.mode==='pct'?'pct':'abs';
+  $a('adm-nv').value=admKind==='numeric'&&p.value!=null?String(p.value).replace('.',','):'';$a('adm-nt').value=admKind==='numeric'&&+p.tolerance?String(p.tolerance).replace('.',','):'';$a('adm-nu').value=admKind==='numeric'?(p.unit||''):'';
+  admCorrect=-1;[0,1,2,3].forEach(i=>{$a('adm-c'+i).value=admKind==='mcq'?(p.answers?.[i]||''):'';});if(admKind==='mcq'&&Number.isInteger(p.correct))admCorrect=p.correct;
+  admSetTags({topic:p.theme||''});
+  admProposal={id:it.id,author:it.author};
+  $a('adm-edit-banner').classList.add('on');
+  $a('adm-edit-label').textContent='Proposition de '+it.author+(it.status!=='new'?' — déjà '+IB_ST[it.status].toLowerCase()+(it.handler?' par '+it.handler:''):'');
+  $a('adm-submit').textContent='Accepter et publier';$a('adm-back').style.display='none';
+  $a('adm-prop-extra').innerHTML=(it.body?`<div class="ib-cm"><b>Commentaire du joueur</b>${libEsc(it.body)}</div>`:'')+
+    `<div class="ib-rej-ed"><input class="ad-in" id="adm-rej-note" maxlength="500" placeholder="Motif du rejet (facultatif)"><button type="button" class="dbtn" onclick="admRejectProposal()">Rejeter la proposition</button></div>`;
+  $a('adm-feedback').className='ad-msg';admPreview();window.scrollTo({top:0});$a('page-app').scrollTo({top:0,behavior:'smooth'});
+}
+async function admRejectProposal(){
+  if(!admProposal)return;
+  try{await rpc('inbox_resolve',{p_id:admProposal.id,p_status:'rejected',p_note:$a('adm-rej-note').value});adminNew();admTab('inbox');ibMsg('Proposition rejetée.',true);ibCount();}
+  catch(e){showAdmFeedback('Erreur : '+e.message,false);}
+}
+function admCancel(){if(admProposal){adminNew();admTab('inbox');}else adminNew();}
+(function(){
+  $c('ib-f').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#ib-f button').forEach(x=>x.classList.toggle('on',x===b));ib.f=b.dataset.f;ib.items=[];ibLoad();});
+  $c('ib-list').addEventListener('click',async e=>{
+    const row=e.target.closest('.ib-item');if(!row)return;const it=ib.items.find(x=>x.id===row.dataset.id);if(!it)return;
+    if(e.target.closest('.ib-h')){ib.open=ib.open===it.id?null:it.id;document.querySelectorAll('.ib-item').forEach(r=>r.classList.toggle('open',r===row&&ib.open===it.id));return;}
+    const a=e.target.closest('[data-do]');if(!a)return;e.preventDefault();
+    switch(a.dataset.do){
+      case 'edit':adminFromProposal(it);break;
+      case 'open-q':adminOpen(it.context.qid);break;
+      case 'done':await ibSet(it.id,'done');break;
+      case 'reopen':await ibSet(it.id,'new');break;
+      case 'reject-ask':row.querySelector('.ib-rej').style.display='flex';row.querySelector('.ib-rej input').focus();break;
+      case 'reject':await ibSet(it.id,'rejected',row.querySelector('.ib-rej input').value);break;
+      case 'del-ask':a.dataset.do='del';a.textContent='Confirmer la suppression';break;
+      case 'del':await ibDelete(it.id);break;
+    }
+  });
+  $c('ib-list').addEventListener('keydown',e=>{const h=e.target.closest('.ib-h');if(h&&(e.key==='Enter'||e.key===' ')){e.preventDefault();h.click();}});
+})();
 
 // Insertion rapide LaTeX
 function admInsert(tpl){
@@ -2823,6 +3143,7 @@ function admInsert(tpl){
   ta.value=ta.value.slice(0,s)+out+ta.value.slice(e);ta.focus();ta.setSelectionRange(pos,pos);admPreviewSoon();
 }
 (function(){
+  admImgsInit();
   $a('ad-snips').innerHTML=SNIPS.map(([l,t],i)=>`<button type="button" data-s="${i}" title="${libEsc(t.replace('|',''))}">${libEsc(l)}</button>`).join('');
   $a('ad-snips').addEventListener('mousedown',e=>e.preventDefault());
   $a('ad-snips').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)admInsert(SNIPS[+b.dataset.s][1]);});
