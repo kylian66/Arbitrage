@@ -10,7 +10,7 @@ create table if not exists public.inbox (
   id          uuid primary key default gen_random_uuid(),
   user_id     uuid not null references auth.users(id) on delete cascade,   -- compte supprimé = envois supprimés
   kind        text not null check (kind in ('question','message')),
-  topic       text check (topic in ('problem','request','other')),         -- messages seulement
+  topic       text check (topic in ('problem','ask','request','other')),   -- messages seulement : problème, question sur l'application, suggestion, autre
   body        text not null default '' check (char_length(body) <= 2000),  -- texte du message, ou commentaire accompagnant une question
   payload     jsonb,                                                       -- brouillon de question (voir inbox_check_question)
   context     jsonb,                                                       -- {"qid": …} quand le message vient d'une question
@@ -23,6 +23,10 @@ create table if not exists public.inbox (
     (kind = 'message' and topic is not null and char_length(btrim(body)) > 0 and payload is null)
     or (kind = 'question' and payload is not null))
 );
+-- Base où le fichier a déjà tourné avant l'ajout du sujet « ask » : on met la contrainte à jour (relançable)
+alter table public.inbox drop constraint if exists inbox_topic_check;
+alter table public.inbox add constraint inbox_topic_check check (topic in ('problem','ask','request','other'));
+
 create index if not exists inbox_status_idx on public.inbox (status, created_at desc);
 create index if not exists inbox_user_idx   on public.inbox (user_id, created_at desc);
 alter table public.inbox enable row level security;        -- aucune politique : la table n'est lisible que par les fonctions
@@ -68,7 +72,7 @@ begin
   p_body := btrim(coalesce(p_body, ''));
   if char_length(p_body) > 2000 then raise exception 'message too long' using errcode = '22023'; end if;
   if p_kind = 'message' then
-    if p_topic is null or p_topic not in ('problem','request','other') or p_body = '' then raise exception 'invalid message' using errcode = '22023'; end if;
+    if p_topic is null or p_topic not in ('problem','ask','request','other') or p_body = '' then raise exception 'invalid message' using errcode = '22023'; end if;
     p_payload := null;
   elsif p_kind = 'question' then
     p_topic := null;
@@ -137,7 +141,7 @@ grant execute on function public.inbox_submit(text, text, text, jsonb, jsonb), p
 
 -- ════════════ Contrôles ════════════
 --  1. GET /rest/v1/inbox                                  → doit échouer (permission denied) pour tout le monde, admin compris
---  2. inbox_submit {"p_kind":"message","p_topic":"problem","p_body":"test"}             → renvoie un uuid ; 6e envoi en 24 h → erreur 54000
+--  2. inbox_submit {"p_kind":"message","p_topic":"problem","p_body":"test"}             → renvoie un uuid (sujets : problem, ask, request, other) ; 6e envoi en 24 h → erreur 54000
 --  3. inbox_submit {"p_kind":"question","p_payload":{"cat":"finance-de-marche","content":"…","answers":["a","b","c","d"],"correct":0}} → OK ;
 --     avec 3 réponses, une catégorie inconnue ou un énoncé vide → erreur 22023
 --  4. inbox_list / inbox_resolve / inbox_delete avec un compte non admin → erreur 42501 ; inbox_count → 0

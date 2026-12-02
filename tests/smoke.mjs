@@ -182,17 +182,21 @@ check('éditeur : « Retirer » supprime l\'image', await page.evaluate(() => { 
 await page.evaluate(() => adminNew());
 
 // ── Boîte aux lettres : côté joueur ──
-await login('Free'); await page.evaluate(() => { window.__inboxAdmin = false; showNav('contact'); }); await page.waitForTimeout(300);
-check('joueur : écran « Proposer / signaler » affiché, onglet Admin absent', await page.evaluate(() => !!document.getElementById('screen-contact')?.offsetParent && document.getElementById('nav-admin').style.display === 'none' && !!document.getElementById('nav-contact')));
+await login('Free'); await page.evaluate(() => { window.__inboxAdmin = false; showNav('library'); }); await page.waitForTimeout(300);
+check('Bibliothèque : « Proposer une question » visible pour un joueur, « + Question » caché', await page.evaluate(() => document.getElementById('lib-prop').offsetParent !== null && document.getElementById('lib-add').offsetParent === null && /Proposer une question/.test(document.getElementById('lib-prop').textContent)));
+await page.click('#lib-prop'); await page.waitForTimeout(300);
+check('clic : écran avec le seul formulaire de proposition (pas d\'onglets), Bibliothèque active, lien retour', await page.evaluate(() => !!document.getElementById('screen-contact')?.offsetParent && document.getElementById('ct-question').offsetParent !== null && document.getElementById('ct-message').offsetParent === null && !document.getElementById('ct-tabs') && /Propose une question/.test(document.getElementById('ct-h').textContent) && document.getElementById('nav-library').classList.contains('active') && document.getElementById('ct-back').offsetParent !== null));
 await page.click('#ct-qsend'); await page.waitForTimeout(200);
 check('proposition vide refusée côté navigateur (message clair, rien envoyé)', await page.evaluate(() => /catégorie/.test(document.getElementById('ct-qmsg').textContent) && !(window.__DB.inbox || []).length));
-await page.evaluate(() => ctTab('message')); await page.fill('#ct-mform [data-f=body]', 'Bug <img src=x onerror="window.__xss=1"> ici'); await page.click('#ct-mform [type=submit]'); await page.waitForTimeout(300);
+await page.click('#hd-av'); await page.click('#nav-contact'); await page.waitForTimeout(300);
+check('menu « Signaler / poser une question » : seul le formulaire de message, sujet « question sur l\'application » proposé', await page.evaluate(() => document.getElementById('ct-message').offsetParent !== null && document.getElementById('ct-question').offsetParent === null && /Écris à l/.test(document.getElementById('ct-h').textContent) && [...document.querySelectorAll('#ct-mform [data-f=topic] option')].map(o => o.value).join() === 'problem,ask,request,other' && document.getElementById('nav-contact').classList.contains('active') && document.getElementById('ct-back').offsetParent === null && /Signaler \/ poser une question/.test(document.getElementById('nav-contact').textContent)));
+await page.fill('#ct-mform [data-f=body]', 'Bug <img src=x onerror="window.__xss=1"> ici'); await page.click('#ct-mform [type=submit]'); await page.waitForTimeout(300);
 check('message envoyé (sujet, texte, pas de contexte)', await page.evaluate(() => { const i = window.__DB.inbox[0]; return !!i && i.kind === 'message' && i.topic === 'problem' && /Bug <img/.test(i.body) && !i.context && /envoyé/.test(document.querySelector('#ct-mform .ad-msg').textContent); }));
 await page.evaluate(() => ctReport('q1')); await page.waitForTimeout(200);
 check('signaler depuis une question : fenêtre avec le titre de la question', await page.evaluate(() => { const m = document.getElementById('ct-modal'); return m.classList.contains('on') && /Titre 1/.test(m.textContent); }));
 await page.fill('#ct-modal textarea', 'Énoncé ambigu'); await page.click('#ct-modal [type=submit]'); await page.waitForTimeout(1800);
 check('signalement lié à la question (context.qid) puis fenêtre refermée', await page.evaluate(() => { const i = window.__DB.inbox[1]; return i.kind === 'message' && i.context?.qid === 'q1' && !document.getElementById('ct-modal').classList.contains('on'); }));
-await page.evaluate(() => { ctTab('question'); });
+await page.evaluate(() => contactOpen('question', 'library')); await page.waitForTimeout(200);
 await page.selectOption('#ct-cat', 'finance-de-marche'); await page.fill('#ct-theme', 'options'); await page.fill('#ct-title', 'Delta ATM'); await page.fill('#ct-q', 'Delta d\'un call ATM ? $\\Delta$');
 await page.fill('#ct-c0', '0'); await page.fill('#ct-c1', '1'); await page.fill('#ct-c2', '0,5'); await page.fill('#ct-c3', '2'); await page.fill('#ct-ex', 'Environ 0,5'); await page.fill('#ct-cm', 'Source : Hull');
 await page.click('#ct-qsend'); await page.waitForTimeout(200);
@@ -202,13 +206,15 @@ check('proposition QCM envoyée avec la bonne réponse et le commentaire', await
 await page.selectOption('#ct-kind', 'numeric'); await page.selectOption('#ct-cat', 'macroeconomie'); await page.fill('#ct-q', 'Taux directeur BCE ?'); await page.fill('#ct-nv', '2,5'); await page.fill('#ct-nt', '0,25'); await page.fill('#ct-nu', '%');
 await page.click('#ct-qsend'); await page.waitForTimeout(400);
 check('proposition numérique : valeur, tolérance, unité (nombres)', await page.evaluate(() => { const p = window.__DB.inbox[3]?.payload; return !!p && p.kind === 'numeric' && p.value === 2.5 && p.tolerance === 0.25 && p.unit === '%' && !p.answers; }));
-await page.evaluate(() => ctTab('message')); await page.fill('#ct-mform [data-f=body]', 'Demande de thème'); await page.selectOption('#ct-mform [data-f=topic]', 'request'); await page.click('#ct-mform [type=submit]'); await page.waitForTimeout(300);
+await page.evaluate(() => contactOpen('message')); await page.waitForTimeout(200); await page.fill('#ct-mform [data-f=body]', 'Question sur les thèmes'); await page.selectOption('#ct-mform [data-f=topic]', 'ask'); await page.click('#ct-mform [type=submit]'); await page.waitForTimeout(300);
 await page.fill('#ct-mform [data-f=body]', 'Sixième'); await page.click('#ct-mform [type=submit]'); await page.waitForTimeout(300);
-check('limite de 5 envois par 24 h : message clair', await page.evaluate(() => window.__DB.inbox.length === 5 && /5 envois par 24 h/.test(document.querySelector('#ct-mform .ad-msg').textContent)));
+check('question sur l\'application envoyée (sujet « ask »), puis limite de 5 envois par 24 h : message clair', await page.evaluate(() => window.__DB.inbox[4].topic === 'ask' && window.__DB.inbox.length === 5 && /5 envois par 24 h/.test(document.querySelector('#ct-mform .ad-msg').textContent)));
 check('joueur : aucune pastille de boîte aux lettres', await page.evaluate(async () => { await ibCount(); return ![...document.querySelectorAll('.ib-n')].some(e => e.textContent.trim()) && document.getElementById('ib-dot').style.display === 'none'; }));
 
 // ── Boîte aux lettres : côté admin ──
-await login('admin'); await page.evaluate(() => { window.__inboxAdmin = true; showNav('admin'); window.__xss = undefined; admTab('inbox'); }); await page.waitForSelector('.ib-item', { timeout: 5000 });
+await login('admin'); await page.evaluate(() => { showNav('library'); }); await page.waitForTimeout(200);
+check('admin : « + Question » visible, « Proposer une question » caché', await page.evaluate(() => document.getElementById('lib-add').offsetParent !== null && document.getElementById('lib-prop').offsetParent === null));
+await page.evaluate(() => { window.__inboxAdmin = true; showNav('admin'); window.__xss = undefined; admTab('inbox'); }); await page.waitForSelector('.ib-item', { timeout: 5000 });
 check('admin : 5 envois à traiter, pastille = 5 (onglet, menu, avatar)', await page.evaluate(async () => { await ibCount(); return document.querySelectorAll('.ib-item').length === 5 && [...document.querySelectorAll('.ib-n')].every(e => e.textContent === '5') && document.getElementById('ib-dot').style.display === 'block'; }));
 await page.evaluate(() => { [...document.querySelectorAll('.ib-item')].find(r => /Bug/.test(r.textContent)).querySelector('.ib-h').click(); });
 check('message d\'un joueur affiché comme TEXTE (aucune balise interprétée)', await page.evaluate(() => { const t = document.querySelector('.ib-item.open .ib-text'); return !!t && /<img src=x/.test(t.textContent) && !t.querySelector('img') && window.__xss === undefined; }));
@@ -222,8 +228,9 @@ check('accepter = publie la question modifiée puis marque la proposition « acc
 await page.evaluate(() => { const r = [...document.querySelectorAll('.ib-item')].find(x => x.querySelector('.ib-ic').textContent === '✎'); r.querySelector('.ib-h').click(); r.querySelector('[data-do="edit"]').click(); }); await page.waitForTimeout(300);
 await page.fill('#adm-rej-note', 'Doublon d\'une question existante'); await page.click('.ib-rej-ed button'); await page.waitForTimeout(500);
 check('rejeter depuis l\'éditeur : motif enregistré, retour à la boîte', await page.evaluate(() => { const i = window.__DB.inbox[3]; return i.status === 'rejected' && i.admin_note === 'Doublon d\'une question existante' && !admProposal && document.getElementById('ad-inbox').style.display !== 'none'; }));
-await page.evaluate(() => { const r = [...document.querySelectorAll('.ib-item')].find(x => /Demande de thème/.test(x.textContent)); r.querySelector('.ib-h').click(); r.querySelector('[data-do="done"]').click(); }); await page.waitForTimeout(400);
-check('message : « Marquer traité » le sort de la liste « À traiter »', await page.evaluate(() => window.__DB.inbox[4].status === 'done' && ![...document.querySelectorAll('.ib-item')].some(x => /Demande de thème/.test(x.textContent))));
+check('boîte : le sujet « Question sur l\'application » est explicite, avec icône dédiée', await page.evaluate(() => { const r = [...document.querySelectorAll('.ib-item')].find(x => /Question sur les thèmes/.test(x.textContent)); return !!r && /Poser une question sur l’application/.test(r.textContent) && r.querySelector('.ib-ic').textContent === '?'; }));
+await page.evaluate(() => { const r = [...document.querySelectorAll('.ib-item')].find(x => /Question sur les thèmes/.test(x.textContent)); r.querySelector('.ib-h').click(); r.querySelector('[data-do="done"]').click(); }); await page.waitForTimeout(400);
+check('message : « Marquer traité » le sort de la liste « À traiter »', await page.evaluate(() => window.__DB.inbox[4].status === 'done' && ![...document.querySelectorAll('.ib-item')].some(x => /Question sur les thèmes/.test(x.textContent))));
 await page.evaluate(() => { document.querySelector('#ib-f [data-f="done"]').click(); }); await page.waitForTimeout(400);
 check('onglet « Traités » : acceptée, rejetée et traité avec leur statut', await page.evaluate(() => { const t = document.getElementById('ib-list').textContent; return /Acceptée/.test(t) && /Rejetée/.test(t) && /Traité/.test(t) && /Doublon d'une question/.test(t); }));
 await page.evaluate(() => { const r = document.querySelector('.ib-item'); r.querySelector('.ib-h').click(); r.querySelector('[data-do="del-ask"]').click(); });

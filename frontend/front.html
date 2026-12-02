@@ -1368,7 +1368,7 @@ ST = S0 * np.<span class="f">exp</span>((mu - <span class="n">0.5</span>*sigma**
           <button class="hd-it" id="nav-profile" onclick="accGo('profile')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.500-6 8-6s6.500 2 8 6"/></svg>Mon profil</button>
           <button class="hd-it" onclick="accGo('dashboard')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Mon espace</button>
           <button class="hd-it" onclick="accGo('leaderboard')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0V4zM17 5h3v2a3 3 0 01-3 3M7 5H4v2a3 3 0 003 3"/></svg>Classement</button>
-          <button class="hd-it" id="nav-contact" onclick="accGo('contact')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z"/></svg>Proposer / signaler</button>
+          <button class="hd-it" id="nav-contact" onclick="contactOpen('message')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z"/></svg>Signaler / poser une question</button>
           <button class="hd-it" id="nav-admin" style="display:none" onclick="accGo('admin')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/></svg>Admin<span class="ib-n"></span></button>
           <div class="hd-sep"></div>
           <button class="hd-it" id="hd-pro" style="display:none" onclick="buyPremium()"><span class="pmark" style="margin:0;width:20px;height:20px;font-size:11px">&Gamma;</span>Passer Pro</button>
@@ -1432,6 +1432,7 @@ ST = S0 * np.<span class="f">exp</span>((mu - <span class="n">0.5</span>*sigma**
         <p class="lib-sub">Toutes les questions au m&#234;me endroit : filtre par entreprise, m&#233;tier ou desk, lis les r&#233;ponses, suis ce que tu as d&#233;j&#224; vu et lance un quiz sur ta s&#233;lection.</p>
         </div>
         <button class="lib-go" id="lib-add" style="display:none" onclick="adminOpen(null,'library')">+ Question</button>
+        <button class="lib-go" id="lib-prop" style="display:none" onclick="contactOpen('question','library')">Proposer une question</button>
       </div>
       <div class="lib-cats" id="lib-cats"></div>
       <div class="lib-layout">
@@ -1557,10 +1558,10 @@ ST = S0 * np.<span class="f">exp</span>((mu - <span class="n">0.5</span>*sigma**
     <div class="screen" id="screen-contact">
       <div class="lib-head">
         <div class="sec-kicker"><em>{</em> contribuer <em>}</em><svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C12.8 7.2 16.8 11.2 24 12 16.8 12.8 12.8 16.8 12 24 11.2 16.8 7.2 12.8 0 12 7.2 11.2 11.2 7.2 12 0Z"/></svg></div>
-        <h1 class="lib-title">Aide l&#8217;<span class="hl">&#233;quipe</span></h1>
-        <p class="lib-sub">Propose une question pour la plateforme, signale une erreur ou &#233;cris-nous une demande. Les administrateurs lisent tout (5 envois maximum par 24 h).</p>
+        <h1 class="lib-title" id="ct-h"></h1>
+        <p class="lib-sub" id="ct-sub"></p>
+        <button type="button" class="lib-link" id="ct-back" style="display:none" onclick="showNav('library')">&#8592; Retour &#224; la Biblioth&#232;que</button>
       </div>
-      <div class="lib-seg ad-tabs" id="ct-tabs"><button class="on" data-t="question">Proposer une question</button><button data-t="message">&#201;crire &#224; l&#8217;&#233;quipe</button></div>
       <section id="ct-question">
         <form class="ad-form ct-form" id="ct-qform" onsubmit="ctSendQuestion(event)">
           <div class="ad-card"><h3>Classement</h3>
@@ -2086,7 +2087,7 @@ function showNav(target){
   else if(target==='library'||target==='explorer'||target==='revision'){renderLibrary();showScreen('library');setNavActive('library');}
   else if(target==='leaderboard'){renderLeaderboard();showScreen('leaderboard');setNavActive('leaderboard');}
   else if(target==='profile'){renderProfile();showScreen('profile');setNavActive('profile');}
-  else if(target==='contact'){renderContact();showScreen('contact');setNavActive('contact');}
+  else if(target==='contact'){renderContact();showScreen('contact');setNavActive(ct.tab==='question'?'library':'contact');}
   else if(target==='admin'){if(currentUser?.plan==='admin'){if(!admKeep)admOrigin=null;admKeep=false;showScreen('admin');setNavActive('admin');admPreview();}}
 }
 function setNavActive(tab){document.querySelectorAll('.nav-tab,.hd-it').forEach(t=>t.classList.remove('active'));document.getElementById('nav-'+tab).classList.add('active');}
@@ -2267,7 +2268,7 @@ function renderLibList(){
   box.innerHTML=part.map(libCard).join('')+(l.length>part.length?`<button class="dbtn lib-more" data-more="1">Afficher plus (${l.length-part.length})</button>`:'');
 }
 function libRender(){renderLibCats();renderLibFacets();renderLibBar();renderLibList();}
-function renderLibrary(){document.getElementById('lib-add').style.display=currentUser?.plan==='admin'?'':'none';libRender();}
+function renderLibrary(){const adm=currentUser?.plan==='admin';document.getElementById('lib-add').style.display=adm?'':'none';document.getElementById('lib-prop').style.display=currentUser&&!adm?'':'none';libRender();}
 function libToggle(g,v){const s=lib.f[g];s.has(v)?s.delete(v):s.add(v);lib.shown=30;libRender();}
 function libSearch(v){lib.q=v.trim();lib.shown=30;libRender();}
 function libSetSort(v){lib.sort=v;lib.shown=30;libRender();}
@@ -2974,19 +2975,24 @@ async function adminSubmit(e){
 
 
 // ════════════ Contribuer : proposer une question, écrire à l'équipe ════════════
-const CT_TOPICS={problem:'Signaler un problème',request:'Demande',other:'Autre'};
-let ct={correct:-1};
+const CT_TOPICS={problem:'Signaler un problème',ask:'Poser une question sur l’application',request:'Suggestion / demande',other:'Autre'};
+let ct={correct:-1,tab:'message',from:null};
 const $c=id=>document.getElementById(id);
 const ctErr=e=>e&&e.message==='MISSING_SQL'?'Base à mettre à jour : exécute supabase/add_inbox.sql.':/limit reached/.test(e?.message||'')?'Tu as atteint la limite de 5 envois par 24 h. Réessaie plus tard.':'Envoi impossible : '+(e?.message||'erreur');
 function ctSay(el,t,ok){if(typeof el==='string')el=$c(el);if(!el)return;el.textContent=t||'';el.className='ad-msg '+(ok?'ok':'err');el.style.display=t?'block':'none';}
-function ctTab(t){document.querySelectorAll('#ct-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$c('ct-question').style.display=t==='question'?'':'none';$c('ct-message').style.display=t==='message'?'':'none';if(t==='message')ctMsgMount($c('ct-mform'),null);}
 function ctKind(){const num=$c('ct-kind').value==='numeric';$c('ct-mcq').style.display=num?'none':'';$c('ct-num').style.display=num?'':'none';}
 function ctLetters(){document.querySelectorAll('#ct-mcq .ct-letter').forEach(b=>b.classList.toggle('on',+b.dataset.i===ct.correct));}
 function renderContact(){
-  $c('ct-themes').innerHTML=[...new Set(libAll().map(q=>q.topic).filter(Boolean))].sort().map(t=>`<option value="${libEsc(t)}">`).join('');
+  const q=ct.tab==='question';
+  $c('ct-question').style.display=q?'':'none';$c('ct-message').style.display=q?'none':'';
+  $c('ct-h').innerHTML=q?'Propose une <span class="hl">question</span>':'Écris à l’<span class="hl">équipe</span>';
+  $c('ct-sub').textContent=q?'Une question te semble manquer ? Propose-la : un administrateur la relit, la corrige si besoin et la publie (5 envois maximum par 24 h).':'Signale un problème, pose une question sur l’application ou fais une suggestion. Les administrateurs lisent tout (5 envois maximum par 24 h).';
+  $c('ct-back').style.display=ct.from==='library'?'':'none';
+  $c('ct-themes').innerHTML=[...new Set(libAll().map(x=>x.topic).filter(Boolean))].sort().map(t=>`<option value="${libEsc(t)}">`).join('');
   ctSay('ct-qmsg','');ctKind();ctLetters();
+  if(!q)ctMsgMount($c('ct-mform'),null);
 }
-function contactOpen(tab){showNav('contact');ctTab(tab||'question');}
+function contactOpen(tab,from){ct.tab=tab==='question'?'question':'message';ct.from=from||null;showNav('contact');}
 function ctDraft(){
   const g=id=>$c(id).value.trim(),kind=$c('ct-kind').value;
   const p={cat:g('ct-cat'),theme:g('ct-theme'),title:g('ct-title'),difficulty:g('ct-diff'),kind,content:g('ct-q'),explanation:g('ct-ex')};
@@ -3038,7 +3044,6 @@ function ctReport(qid){
 function ctClose(){const b=$c('ct-modal');if(b)b.classList.remove('on');}
 function ctReportCurrent(){const q=state.questions[state.current];if(q)ctReport(q.id);}
 (function(){
-  $c('ct-tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)ctTab(b.dataset.t);});
   $c('ct-mcq').addEventListener('click',e=>{const b=e.target.closest('.ct-letter');if(b){ct.correct=+b.dataset.i;ctLetters();}});
   document.addEventListener('keydown',e=>{if(e.key==='Escape')ctClose();});
 })();
@@ -3085,7 +3090,7 @@ function ibDetail(it){
 function ibRender(){
   const box=$c('ib-list');
   if(!ib.items.length){box.innerHTML=`<div class="adm-note">${ib.f==='new'?'Rien à traiter. 🎉':'Aucun envoi.'}</div>`;return;}
-  box.innerHTML=ib.items.map(it=>`<div class="ib-item st-${it.status}${ib.open===it.id?' open':''}" data-id="${libEsc(it.id)}"><div class="ib-h" role="button" tabindex="0"><span class="ib-ic">${it.kind==='question'?'✎':'✉'}</span><div class="ib-t"><b>${libEsc(ibTitle(it))}</b><small>${libEsc(it.author)} · ${libEsc(ibAgo(new Date(it.created_at).getTime()))}</small></div><span class="ib-st">${IB_ST[it.status]}</span></div><div class="ib-b">${ibDetail(it)}</div></div>`).join('');
+  box.innerHTML=ib.items.map(it=>`<div class="ib-item st-${it.status}${ib.open===it.id?' open':''}" data-id="${libEsc(it.id)}"><div class="ib-h" role="button" tabindex="0"><span class="ib-ic">${it.kind==='question'?'✎':it.topic==='ask'?'?':'✉'}</span><div class="ib-t"><b>${libEsc(ibTitle(it))}</b><small>${libEsc(it.author)} · ${libEsc(ibAgo(new Date(it.created_at).getTime()))}</small></div><span class="ib-st">${IB_ST[it.status]}</span></div><div class="ib-b">${ibDetail(it)}</div></div>`).join('');
 }
 async function ibSet(id,status,note){try{await rpc('inbox_resolve',{p_id:id,p_status:status,p_note:note||null});ibMsg('');await ibLoad();}catch(e){ibMsg('Erreur : '+e.message);}}
 async function ibDelete(id){try{await rpc('inbox_delete',{p_id:id});ibMsg('');await ibLoad();}catch(e){ibMsg('Erreur : '+e.message);}}
