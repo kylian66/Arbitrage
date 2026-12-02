@@ -138,6 +138,20 @@ check('widget Actualités « Banques centrales » alimenté malgré le flot', aw
 check('plus de badge « Retard 15 min »', await page.evaluate(() => !/Retard 15/.test(document.getElementById('mk-strip')?.innerText || '')));
 await login('admin'); await page.evaluate(() => showNav('admin')); await page.waitForTimeout(400);
 check('admin : écran éditeur affiché', await page.evaluate(() => !!document.getElementById('screen-admin')?.offsetParent));
+// ── Crypto dérivés (lot 2) : OKX, Binance, Deribit en direct ──
+await page.evaluate(() => { window.__binDown = true; showNav('welcome'); }); await page.waitForTimeout(300); await page.evaluate(() => showNav('dashboard')); await page.waitForTimeout(500);
+await page.click('[data-pg-new]'); await page.click('.pop button[data-n="cryptoderiv"]'); await page.waitForTimeout(2500);
+const dv = await page.evaluate(() => { const g = t => document.querySelector(`.wd[data-type="${t}"] .wd-body`)?.textContent || ''; return { f: g('crypto-funding'), o: g('crypto-oi'), u: g('crypto-futures'), v: g('crypto-dvol'), tag: document.querySelector('.wd[data-type="crypto-funding"] .wd-tag')?.textContent || '' }; });
+check('dérivés : funding OKX annualisé + Deribit, Binance indisponible affiché', /\+21,9 %/.test(dv.f) && /\+6,6 %/.test(dv.f) && /0,0200 % \/ 8 h/.test(dv.f) && /indisp\./.test(dv.f), dv.f.slice(0, 260));
+check('dérivés : open interest par plateforme et total (Binance exclu)', /2,00 Md\$/.test(dv.o) && /800 M\$/.test(dv.o) && /2,80 Md\$/.test(dv.o), dv.o.slice(0, 220));
+check('dérivés : futures datés avec base et base annualisée', /\+1,00 %/.test(dv.u) && /\+\d+,\d %/.test(dv.u) && /BTC/.test(dv.u) && (await page.evaluate(() => document.querySelectorAll('.wd[data-type="crypto-futures"] tbody tr').length)) === 3, dv.u.slice(0, 260));
+check('dérivés : DVOL BTC et ETH avec variation 24 h', /DVOL Bitcoin/.test(dv.v) && /54,9/.test(dv.v) && /\+2,4 pts/.test(dv.v), dv.v.slice(0, 200));
+check('dérivés : source affichée dans le widget', /OKX · Binance · Deribit/.test(dv.tag), dv.tag);
+await page.click('.wd[data-type="crypto-futures"] [data-dxa="SOL"]'); await page.waitForTimeout(300);
+check('dérivés : futures SOL (base +0,69 %)', await page.evaluate(() => /0,69 %/.test(document.querySelector('.wd[data-type="crypto-futures"] .wd-body')?.textContent || '')));
+await page.evaluate(() => { window.__binDown = false; }); await page.waitForTimeout(16500);
+const dv2 = await page.evaluate(() => ({ f: document.querySelector('.wd[data-type="crypto-funding"] .wd-body')?.textContent || '', o: document.querySelector('.wd[data-type="crypto-oi"] .wd-body')?.textContent || '' }));
+check('dérivés : Binance revient à la passe suivante (funding et OI)', /\+8,8 %/.test(dv2.f) && !/indisp\./.test(dv2.f) && /2,86 Md\$/.test(dv2.o), dv2.f.slice(0, 200) + ' | ' + dv2.o.slice(0, 160));
 check('aucune erreur JS', errors.length === 0, errors.join(' | '));
 await browser.close(); srv.close();
 const bad = results.filter(x => !x).length; console.log(`\n${bad} échec(s) sur ${results.length}`); process.exit(bad ? 1 : 0);
