@@ -24,6 +24,22 @@ with t(grp, test, ok) as (values
   ('rpc','my_progress / my_stats / my_extra',
         to_regprocedure('public.my_progress()') is not null and to_regprocedure('public.my_stats()') is not null and to_regprocedure('public.my_extra()') is not null),
   ('rpc','get_question(uuid)',              to_regprocedure('public.get_question(uuid)') is not null),
+  -- ── Boîte aux lettres (add_inbox.sql) ──
+  ('inbox','table inbox : RLS activée, aucun droit direct pour les joueurs',
+        case when to_regclass('public.inbox') is null then false
+             else (select relrowsecurity from pg_class where oid = 'public.inbox'::regclass)
+                  and not has_table_privilege('authenticated','public.inbox','select') and not has_table_privilege('authenticated','public.inbox','insert')
+                  and not has_table_privilege('anon','public.inbox','select') end),
+  ('inbox','5 fonctions inbox_* (submit, list, count, resolve, delete)',
+        to_regprocedure('public.inbox_submit(text,text,text,jsonb,jsonb)') is not null and to_regprocedure('public.inbox_list(text)') is not null
+        and to_regprocedure('public.inbox_count()') is not null and to_regprocedure('public.inbox_resolve(uuid,text,text)') is not null
+        and to_regprocedure('public.inbox_delete(uuid)') is not null),
+  ('inbox','fonctions inbox_* : pas d''accès anonyme, validation interne non appelable',
+        case when to_regprocedure('public.inbox_submit(text,text,text,jsonb,jsonb)') is null or to_regprocedure('public.inbox_check_question(jsonb)') is null then false
+             else not has_function_privilege('anon','public.inbox_submit(text,text,text,jsonb,jsonb)','execute')
+                  and not has_function_privilege('anon','public.inbox_list(text)','execute')
+                  and has_function_privilege('authenticated','public.inbox_submit(text,text,text,jsonb,jsonb)','execute')
+                  and not has_function_privilege('authenticated','public.inbox_check_question(jsonb)','execute') end),
   ('rpc','leaderboard(text,text,int)',      to_regprocedure('public.leaderboard(text,text,int)') is not null),
   ('rpc','daily_ids / daily_board',         to_regprocedure('public.daily_ids(date)') is not null and to_regprocedure('public.daily_board(date)') is not null),
   ('rpc','public_profile(uuid)',            to_regprocedure('public.public_profile(uuid)') is not null),
