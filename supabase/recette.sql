@@ -40,6 +40,12 @@ with t(grp, test, ok) as (values
                   and not has_function_privilege('anon','public.inbox_list(text)','execute')
                   and has_function_privilege('authenticated','public.inbox_submit(text,text,text,jsonb,jsonb)','execute')
                   and not has_function_privilege('authenticated','public.inbox_check_question(jsonb)','execute') end),
+  -- ── Récompense d'une question acceptée (add_contrib_xp.sql) ──
+  ('xp','table xp_bonus : RLS activée, aucun droit direct pour les joueurs',
+        case when to_regclass('public.xp_bonus') is null then false
+             else (select relrowsecurity from pg_class where oid = 'public.xp_bonus'::regclass)
+                  and not has_table_privilege('authenticated','public.xp_bonus','select') and not has_table_privilege('authenticated','public.xp_bonus','insert')
+                  and not has_table_privilege('anon','public.xp_bonus','select') end),
   ('rpc','leaderboard(text,text,int)',      to_regprocedure('public.leaderboard(text,text,int)') is not null),
   ('rpc','daily_ids / daily_board',         to_regprocedure('public.daily_ids(date)') is not null and to_regprocedure('public.daily_board(date)') is not null),
   ('rpc','public_profile(uuid)',            to_regprocedure('public.public_profile(uuid)') is not null),
