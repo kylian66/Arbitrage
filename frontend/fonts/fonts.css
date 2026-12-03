@@ -1,0 +1,10 @@
+/* Polices auto-hébergées (sous-ensemble latin) — Inter et JetBrains Mono : SIL OFL 1.1 ; Doto : SIL OFL 1.1 (paquets @fontsource). */
+@font-face{font-family:'Inter';font-style:normal;font-display:swap;font-weight:400;src:url('inter-latin-400-normal.woff2') format('woff2');}
+@font-face{font-family:'Inter';font-style:normal;font-display:swap;font-weight:500;src:url('inter-latin-500-normal.woff2') format('woff2');}
+@font-face{font-family:'Inter';font-style:normal;font-display:swap;font-weight:600;src:url('inter-latin-600-normal.woff2') format('woff2');}
+@font-face{font-family:'Inter';font-style:normal;font-display:swap;font-weight:700;src:url('inter-latin-700-normal.woff2') format('woff2');}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-display:swap;font-weight:400;src:url('jetbrains-mono-latin-400-normal.woff2') format('woff2');}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-display:swap;font-weight:500;src:url('jetbrains-mono-latin-500-normal.woff2') format('woff2');}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-display:swap;font-weight:600;src:url('jetbrains-mono-latin-600-normal.woff2') format('woff2');}
+@font-face{font-family:'Doto';font-style:normal;font-display:swap;font-weight:700;src:url('doto-latin-700-normal.woff2') format('woff2');}
+@font-face{font-family:'Doto';font-style:normal;font-display:swap;font-weight:800;src:url('doto-latin-800-normal.woff2') format('woff2');}
