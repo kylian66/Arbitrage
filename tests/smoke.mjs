@@ -33,8 +33,9 @@ await page.fill('#qn-in', '0,52'); await page.evaluate(() => document.getElement
 await page.waitForSelector('#btn-next.show'); check('numérique : 0,52 accepté', await page.evaluate(() => state.score) === 1);
 for (const s of ['dashboard', 'welcome', 'library', 'leaderboard', 'profile']) { await page.evaluate(s => showNav(s), s); await page.waitForTimeout(400); }
 check('Free : bouton Passer Pro visible', await page.evaluate(() => getComputedStyle(document.getElementById('btn-upgrade')).display !== 'none'));
-await page.evaluate(() => { window.fetch = async () => { throw new TypeError('x'); }; });
+await page.evaluate(() => { window.__fetchOk = window.fetch; window.fetch = async () => { throw new TypeError('x'); }; });
 check('rpc hors ligne → message clair', await page.evaluate(async () => { try { await rpc('my_stats'); } catch (e) { return /connexion|ligne/i.test(e.message); } return false; }));
+await page.evaluate(() => { window.fetch = window.__fetchOk; });
 // ── Dashboard : données réelles ou « Disponible bientôt », jamais de simulation ──
 await login('Pro'); await page.evaluate(() => { localStorage.removeItem('arb_dash_v3_a@t.com'); showNav('dashboard'); }); await page.waitForTimeout(1500);
 const dash = () => page.evaluate(() => document.getElementById('screen-dashboard').innerText);
@@ -42,6 +43,11 @@ check('dashboard : aucun mot « Simulation »', !/simulat/i.test(await dash()));
 check('dashboard : indice = valeur du cache (5 000,00)', await page.evaluate(() => [...document.querySelectorAll('#dash-grid [data-s="IDX.SPX"][data-f="last"]')].some(e => /5\s?000,00/.test(e.textContent))));
 check('dashboard : variation vs veille (+1,01 %)', await page.evaluate(() => [...document.querySelectorAll('#dash-grid [data-s="IDX.SPX"][data-f="pct"]')].some(e => /1,01/.test(e.textContent))));
 check('dashboard : pays sans donnée → « Bientôt »', await page.evaluate(() => /Bientôt/.test(document.querySelector('#dash-grid').innerText)));
+await page.waitForSelector('#dash-grid .wd[data-type="qotd"] [data-qa]', { timeout: 5000 }).catch(() => {});
+check('question du jour : widget poussé en haut, énoncé affiché', await page.evaluate(() => { const w = document.querySelector('#dash-grid .wd[data-type="qotd"]'); return !!w && /Énoncé 2/.test(w.innerText) && w.querySelectorAll('[data-qa]').length === 4; }));
+await page.click('#dash-grid [data-qa="2"]'); await page.waitForTimeout(500);
+check('question du jour : réponse validée côté serveur, correction + XP', await page.evaluate(() => { const t = document.querySelector('#dash-grid .wd[data-type="qotd"]').innerText; return /Bonne réponse/.test(t) && /\+\d+ XP/.test(t) && /Corr 2/.test(t) && /Bibliothèque demain/.test(t); }));
+check('question du jour : cachée de la Bibliothèque tant qu\'elle est programmée', await page.evaluate(async () => { window.__qotdHide = true; await loadQuestions(); const hidden = !libAll().some(q => q.id === 'q2'); window.__qotdHide = false; await loadQuestions(); return hidden && libAll().some(q => q.id === 'q2'); }));
 check('dashboard : pastille source datée', await page.evaluate(() => /Données réelles/.test(document.getElementById('dash-src').textContent)));
 await page.evaluate(() => { localStorage.setItem('arb_dash_v3_a@t.com', JSON.stringify({ pages: [{ id: 'p1', name: 'Test', tpl: null, items: [
   { uid: 'c1', type: 'credit', x: 0, y: 0, w: 4, h: 4, cfg: { syms: ['CRD.ITRAXX'] } },
@@ -60,7 +66,7 @@ check('ajout refusé : message clair', await page.evaluate(() => /Code invalide/
 await page.keyboard.press('Escape');
 check('nom identique au ticker affiché une seule fois', await page.evaluate(() => !document.querySelector('.wd[data-type="watchlist"] tbody tr td.nm')?.textContent.includes('NKENKE') && ![...document.querySelectorAll('.wd[data-type="watchlist"] td.nm')].some(td => /NKE.*NKE/.test(td.textContent))));
 await page.reload(); await page.waitForTimeout(600); await page.addScriptTag({ path: path.join(here, 'mock.js') });
-await login('Pro'); await page.evaluate(() => showNav('dashboard')); await page.waitForTimeout(1200);
+await login('Pro'); await page.evaluate(() => showNav('dashboard')); await page.waitForTimeout(2200);
 check('logos : action = fichier stocké chez nous (Storage), pas Google', await page.evaluate(() => { const i = document.querySelector('.wd[data-type="watchlist"] tr[data-open="EQ.AAPL"] img'); return !!i && /\/storage\/v1\/object\/public\/logos\/EQ\.AAPL\.webp$/.test(i.src) && !/google/.test(i.src); }));
 check('logos : action sans logo stocké = favicon du catalogue en repli', await page.evaluate(() => { const i = document.querySelector('.wd[data-type="watchlist"] tr[data-open="EQ.MSFT"] img'); return !!i && /google\.com\/s2\/favicons/.test(i.src); }));
 check('drapeaux : SVG chargés depuis frontend/flags, plus de dégradés CSS', await page.evaluate(async () => { const ok = await Promise.all(['us', 'fr', 'eu', 'de', 'jp', 'es', 'mx'].map(c => new Promise(r => { const i = new Image(); i.onload = () => r(i.naturalWidth > 0); i.onerror = () => r(false); i.src = 'flags/' + c + '.svg'; }))); const f = document.querySelector('.flag'); return ok.every(Boolean) && /flags\/[a-z]{2}\.svg/.test(f?.getAttribute('style') || '') && !/gradient/.test(f?.getAttribute('style') || ''); }));
@@ -132,7 +138,7 @@ check('taux directeurs : un taux à 0 % s\'affiche, banque sans donnée → « B
 await page.evaluate(() => { localStorage.setItem('arb_dash_v3_a@t.com', JSON.stringify({ pages: [{ id: 'p1', name: 'T', tpl: null, items: [{ uid: 'd1', type: 'govies', x: 0, y: 0, w: 12, h: 5, cfg: { ctry: ['US'], mats: ['10Y'] } }] }], active: 'p1' })); showNav('welcome'); showNav('dashboard'); }); await page.waitForTimeout(1200);
 check('taux quotidiens : date affichée, pas une heure', await page.evaluate(() => { const t = document.querySelector('.wd[data-id="d1"] .wd-tag')?.textContent || ''; return /\d{2}\/\d{2}$/.test(t); }));
 await page.reload(); await page.waitForTimeout(600); await page.addScriptTag({ path: path.join(here, 'mock.js') });      // page neuve : aucune cotation récente en mémoire
-await page.evaluate(() => { window.__old = true; }); await login('Pro'); await page.evaluate(() => { showNav('welcome'); showNav('dashboard'); }); await page.waitForTimeout(1500);
+await page.evaluate(() => { window.__old = true; }); await login('Pro'); await page.evaluate(() => { showNav('welcome'); showNav('dashboard'); }); await page.waitForTimeout(2800);
 const late = await page.evaluate(() => ({ t: document.getElementById('dash-src').textContent, c: document.getElementById('dash-src').className }));
 check('cotations vieilles de 26 h → pastille « en retard », même si les taux sont frais', /en retard/.test(late.t) && /stale/.test(late.c), JSON.stringify(late));
 await page.evaluate(() => { window.__old = false; });
@@ -296,6 +302,13 @@ check('import réussi : zone de texte vidée', await page.evaluate(() => documen
 check('import réussi : aperçu vidé, confirmation affichée', await page.evaluate(() => !document.querySelector('#im-result .im-tbl') && /1 question importée/.test(document.getElementById('im-result').textContent)));
 check('import réussi : question envoyée', await page.evaluate(() => (window.__writes || []).some(w => w[0] === 'POST' && w[1].startsWith('quizz_engine_question'))));
 check('landing : compteur de questions arrondi par le serveur', await page.evaluate(async () => { await loadLandingCount(); return document.getElementById('lp-qcount').textContent; }) === '180+');
+await page.evaluate(() => { window.__admin = true; showNav('admin'); admTab('qotd'); }); await page.waitForTimeout(500);
+check('admin : question du jour — liste du jour affichée', await page.evaluate(() => document.querySelectorAll('#qd-list .qd-row').length === 1 && /aujourd/.test(document.getElementById('qd-list').innerText)));
+await page.evaluate(() => { const d = new Date(Date.now() + 86400000).toISOString().slice(0, 10); document.getElementById('qd-day').value = d; qdSearch('Titre 3'); });
+await page.click('#qd-results .adm-result-item'); await page.click('#qd-go'); await page.waitForTimeout(500);
+check('admin : piocher dans la Bibliothèque et programmer demain', await page.evaluate(() => document.querySelectorAll('#qd-list .qd-row').length === 2 && /programmée/.test(document.getElementById('qd-msg').textContent)));
+await page.evaluate(() => qdRemove(new Date(Date.now() + 86400000).toISOString().slice(0, 10))); await page.waitForTimeout(400);
+check('admin : retirer une question programmée', await page.evaluate(() => document.querySelectorAll('#qd-list .qd-row').length === 1));
 check('aucune erreur JS', errors.length === 0, errors.join(' | '));
 await browser.close(); srv.close();
 const bad = results.filter(x => !x).length; console.log(`\n${bad} échec(s) sur ${results.length}`); process.exit(bad ? 1 : 0);

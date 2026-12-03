@@ -471,6 +471,14 @@
   .cat{display:inline-block;font-size:12px;font-weight:500;padding:2px 9px;border-radius:999px;border:1px solid currentColor;}
   .shortcut{display:flex;flex-direction:column;justify-content:center;gap:12px;height:100%;padding:0 8px;}
   .shortcut p{color:var(--text2);margin:0;font-size:15px;}
+  .qotd{display:flex;flex-direction:column;gap:10px;height:100%;overflow:auto;padding:2px 4px 2px 2px;}
+  .qotd .qt-m{display:flex;gap:6px;flex-wrap:wrap;} .qotd .qt-m span{font:500 10px/1 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--text2);border:1px solid var(--border-mid);border-radius:99px;padding:5px 9px;}
+  .qotd .qt-q{color:#fff;font-size:14.5px;line-height:1.5;} .qotd .qt-p{color:var(--text2);margin:0;font-size:14px;}
+  .qotd .qt-ch{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;white-space:normal;height:auto;padding:9px 12px;border-radius:12px;} .qotd .qt-ch b{font:600 12px 'JetBrains Mono',monospace;color:var(--text2);padding-top:2px;}
+  .qotd .qt-num{display:flex;gap:8px;align-items:center;flex-wrap:wrap;} .qotd .qt-num input{flex:1;min-width:110px;background:var(--bg3);border:1px solid var(--border-mid);color:#fff;border-radius:10px;padding:9px 12px;font:inherit;}
+  .qotd .qt-v{font-weight:600;font-size:15px;} .qotd .qt-v.ok{color:var(--green);} .qotd .qt-v.ko{color:var(--red);}
+  .qotd .qt-x{color:var(--text);font-size:13.5px;line-height:1.5;border-top:1px solid var(--border);padding-top:10px;} .qotd .qt-f{color:var(--text3);font-size:12px;margin-top:auto;}
+  .qd-row{display:flex;align-items:center;gap:12px;background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:11px 16px;} .qd-row .d{font:500 12px 'JetBrains Mono',monospace;color:var(--text2);min-width:92px;} .qd-row .t{flex:1;color:#fff;} .qd-row small{color:var(--text3);} .qd-row.today{border-color:var(--border2);}
   .dash-empty{border:1px dashed var(--border2);border-radius:16px;padding:60px 20px;text-align:center;color:var(--text2);position:absolute;left:0;right:0;top:0;}
   /* détail d'un instrument */
   .dash-detail{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.74);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:28px;}
@@ -902,7 +910,7 @@
   .lq-edit{background:transparent;border:1px solid var(--border-mid);color:var(--text2);width:28px;height:28px;border-radius:50%;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;transition:all .2s;} .lq-edit:hover{border-color:#fff;color:#fff;}
   .lib-headrow{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;}
   /* ── ADMIN ── */
-  .ad-tabs{max-width:340px;margin:22px 0 24px;} .ad-tabs button{flex:1;}
+  .ad-tabs{max-width:560px;margin:22px 0 24px;} .ad-tabs button{flex:1;}
   .ad-find{position:relative;margin-bottom:14px;} .ad-find .lb-search{padding-left:14px;}
   .adm-results{display:flex;flex-direction:column;gap:6px;margin-top:8px;}
   .adm-result-item{background:var(--bg2);border:1px solid var(--border);padding:11px 16px;cursor:pointer;border-radius:12px;transition:border-color .2s;} .adm-result-item:hover{border-color:#fff;}
@@ -1613,7 +1621,7 @@ ST = S0 * np.<span class="f">exp</span>((mu - <span class="n">0.5</span>*sigma**
         <h1 class="lib-title">G&#232;re les <span class="hl">questions</span></h1>
         <p class="lib-sub">Ajoute, modifie ou importe des questions. Le texte, les r&#233;ponses et la correction s&#8217;&#233;crivent en LaTeX (<code>$&#8230;$</code> en ligne, <code>$$&#8230;$$</code> en bloc).</p>
       </div>
-      <div class="lib-seg ad-tabs" id="ad-tabs"><button class="on" data-t="edit">&#201;diteur</button><button data-t="import">Import en masse</button><button data-t="inbox">Bo&#238;te de r&#233;ception<span class="ib-n"></span></button></div>
+      <div class="lib-seg ad-tabs" id="ad-tabs"><button class="on" data-t="edit">&#201;diteur</button><button data-t="import">Import en masse</button><button data-t="inbox">Bo&#238;te de r&#233;ception<span class="ib-n"></span></button><button data-t="qotd">Question du jour</button></div>
 
       <section id="ad-edit">
         <div class="ad-find"><input class="lb-search" id="adm-search" type="text" placeholder="Modifier une question existante : titre, &#233;nonc&#233;, th&#232;me&#8230;" oninput="adminSearch(this.value)" autocomplete="off"><div class="adm-results" id="adm-results"></div></div>
@@ -1667,6 +1675,16 @@ ST = S0 * np.<span class="f">exp</span>((mu - <span class="n">0.5</span>*sigma**
         </div>
       </section>
 
+      <section id="ad-qotd" style="display:none">
+        <div class="ad-card"><h3>Programmer une question du jour</h3>
+          <label class="ad-f"><span>Jour</span><input class="ad-in" type="date" id="qd-day" style="max-width:220px"></label>
+          <div class="ad-find"><input class="lb-search" id="qd-search" type="text" placeholder="Piocher dans la Biblioth&#232;que : titre, th&#232;me&#8230;" oninput="qdSearch(this.value)" autocomplete="off"><div class="adm-results" id="qd-results"></div></div>
+          <div id="qd-pick" class="qd-pick"></div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="dbtn solid" id="qd-go" onclick="qdSchedule()" disabled>Programmer</button><button class="dbtn" onclick="qdCreate()">Cr&#233;er une nouvelle question</button></div>
+          <div class="ad-msg" id="qd-msg" role="status"></div>
+        </div>
+        <div class="ib-list" id="qd-list" style="margin-top:18px"></div>
+      </section>
       <section id="ad-inbox" style="display:none">
         <div class="lib-seg ib-f" id="ib-f"><button class="on" data-f="new">&#192; traiter</button><button data-f="done">Trait&#233;s</button><button data-f="all">Tous</button></div>
         <div class="ib-list" id="ib-list"></div>
@@ -1755,6 +1773,10 @@ async function loadQuestions() {
         kind: q.kind || 'mcq', unit: q.unit || ''
       });
     });
+    try {   // question du jour : cachée de la Bibliothèque tant qu'elle est programmée (aujourd'hui ou plus tard), sauf pour un admin
+      const hid = new Set(((await rpc('qotd_hidden')) || []).map(x => (typeof x === 'object' && x ? Object.values(x)[0] : x)));
+      if (hid.size) Object.keys(QUESTIONS).forEach(k => { QUESTIONS[k] = QUESTIONS[k].filter(q => !hid.has(q.id)); });
+    } catch (e) { /* add_qotd.sql pas encore exécuté : rien à cacher */ }
     libInitNew();
     const note = document.getElementById('adm-tags-note'); if (note) note.style.display = tagCols ? 'none' : 'block';
     admFillSuggestions();
@@ -2930,14 +2952,47 @@ function showAdmFeedback(msg,ok){const el=$a('adm-feedback');el.textContent=msg;
 // Navigation et édition
 function admTab(t){
   document.querySelectorAll('#ad-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
-  $a('ad-edit').style.display=t==='edit'?'':'none';$a('ad-import').style.display=t==='import'?'':'none';$a('ad-inbox').style.display=t==='inbox'?'':'none';
+  $a('ad-edit').style.display=t==='edit'?'':'none';$a('ad-import').style.display=t==='import'?'':'none';$a('ad-inbox').style.display=t==='inbox'?'':'none';$a('ad-qotd').style.display=t==='qotd'?'':'none';
   if(t==='edit')admPreview();
+  if(t==='qotd')qdLoad();
   if(t==='inbox')ibLoad();
 }
+// ── Question du jour : programmation par l'admin (RPC qotd_list / qotd_set / qotd_delete) ──
+let admQotd=null;const qd={list:[],pick:null,sure:''};
+const qdFr=d=>new Date(d+'T12:00:00Z').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'});
+function qdMsg(t,ok){const m=$a('qd-msg');m.className='ad-msg '+(ok?'ok':'err');m.style.display=t?'block':'none';m.textContent=t||'';}
+async function qdLoad(){
+  const day=$a('qd-day'),t=dkeyU(new Date());day.min=t;if(!day.value||day.value<t)day.value=t;
+  try{qd.list=(await rpc('qotd_list'))||[];}catch(e){qd.list=[];$a('qd-list').innerHTML='';qdMsg(e.message==='MISSING_SQL'?'Base à mettre à jour : exécute supabase/add_qotd.sql.':e.message,false);return;}
+  qdRender();
+}
+function qdRender(){
+  const t=dkeyU(new Date()),row=r=>`<div class="qd-row${r.day===t?' today':''}"><span class="d">${libEsc(qdFr(r.day))}${r.day===t?'<br><small>aujourd’hui</small>':''}</span><span class="t">${libEsc(r.title||'Question sans titre')}<br><small>${libEsc(libCatName(CAT_SLUG_MAP[r.cat]||r.cat||''))}</small></span>${r.day>=t?`<button class="dbtn" onclick="qdRemove('${r.day}')" aria-label="Retirer">&#10005;</button>`:''}</div>`;
+  const up=qd.list.filter(r=>r.day>=t),old=qd.list.filter(r=>r.day<t).reverse();
+  $a('qd-list').innerHTML=(up.length?up.map(row).join(''):'<p class="lib-sub">Aucune question du jour programmée.</p>')+(old.length?'<h3 style="margin:18px 0 4px;color:var(--text2);font-size:13px">Récentes</h3>'+old.map(row).join(''):'');
+}
+function qdSearch(val){
+  const box=$a('qd-results'),q=libNorm(val.trim());if(!q){box.innerHTML='';return;}
+  const m=libAll().filter(x=>libNorm([x.title,x.topic,x.catSlug].join(' ')).includes(q)).slice(0,10);
+  box.innerHTML=m.length?m.map(x=>`<div class="adm-result-item" onclick="qdChoose('${libEsc(x.id)}')"><div class="adm-result-title">${libEsc(x.title||'Question sans titre')}</div><div class="adm-result-meta">${libEsc(libCatName(x.cat))} · ${libEsc(x.topic)} · niveau ${x.difficulty}${x.isPremium?' · premium':''}</div></div>`).join(''):'<div class="adm-result-item" style="cursor:default">Aucun résultat</div>';
+}
+function qdChoose(id){const q=libFind(id);if(!q)return;qd.pick=q;qd.sure='';$a('qd-results').innerHTML='';$a('qd-search').value='';
+  $a('qd-pick').innerHTML=`<div class="qd-row"><span class="t">${libEsc(q.title||'Question sans titre')}<br><small>${libEsc(libCatName(q.cat))} · ${libEsc(q.topic)} · niveau ${q.difficulty}${q.isPremium?' · premium (ouverte à tous ce jour-là)':''}</small></span></div>`;$a('qd-go').disabled=false;qdMsg('');}
+async function qdSchedule(){
+  const day=$a('qd-day').value,q=qd.pick;if(!q||!day)return;
+  if(day<dkeyU(new Date())){qdMsg('Choisis aujourd’hui ou une date à venir.',false);return;}
+  const ex=qd.list.find(r=>r.day===day&&r.qid!==q.id);
+  if(ex&&qd.sure!==day){qd.sure=day;qdMsg(`Ce jour a déjà « ${ex.title||'une question'} ». Clique à nouveau sur Programmer pour la remplacer.`,false);return;}
+  $a('qd-go').disabled=true;
+  try{await rpc('qotd_set',{p_day:day,p_qid:q.id});qd.pick=null;qd.sure='';$a('qd-pick').innerHTML='';qdMsg(`Question du jour programmée pour le ${qdFr(day)}.`,true);await qdLoad();qdMsg(`Question du jour programmée pour le ${qdFr(day)}.`,true);}
+  catch(e){qdMsg(e.message==='MISSING_SQL'?'Base à mettre à jour : exécute supabase/add_qotd.sql.':e.message,false);$a('qd-go').disabled=false;}
+}
+async function qdRemove(day){try{await rpc('qotd_delete',{p_day:day});await qdLoad();}catch(e){qdMsg(e.message,false);}}
+function qdCreate(){const day=$a('qd-day').value||dkeyU(new Date());adminNew();admQotd={day};admTab('edit');showAdmFeedback(`Après publication, cette question deviendra la question du jour du ${qdFr(day)}.`,true);}
 function adminOpen(id,origin){admOrigin=origin||null;admKeep=true;showNav('admin');admTab('edit');if(id)adminSelectQuestion(id);else adminNew();}
 function adminBack(){const o=admOrigin;admOrigin=null;showNav(o==='library'?'library':'dashboard');}
 function adminNew(){
-  admEditingId=null;admCorrect=-1;admDiff='2';admAcc='free';admKind='mcq';admNm='abs';
+  admQotd=null;admEditingId=null;admCorrect=-1;admDiff='2';admAcc='free';admKind='mcq';admNm='abs';
   $a('adm-form').reset();admSetTags();admImgsSet();admProposal=null;$a('adm-prop-extra').innerHTML='';
   $a('adm-edit-banner').classList.remove('on');$a('adm-submit').textContent='Ajouter la question';$a('adm-feedback').className='ad-msg';
   $a('adm-back').style.display=admOrigin?'':'none';
@@ -2970,13 +3025,15 @@ async function adminSubmit(e){
   const d=admRead(),ck=admChecks(d);if(ck.err.length){admPreview();return;}
   const btn=$a('adm-submit'),label=btn.textContent,editing=admEditingId;btn.disabled=true;btn.textContent='Envoi en cours…';
   try{
-    await admSaveQuestion(d,editing);
+    const savedId=await admSaveQuestion(d,editing),qot=admQotd;
     await loadQuestions();updateCatCounts();
+    let qotWarn='';if(qot){try{await rpc('qotd_set',{p_day:qot.day,p_qid:savedId});}catch(e){qotWarn=' Mais elle n’a pas pu être programmée : '+e.message;}}
     const prop=admProposal;let propWarn='';
     if(prop){try{await rpc('inbox_resolve',{p_id:prop.id,p_status:'accepted',p_note:null});}catch(e){propWarn=' La proposition n’a pas pu être marquée « acceptée » : fais-le dans la boîte de réception ('+e.message+').';}}
     const back=admOrigin==='library';
     sparkBurst($a('adm-submit'));
-    if(prop){adminNew();admTab('inbox');ibCount();if(propWarn)ibMsg('Question publiée.'+propWarn,false);else ibMsg('Question publiée, proposition acceptée (+50 XP pour l’auteur).',true);}
+    if(qot){adminNew();admTab('qotd');qdMsg(qotWarn?'Question publiée.'+qotWarn:`Question publiée et programmée comme question du jour (${qdFr(qot.day)}).`,!qotWarn);}
+    else if(prop){adminNew();admTab('inbox');ibCount();if(propWarn)ibMsg('Question publiée.'+propWarn,false);else ibMsg('Question publiée, proposition acceptée (+50 XP pour l’auteur).',true);}
     else if(back){admOrigin=null;admKeep=false;showNav('library');}else{adminNew();showAdmFeedback(editing?'Question modifiée.':'Question ajoutée.',true);}
   }catch(err){showAdmFeedback('Erreur : '+(/image/.test(err.message)&&/column|schema cache|constraint/.test(err.message)?'images indisponibles : exécute supabase/add_quiz_images.sql dans le SQL Editor.':err.message),false);}
   finally{btn.disabled=false;if(btn.textContent==='Envoi en cours…')btn.textContent=label;admPreview();}
@@ -4109,6 +4166,7 @@ const uid=p=>p+'_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)
 
 // ── Limites Free / Pro (côté interface uniquement) ──
 const LIM={pages:1,widgets:5,added:15};
+const nW=items=>items.filter(i=>i.type!=='qotd').length;   // la question du jour ne compte pas dans la limite Free
 const isPro=()=>{const p=(typeof currentUser!=='undefined'&&currentUser&&currentUser.plan)||'Free';return p==='Pro'||p==='admin';};
 
 // ── Registre de symboles : noms et familles uniquement. Les niveaux viennent de market_quotes (voir MD) ; `listed` = présent dans market_symbols ──
@@ -4650,6 +4708,54 @@ W['quiz-market']={t:'Le marché aujourd\'hui → quiz',f:'ar',w:4,h:3,mw:3,mh:3,
     if(!L)return SOON('Le plus gros mouvement du jour.','Dès que les cotations sont chargées.');
     const t=topicOf(L.s);
     return `<div class="shortcut"><div class="qm-l">Plus gros mouvement</div><div class="qm-v" data-open="${L.s}" style="cursor:pointer"><b>${L.x.n}</b> ${spanLv(L.s,'pct')}</div><p>Révise le sujet derrière : <b style="color:#fff">${t[1]}</b>.</p><div><button class="dbtn solid" data-quiz="${L.s}" data-n="3">3 questions &rarr;</button></div></div>`;}};
+// ── Question du jour : choisie par un admin (RPC qotd_today), on répond directement dans le widget ──
+const QOD={q:null,loaded:false,busy:false,sending:false,err:'',msg:'',at:0,res:null};
+const qtRepaint=()=>{if(grid)$$('.wd[data-type="qotd"]',grid).forEach(el=>showState(el,'ready'));};
+async function qtLoad(){
+  if(QOD.busy)return;QOD.busy=true;
+  try{const q=await rpc('qotd_today');
+    if(!q||!QOD.q||QOD.q.qid!==q.qid){QOD.res=null;QOD.msg='';}
+    QOD.q=q;QOD.err='';QOD.at=Date.now();
+    if(q&&q.done&&!QOD.res){try{QOD.res=await qtSolved(q);}catch(e){QOD.res={past:true,expected:'',explanation:''};}}
+  }catch(e){QOD.err=e.message;}
+  QOD.busy=false;QOD.loaded=true;qtRepaint();
+}
+async function qtSolved(q){   // déjà répondue (autre appareil, autre session) : on affiche la correction
+  const g=await rpc('get_question',{qid:q.qid}),good=(g.choices||[]).find(c=>c.is_correct);
+  return {past:true,ok:userProgress[q.qid]?.correct,explanation:g.explanation,eimg:g.explanation_image,ealt:g.explanation_image_alt,
+    expected:g.kind==='numeric'?numAns({value:g.answer_value,unit:g.unit,tol:g.tolerance,mode:g.tolerance_mode}):(good?rt(good.text):'')};
+}
+async function qtSend(arg){
+  const q=QOD.q;if(!q||QOD.res||QOD.sending)return;
+  const num=q.kind==='numeric';if(num&&!String(arg).trim()){QOD.msg='Saisis une valeur.';qtRepaint();return;}
+  QOD.sending=true;QOD.msg='';
+  try{
+    const res=await rpc('quiz_answer',num?{qid:q.qid,val:String(arg).trim()}:{qid:q.qid,choice:q.choices[arg].id});
+    const p=userProgress[q.qid];userProgress[q.qid]={seen:true,correct:!!(p?.correct||res.correct),attempts:(p?.attempts||0)+1};
+    const gk=dkeyU(new Date());gami.days[gk]=(gami.days[gk]||0)+1;gami.xp_days[gk]=(gami.xp_days[gk]||0)+res.xp;gami.xp_total=(gami.xp_total||0)+(res.xp||0);gami.xp_week=(gami.xp_week||0)+res.xp;
+    const good=num?null:q.choices.find(c=>c.id===res.correct_choice_id);
+    QOD.res={ok:!!res.correct,xp:res.xp,explanation:res.explanation,eimg:res.explanation_image,ealt:res.explanation_image_alt,
+      expected:num?numAns({value:res.correct_value,unit:res.unit||q.unit,tol:res.tolerance,mode:res.tolerance_mode}):(good?rt(good.text):'')};
+    if(typeof renderGradeMenu==='function')renderGradeMenu();
+  }catch(e){QOD.msg=e.message==='MISSING_SQL'?'Base à mettre à jour : exécute supabase/add_qotd.sql.':e.message;}
+  QOD.sending=false;qtRepaint();
+}
+W.qotd={t:'Question du jour',f:'ar',w:4,h:5,mw:3,mh:4,nodata:1,d:'Une question choisie par l\'équipe, nouvelle chaque jour : réponds directement ici.',
+  r:()=>{
+    const box=h=>`<div class="qotd">${h}</div>`;
+    if(!QOD.loaded){qtLoad();return box('<p class="qt-p">Chargement…</p>');}
+    if(QOD.err)return box(`<p class="qt-p">${libEsc(QOD.err==='MISSING_SQL'?'Base à mettre à jour : exécute supabase/add_qotd.sql.':'Question du jour indisponible : '+QOD.err)}</p><div><button class="dbtn" onclick="qtLoad()">Réessayer</button></div>`);
+    const q=QOD.q;
+    if(!q)return box('<p class="qt-p">Pas de question du jour pour le moment. Reviens demain !</p><div><button class="dbtn solid" onclick="showNav(\'welcome\')">Lancer un quiz &rarr;</button></div>');
+    const ck=CAT_SLUG_MAP[q.cat]||q.cat||'',meta=`<div class="qt-m"><span>${libEsc(libCatName(ck))}</span>${q.topic?`<span>${libEsc(q.topic)}</span>`:''}<span>Niveau ${+q.difficulty||2}</span></div>`;
+    const head=meta+`<div class="qt-q">${rt(q.qtext)}${qImg(q.image,q.image_alt)}</div>`,r=QOD.res;
+    if(r){
+      const v=r.past?(r.ok===true?'<div class="qt-v ok">Déjà répondue : bien joué.</div>':'<div class="qt-v">Déjà répondue aujourd’hui.</div>'):`<div class="qt-v ${r.ok?'ok':'ko'}">${r.ok?'Bonne réponse !':'Mauvaise réponse'}${r.xp>0?` · +${r.xp} XP`:''}</div>`;
+      return box(head+v+(r.expected?`<div class="qt-q"><small style="color:var(--text2)">${q.kind==='numeric'?'Valeur attendue':'Bonne réponse'} : </small>${r.expected}</div>`:'')+(r.explanation?`<div class="qt-x">${rt(r.explanation)}${qImg(r.eimg,r.ealt)}</div>`:'')+'<div class="qt-f">Elle rejoindra la Bibliothèque demain. Nouvelle question à minuit (UTC).</div>');
+    }
+    const body=q.kind==='numeric'?`<div class="qt-num"><input id="qt-in" inputmode="decimal" autocomplete="off" placeholder="Ta réponse" aria-label="Ta réponse">${q.unit?`<span class="qt-p">${libEsc(q.unit)}</span>`:''}<button class="dbtn solid" data-qn>Valider</button></div>`
+      :(q.choices||[]).map((c,i)=>`<button class="dbtn qt-ch" data-qa="${i}"><b>${'ABCDEF'[i]||i+1}</b><span>${rt(c.text)}</span></button>`).join('');
+    return box(head+body+(QOD.msg?`<div class="qt-v ko" style="font-size:13px">${libEsc(QOD.msg)}</div>`:''));}};
 W['quiz-shortcut']={t:'S\'entraîner',f:'ar',w:4,h:2,mw:3,mh:2,nodata:1,d:'Raccourci vers le quiz.',r:()=>`<div class="shortcut"><p>Prépare tes entretiens : 4 catégories, 3 niveaux, chrono au choix.</p><div><button class="dbtn solid" onclick="showNav('welcome')">Lancer un quiz &rarr;</button></div></div>`};
 W.progress={t:'Ma progression',f:'ar',w:4,h:3,mw:3,mh:2,nodata:1,d:'Questions complétées par catégorie.',r:()=>{const C=[['market','Finance de marché','#ff8a3d'],['macro','Macroéconomie','#4d9bff'],['quant','Quantitatif','#ff6bb5'],['python','Python Finance','#2ee88f'],['brain','Brain Teasers','#b07cff']];return `<div class="rows">${C.map(([k,n,col])=>{const q=(typeof QUESTIONS!=='undefined'&&QUESTIONS[k])||[];const d=q.filter(x=>typeof userProgress!=='undefined'&&userProgress[x.id]?.seen).length;const p=q.length?Math.round(d/q.length*100):0;return `<div class="row" style="grid-template-columns:1fr 90px auto"><span class="nm">${n}</span><span class="bar"><i style="width:${p}%;background:${col}"></i></span><span>${d}/${q.length}</span></div>`;}).join('')}</div>`;}};
 // ── Crypto ──
@@ -4757,14 +4863,18 @@ function mkPage(tpl,name){const T=TPL[tpl];return {id:uid('pg'),name:name||(T?T.
 const COLS=12,RH=72,GAP=14;
 let st=null,editing=false,drag=null,grid,ghost=null,dashData={};
 const key=()=>'arb_dash_v3_'+((typeof currentUser!=='undefined'&&currentUser&&currentUser.email)||'anon');
-function load(){let o=null;try{o=JSON.parse(localStorage.getItem(key()));}catch(e){}
+function loadRaw(){let o=null;try{o=JSON.parse(localStorage.getItem(key()));}catch(e){}
   if(o&&Array.isArray(o.pages)&&o.pages.length){o.pages.forEach(p=>{p.items=(p.items||[]).filter(i=>W[i.type]);p.items.forEach(i=>{i.cfg=Object.assign(W[i.type].cfg?W[i.type].cfg():{},i.cfg||{});});});o.pages.forEach(p=>{if(p.name==='Mon dashboard')p.name='Mon espace';});
     const bk=key()+'_full';
     if(isPro()){let b=null;try{b=JSON.parse(localStorage.getItem(bk));}catch(e){}if(b&&Array.isArray(b.pages)&&b.pages.length){b.pages.forEach(p=>{p.items=(p.items||[]).filter(i=>W[i.type]);});o=b;}localStorage.removeItem(bk);}
-    else if(o.pages.length>LIM.pages||o.pages.some(p=>p.items.length>LIM.widgets)){try{if(!localStorage.getItem(bk))localStorage.setItem(bk,JSON.stringify(o));}catch(e){}
+    else if(o.pages.length>LIM.pages||o.pages.some(p=>nW(p.items)>LIM.widgets)){try{if(!localStorage.getItem(bk))localStorage.setItem(bk,JSON.stringify(o));}catch(e){}
       o.pages=[mkPage('start')];}
     if(!o.pages.some(p=>p.id===o.active))o.active=o.pages[0].id;return o;}
   const pages=[mkPage('start')];return {pages,active:pages[0].id};}
+function load(){   // la question du jour est poussée une seule fois en haut de la 1re page de chaque dashboard ; le joueur peut la retirer
+  const o=loadRaw();
+  if(!o.qotdDone){o.qotdDone=true;const p=o.pages[0];if(p&&!p.items.some(i=>i.type==='qotd')){p.items.unshift(mkItem('qotd',0,0));compact(p.items);}}
+  return o;}
 function save(){try{localStorage.setItem(key(),JSON.stringify(st));}catch(e){}}
 const curPage=()=>st.pages.find(p=>p.id===st.active)||st.pages[0];
 const cur=()=>curPage().items;
@@ -4844,7 +4954,7 @@ function openPicker(it,anchor){
 function closeMenus(){$$('.wd-menu').forEach(m=>m.remove());}
 function openMenu(el){closeMenus();const m=document.createElement('div');m.className='wd-menu';m.innerHTML='<button data-act="refresh">Actualiser</button><button data-act="remove">Retirer de la page</button>';el.appendChild(m);}
 function removeW(uidv){curPage().items=cur().filter(i=>i.uid!==uidv);compact(cur());save();renderPage();}
-function addW(type){if(!isPro()&&cur().length>=LIM.widgets){upsell(`${LIM.widgets} widgets`);return;}const it=mkItem(type);cur().push(it);compact(cur());save();renderPage();fillDrawer();requestAnimationFrame(()=>{const w=$(`.wd[data-id="${it.uid}"]`,grid);if(w){sparkBurst(w);w.animate([{boxShadow:'0 0 0 2px #a48bff,0 0 44px rgba(164,139,255,.5)'},{boxShadow:'0 0 0 0 rgba(164,139,255,0)'}],{duration:1400});}});}
+function addW(type){if(!isPro()&&nW(cur())>=LIM.widgets){upsell(`${LIM.widgets} widgets`);return;}const it=mkItem(type);cur().push(it);compact(cur());save();renderPage();fillDrawer();requestAnimationFrame(()=>{const w=$(`.wd[data-id="${it.uid}"]`,grid);if(w){sparkBurst(w);w.animate([{boxShadow:'0 0 0 2px #a48bff,0 0 44px rgba(164,139,255,.5)'},{boxShadow:'0 0 0 0 rgba(164,139,255,0)'}],{duration:1400});}});}
 function renderDrawer(){const d=$('#dash-drawer');
   d.innerHTML='<div class="dr-head"><div class="sec-kicker"><em>{</em> widgets <em>}</em>'+SPARK_SVG+'</div><div class="dr-top"><h3>Ajouter un <span class="hl">widget</span></h3><button class="dbtn ghost" id="dr-close">Fermer</button></div><input id="dr-q" placeholder="Rechercher un widget…" autocomplete="off"></div><div class="dr-body" id="dr-list"></div>';
   $('#dr-q').addEventListener('input',()=>fillDrawer());fillDrawer();}
@@ -5058,6 +5168,7 @@ function renderStrip(force){renderNews(force);renderMarkets();renderEvent();rend
 let ready=false;
 window.dashShow=function(){
   if(!ready){ready=true;grid=$('#dash-grid');bind();Feed.setAdapter(RealAdapter);NewsFeed.setAdapter(DBNews);NewsFeed.onChange(()=>renderNews());['IDX.SPX','IDX.NDX','VOL.VIX'].forEach(s=>Feed.subscribe(s,moodTick));$('#mk-ev').addEventListener('click',()=>{openCmd();const i=$('#cm-in');if(i){i.value='calendrier';i.dispatchEvent(new Event('input'));}});setInterval(()=>{if(active())renderStrip();},5000);
+    setInterval(()=>{if(active()&&!QOD.busy&&!QOD.sending&&Date.now()-QOD.at>300000)qtLoad();},30000);
     setInterval(()=>{if(!active()||editing||drag)return;$$('.wd',grid).forEach(el=>{const d=W[el.dataset.type];if(d&&d.live&&(!el.dataset.state||el.dataset.state==='ready'))showState(el,'ready');});},20000);}
   st=load();renderStrip(true);editing=false;grid.classList.remove('editing');$('#screen-dashboard').classList.remove('editing-on');$('#dash-edit').textContent='Éditer';paintStatus();renderPage();
   if(MD.state!=='ready'&&!MD.busy){MD.busy=1;MD.start().then(()=>{MD.busy=0;if(MD.state==='ready'&&!localStorage.getItem(key()))st=load();renderPage();renderStrip(true);paintStatus();});}
@@ -5086,10 +5197,13 @@ function bind(){
   window.addEventListener('resize',()=>{if(grid&&grid.offsetParent)layoutAll();});
   document.addEventListener('click',e=>{const o=e.target.closest('#page-app [data-open]');if(!o||editing||e.target.closest('#dash-detail,[data-rm],button,select,input'))return;openInstrument(o.dataset.open);});
   grid.addEventListener('change',e=>{const sl=e.target.closest('[data-sel]');if(!sl)return;const el=sl.closest('.wd'),it=itOf(el);it.cfg.index=sl.value;save();el.dataset.sz='';showState(el,'ready');});
+  grid.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='qt-in'){e.preventDefault();qtSend(e.target.value);}});
   grid.addEventListener('click',e=>{
     const da=e.target.closest('[data-dxa]');if(da){const el=da.closest('.wd'),it=itOf(el);if(it){it.cfg.asset=da.dataset.dxa;save();showState(el,'ready');}return;}
     const gm=e.target.closest('[data-gm]');if(gm){govMode=gm.dataset.gm;const el=gm.closest('.wd');showState(el,'ready');return;}
     const rm=e.target.closest('[data-rm]');if(rm){const el=rm.closest('.wd'),it=itOf(el),d=W[it.type];if(d.rm)d.rm(it,rm.dataset.rm);else it.cfg.syms=(it.cfg.syms||[]).filter(s=>s!==rm.dataset.rm);if(it.cfg.added>0)it.cfg.added--;save();showState(el,'ready');e.stopPropagation();return;}
+    const qa=e.target.closest('[data-qa]');if(qa&&!editing){qtSend(+qa.dataset.qa);return;}
+    const qn=e.target.closest('[data-qn]');if(qn&&!editing){qtSend($('#qt-in',qn.closest('.wd')).value);return;}
     const qz=e.target.closest('[data-quiz]');if(qz){quizFor(qz.dataset.quiz,+qz.dataset.n||0);return;}
     const cv=e.target.closest('[data-curve]');if(cv&&!editing){openInstrument(`GOV.${cv.dataset.curve}.10Y`,'curve');return;}
     const a=e.target.closest('[data-act]');if(!a)return;const el=a.closest('.wd'),act=a.dataset.act;

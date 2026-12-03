@@ -451,6 +451,13 @@ Briques réutilisées sur Bibliothèque, Quiz, Résultats et Admin : kicker `{ m
 
 ---
 
+## Question du jour
+**À exécuter : `supabase/add_qotd.sql`** (après `add_quiz_images.sql` et `add_contrib_pro.sql`). Un admin choisit **une question par jour** ; elle s'affiche dans le widget `qotd` du dashboard de tous les joueurs, qui répondent directement dedans (`quiz_answer`, XP et correction comme au quiz).
+- **Base** : table `daily_question(day, question_id)` sans droit direct ; RPC `qotd_today()` (énoncé sans bonne réponse + `done`), `qotd_hidden()` (ids programmés aujourd'hui ou plus tard, vide pour un admin), admin : `qotd_list()`, `qotd_set(p_day,p_qid)` (refuse une date passée), `qotd_delete(p_day)`. Jours UTC. `quiz_fetch`/`quiz_answer`/`get_question` ouvrent la question du jour **à tous les comptes même si elle est premium**, ce jour-là seulement ; `daily_ids` (Défi du jour) ne la tire pas.
+- **Bibliothèque** : `loadQuestions()` retire les ids de `qotd_hidden` ; la question réapparaît toute seule le lendemain.
+- **Widget** : module `QOD` (`qtLoad`, `qtSend`, `qtSolved`), rechargé toutes les 5 min ; poussé **une seule fois** en haut de la 1re page de chaque dashboard (`load()` → drapeau `qotdDone` ; le joueur peut le retirer) ; **hors limite Free** (`nW()`). Ne pas nommer une variable `QT` (déjà : table sujet → thèmes).
+- **Admin** : onglet « Question du jour » (`qdLoad`, `qdSearch`/`qdChoose` pour piocher dans la Bibliothèque, `qdSchedule`, `qdRemove`, `qdCreate` = éditeur avec `admQotd`, la question publiée est programmée automatiquement ; remplacer un jour déjà pris demande un second clic).
+
 ## Boîte aux lettres des admins (propositions de questions, signalements)
 **À exécuter : `supabase/add_inbox.sql`** (après `add_gamification.sql`). Les joueurs (tous les comptes connectés, **5 envois / 24 h**, côté base) proposent une question ou écrivent un message ; tous les admins voient tout. Pas de retour au joueur, pas d'e-mail.
 - **Base** : table `inbox` (RLS sans politique, aucun droit direct) ; tout passe par `inbox_submit(p_kind,p_topic,p_body,p_payload,p_context)` (validation : `inbox_check_question`, taille, catégorie existante, `context.qid` = question existante), `inbox_list(p_filter)` (nom de l'auteur, jamais l'e-mail), `inbox_count()`, `inbox_resolve(p_id,p_status,p_note)`, `inbox_delete(p_id)`. Statuts : `new`, `accepted`, `rejected`, `done`.
