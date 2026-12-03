@@ -36,6 +36,10 @@ check('Free : bouton Passer Pro visible', await page.evaluate(() => getComputedS
 await page.evaluate(() => { window.__fetchOk = window.fetch; window.fetch = async () => { throw new TypeError('x'); }; });
 check('rpc hors ligne → message clair', await page.evaluate(async () => { try { await rpc('my_stats'); } catch (e) { return /connexion|ligne/i.test(e.message); } return false; }));
 await page.evaluate(() => { window.fetch = window.__fetchOk; });
+// ── Bêta fermée : code d'invitation obligatoire à l'inscription ──
+check('inscription : le champ « Code d\'invitation » est affiché', await page.evaluate(() => { switchAuthTab('signup'); return getComputedStyle(document.getElementById('signup-invite-group')).display !== 'none'; }));
+check('inscription sans code : refusée côté client', await page.evaluate(async () => { for (const [i, v] of [['signup-name', 'A B'], ['signup-email', 'x@y.fr'], ['signup-password', 'secret1'], ['signup-confirm', 'secret1'], ['signup-invite', '']]) document.getElementById(i).value = v; await doSignup(); return /invitation/i.test(document.getElementById('signup-error').textContent); }));
+check('inscription : le code (en clair) part dans les métadonnées', await page.evaluate(async () => { let body = ''; const f = window.fetch; window.fetch = async (u, o) => { if (/auth\/v1\/signup/.test(u)) { body = o.body; return new Response(JSON.stringify({ msg: 'stop' }), { status: 400 }); } return f(u, o); }; document.getElementById('signup-invite').value = ' beta-test '; await doSignup(); window.fetch = f; return JSON.parse(body).data.invite_code === 'beta-test'; }));
 // ── Dashboard : données réelles ou « Disponible bientôt », jamais de simulation ──
 await login('Pro'); await page.evaluate(() => { localStorage.removeItem('arb_dash_v3_a@t.com'); showNav('dashboard'); }); await page.waitForTimeout(1500);
 const dash = () => page.evaluate(() => document.getElementById('screen-dashboard').innerText);
@@ -45,7 +49,7 @@ check('dashboard : variation vs veille (+1,01 %)', await page.evaluate(() => [..
 check('dashboard : pays sans donnée → « Bientôt »', await page.evaluate(() => /Bientôt/.test(document.querySelector('#dash-grid').innerText)));
 await page.waitForSelector('#dash-grid .wd[data-type="qotd"] [data-qa]', { timeout: 5000 }).catch(() => {});
 check('question du jour : widget poussé en haut, énoncé affiché', await page.evaluate(() => { const w = document.querySelector('#dash-grid .wd[data-type="qotd"]'); return !!w && /Énoncé 2/.test(w.innerText) && w.querySelectorAll('[data-qa]').length === 4; }));
-await page.click('#dash-grid [data-qa="2"]'); await page.waitForTimeout(500);
+await page.click('#dash-grid [data-qa="2"]'); await page.waitForFunction(() => /Bonne réponse|Mauvaise réponse/.test(document.querySelector('#dash-grid .wd[data-type="qotd"]')?.innerText || ''), null, { timeout: 8000 }).catch(() => {});
 check('question du jour : réponse validée côté serveur, correction + XP', await page.evaluate(() => { const t = document.querySelector('#dash-grid .wd[data-type="qotd"]').innerText; return /Bonne réponse/.test(t) && /\+\d+ XP/.test(t) && /Corr 2/.test(t) && /Bibliothèque demain/.test(t); }));
 check('question du jour : cachée de la Bibliothèque tant qu\'elle est programmée', await page.evaluate(async () => { window.__qotdHide = true; await loadQuestions(); const hidden = !libAll().some(q => q.id === 'q2'); window.__qotdHide = false; await loadQuestions(); return hidden && libAll().some(q => q.id === 'q2'); }));
 check('dashboard : pastille source datée', await page.evaluate(() => /Données réelles/.test(document.getElementById('dash-src').textContent)));
@@ -68,7 +72,7 @@ check('nom identique au ticker affiché une seule fois', await page.evaluate(() 
 await page.reload(); await page.waitForTimeout(600); await page.addScriptTag({ path: path.join(here, 'mock.js') });
 await login('Pro'); await page.evaluate(() => showNav('dashboard')); await page.waitForTimeout(2200);
 check('logos : action = fichier stocké chez nous (Storage), pas Google', await page.evaluate(() => { const i = document.querySelector('.wd[data-type="watchlist"] tr[data-open="EQ.AAPL"] img'); return !!i && /\/storage\/v1\/object\/public\/logos\/EQ\.AAPL\.webp$/.test(i.src) && !/google/.test(i.src); }));
-check('logos : action sans logo stocké = favicon du catalogue en repli', await page.evaluate(() => { const i = document.querySelector('.wd[data-type="watchlist"] tr[data-open="EQ.MSFT"] img'); return !!i && /google\.com\/s2\/favicons/.test(i.src); }));
+check('logos : action sans logo stocké = initiales (aucun service tiers)', await page.evaluate(() => { const r = document.querySelector('.wd[data-type="watchlist"] tr[data-open="EQ.MSFT"]'); return !!r && !r.querySelector('img') && !!r.querySelector('.lg i'); }));
 check('drapeaux : SVG chargés depuis frontend/flags, plus de dégradés CSS', await page.evaluate(async () => { const ok = await Promise.all(['us', 'fr', 'eu', 'de', 'jp', 'es', 'mx'].map(c => new Promise(r => { const i = new Image(); i.onload = () => r(i.naturalWidth > 0); i.onerror = () => r(false); i.src = 'flags/' + c + '.svg'; }))); const f = document.querySelector('.flag'); return ok.every(Boolean) && /flags\/[a-z]{2}\.svg/.test(f?.getAttribute('style') || '') && !/gradient/.test(f?.getAttribute('style') || ''); }));
 check('drapeaux : zone euro (EA) = drapeau de l\'UE, pays inconnu = rien', await page.evaluate(() => { const g = document.querySelector('.wd[data-type="govies"]'); return !!g && /flags\/eu\.svg/.test(g.innerHTML) && !/flags\/undefined|flags\/\.svg/.test(document.body.innerHTML); }));
 await page.click('[data-pg-new]'); await page.click('.pop button[data-n="crypto"]'); await page.waitForTimeout(1500);

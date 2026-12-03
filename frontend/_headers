@@ -1,0 +1,12 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  X-Robots-Tag: noindex, nofollow
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' ; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co https://www.okx.com wss://ws.okx.com https://fapi.binance.com https://www.deribit.com https://alternative.me; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
+
+/logos/*
+  Cache-Control: public, max-age=604800
+/flags/*
+  Cache-Control: public, max-age=2592000

@@ -3,12 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
 <title>ARBITRAGE — Finance Quiz Platform</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=Doto:wght@700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<script defer src="vendor/katex/katex.min.js"></script>
 <script>document.documentElement.classList.add('js')</script>
 <style>
   /* ═══════════════════════════════════════════════════
@@ -1331,6 +1330,10 @@ ST = S0 * np.<span class="f">exp</span>((mu - <span class="n">0.5</span>*sigma**
               <div class="plan-card-desc">Acc&#232;s &#224; toutes les questions premium et contenus avanc&#233;s.</div>
             </div>
           </div>
+          <div class="form-group" id="signup-invite-group" style="display:none">
+            <label class="form-label">Code d'invitation</label>
+            <input class="form-input" type="text" id="signup-invite" placeholder="BETA-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false">
+          </div>
           <div class="form-group">
             <label class="form-label">Nom complet</label>
             <input class="form-input" type="text" id="signup-name" placeholder="Jean Dupont" autocomplete="name">
@@ -1811,6 +1814,7 @@ async function loadProgress(){
 let selectedPlan = 'Free';
 
 function switchAuthTab(tab) {
+  const ig = document.getElementById('signup-invite-group'); if (ig) ig.style.display = INVITE_REQUIRED ? '' : 'none';
   document.getElementById('auth-login-form').style.display = tab === 'login' ? 'block' : 'none';
   document.getElementById('auth-signup-form').style.display = tab === 'signup' ? 'block' : 'none';
   document.getElementById('auth-reset-form').style.display = 'none';
@@ -1873,9 +1877,11 @@ async function doSignup() {
   const email = document.getElementById('signup-email').value.trim().toLowerCase();
   const pw = document.getElementById('signup-password').value;
   const pw2 = document.getElementById('signup-confirm').value;
+  const invite = (document.getElementById('signup-invite')?.value || '').trim();
   const err = document.getElementById('signup-error');
   const btn = document.getElementById('signup-submit-btn');
   if (!name || !email || !pw || !pw2) { showAuthError(err, 'Remplis tous les champs.'); return; }
+  if (INVITE_REQUIRED && !invite) { showAuthError(err, "Le code d'invitation est obligatoire (bêta fermée)."); return; }
   if (pw !== pw2) { showAuthError(err, 'Les mots de passe ne correspondent pas.'); return; }
   if (pw.length < 6) { showAuthError(err, 'Le mot de passe doit faire au moins 6 caractères.'); return; }
   btn.disabled = true; btn.textContent = '...';
@@ -1884,7 +1890,7 @@ async function doSignup() {
     const res = await fetch(SB_URL + '/auth/v1/signup', {
       method: 'POST',
       headers: {'apikey': SB_KEY, 'Content-Type': 'application/json'},
-      body: JSON.stringify({email, password: pw, data: {name}})
+      body: JSON.stringify({email, password: pw, data: INVITE_REQUIRED ? {name, invite_code: invite} : {name}})
     });
     const data = await res.json();
     if (!res.ok) { showAuthError(err, data.msg || data.error_description || 'Erreur lors de la création du compte.'); btn.disabled=false; btn.textContent='CRÉER MON COMPTE ▶'; return; }
@@ -2069,6 +2075,7 @@ async function checkSession() {
 async function buyPremium() {
   try {
     if (!sbSession) { alert('Connecte-toi avant de passer Premium.'); return; }
+    if (!CHECKOUT_API) { alert("L'abonnement Pro n'est pas encore ouvert (bêta fermée). Écris-nous pour obtenir un accès Pro de test."); return; }
     const response = await fetch(CHECKOUT_API + '/create-checkout-session', {
       method: 'POST',
       headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + sbSession.access_token}
@@ -2647,7 +2654,8 @@ document.getElementById('review-list').addEventListener('click',e=>{const h=e.ta
 const SB_URL = 'https://ljrdxeuppqagoadhyxwz.supabase.co';
 const SB_KEY = 'sb_publishable_u_9e4A8V-QKlpLrvwmp6FQ_NlKSlCfY';
 // URL du serveur de paiement (paywall/strip.py)
-const CHECKOUT_API = 'http://localhost:4242';
+const CHECKOUT_API = '';   // URL du serveur de paiement (paywall/strip.py) ; vide pendant la bêta : l'abonnement n'est pas encore ouvert
+const INVITE_REQUIRED = true;   // bêta fermée : code d'invitation obligatoire (vérifié côté serveur par supabase/add_invites.sql)
 // Toutes les requêtes REST partent avec le jeton de l'utilisateur connecté : c'est lui qui déclenche les RLS (premium, admin, scores).
 // Jeton expiré (1 h) : un 401 sur l'API Supabase déclenche un refresh puis rejoue la requête une fois
 (function(){
@@ -4565,7 +4573,7 @@ const CRDC={OAT:'FR',BTP:'IT',BONO:'ES',PT:'PT',BE:'BE',NL:'NL',UST:'US',};
 const VOLC={VIX:'US',VIX3M:'US',VVIX:'US',SKEW:'US',MOVE:'US',VXN:'US',RVX:'US',VSTOXX:'EU',VXEEM:'',VDAX:'DE'};
 function ctryOf(sym){const [p,a]=sym.split('.');if(p==='Y'||p==='CX'||p==='CXG')return '';if(p==='GOV'||p==='BE')return a==='EA'?'EU':a;if(p==='RATE')return (a==='SOFR'||a==='FED')?'US':(a==='SONIA'||a==='BOE')?'GB':'EU';if(p==='IDX')return IDXC[a];if(p==='CRD')return CRDC[a];if(p==='VOL'||p==='SWP')return '';if(p==='X')return CCYC[a.slice(0,3)];if(p==='FX')return CCYC[a];return '';}
 // Logos d'actions : service en ligne (par défaut favicons, sans clé). Pour la vente : logo.dev / Brandfetch avec clé API publique.
-const LOGO_PROVIDER=d=>`https://www.google.com/s2/favicons?domain=${d}&sz=128`;
+const LOGO_PROVIDER=d=>null;   // aucun service tiers : logo stocké chez nous, sinon initiales
 const DOM=Object.fromEntries(`AAPL:apple.com MSFT:microsoft.com NVDA:nvidia.com GOOGL:google.com AMZN:amazon.com META:meta.com TSLA:tesla.com AVGO:broadcom.com LLY:lilly.com JPM:jpmorganchase.com V:visa.com UNH:unitedhealthgroup.com XOM:exxonmobil.com MA:mastercard.com JNJ:jnj.com PG:pg.com HD:homedepot.com COST:costco.com MRK:merck.com ABBV:abbvie.com CVX:chevron.com CRM:salesforce.com AMD:amd.com NFLX:netflix.com KO:coca-cola.com PEP:pepsico.com ADBE:adobe.com WMT:walmart.com BAC:bankofamerica.com TMO:thermofisher.com ORCL:oracle.com CSCO:cisco.com MCD:mcdonalds.com ACN:accenture.com ABT:abbott.com DIS:disney.com INTC:intel.com QCOM:qualcomm.com TXN:ti.com GS:goldmansachs.com MS:morganstanley.com CAT:caterpillar.com BA:boeing.com GE:ge.com HON:honeywell.com NKE:nike.com PFE:pfizer.com VZ:verizon.com T:att.com WFC:wellsfargo.com C:citigroup.com IBM:ibm.com AMGN:amgen.com LOW:lowes.com UPS:ups.com NEE:nexteraenergy.com LIN:linde.com PLD:prologis.com SBUX:starbucks.com BKNG:booking.com INTU:intuit.com ISRG:intuitive.com MU:micron.com PYPL:paypal.com BLK:blackrock.com SPGI:spglobal.com LMT:lockheedmartin.com DE:deere.com UBER:uber.com PANW:paloaltonetworks.com MDLZ:mondelezinternational.com GILD:gilead.com ADP:adp.com MC:lvmh.com OR:loreal.com RMS:hermes.com TTE:totalenergies.com SAN:sanofi.com AIR:airbus.com SU:se.com AI:airliquide.com BNP:bnpparibas.com EL:essilorluxottica.com CS:axa.com KER:kering.com SAF:safran-group.com DG:vinci.com BN:danone.com ACA:credit-agricole.com GLE:societegenerale.com ORA:orange.com CAP:capgemini.com STLAP:stellantis.com RI:pernod-ricard.com HO:thalesgroup.com ML:michelin.com PUB:publicisgroupe.com VIE:veolia.com ENGI:engie.com DSY:3ds.com STM:st.com RNO:renaultgroup.com LR:legrand.com SGO:saint-gobain.com SAP:sap.com SIE:siemens.com ALV:allianz.com DTE:telekom.com MBG:mercedes-benz.com BMW:bmwgroup.com VOW3:volkswagen.com BAS:basf.com BAYN:bayer.com ADS:adidas.com DBK:db.com IFX:infineon.com MUV2:munichre.com DHL:dhl.com EOAN:eon.com RWE:rwe.com HEI:heidelbergmaterials.com BEI:beiersdorf.com SHL:siemens-healthineers.com SHEL:shell.com AZN:astrazeneca.com HSBA:hsbc.com ULVR:unilever.com BP:bp.com GSK:gsk.com RIO:riotinto.com BATS:bat.com DGE:diageo.com LSEG:lseg.com BARC:barclays.com LLOY:lloydsbankinggroup.com GLEN:glencore.com REL:relx.com VOD:vodafone.com ASML:asml.com NESN:nestle.com NOVN:novartis.com ROG:roche.com UBSG:ubs.com NOVO:novonordisk.com SANT:santander.com IBE:iberdrola.com ITX:inditex.com ENI:eni.com ISP:intesasanpaolo.com UCG:unicreditgroup.eu ENEL:enel.com PRX:prosus.com INGA:ing.com ABI:ab-inbev.com ADYEN:adyen.com VOLV:volvogroup.com`.split(' ').map(x=>x.split(':')));
 // Logos stockés chez nous (bucket Storage « logos », colonne market_symbols.logo) ; repli : favicon du domaine du catalogue, puis initiales
 const logoUrl=sym=>{const s=S[sym];return s&&s.logo?`${SB_URL}/storage/v1/object/public/logos/${encodeURIComponent(s.logo)}`:null;};
