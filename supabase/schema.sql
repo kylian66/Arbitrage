@@ -154,6 +154,7 @@ grant execute on function public.premium_counts() to anon, authenticated;
 insert into public.quizz_engine_category (name, slug) values
   ('Finance de marché','finance-de-marche'),
   ('Macroéconomie','macroeconomie'),
+  ('Quantitatif','quantitatif'),
   ('Brainteaser','brainteaser'),
   ('Python','python');
 
