@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
 <title>ARBITRAGE — Finance Quiz Platform</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1331,6 +1332,10 @@ ST = S0 * np.<span class="f">exp</span>((mu - <span class="n">0.5</span>*sigma**
               <div class="plan-card-desc">Acc&#232;s &#224; toutes les questions premium et contenus avanc&#233;s.</div>
             </div>
           </div>
+          <div class="form-group" id="signup-invite-group" style="display:none">
+            <label class="form-label">Code d'invitation</label>
+            <input class="form-input" type="text" id="signup-invite" placeholder="BETA-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false">
+          </div>
           <div class="form-group">
             <label class="form-label">Nom complet</label>
             <input class="form-input" type="text" id="signup-name" placeholder="Jean Dupont" autocomplete="name">
@@ -1811,6 +1816,7 @@ async function loadProgress(){
 let selectedPlan = 'Free';
 
 function switchAuthTab(tab) {
+  const ig = document.getElementById('signup-invite-group'); if (ig) ig.style.display = INVITE_REQUIRED ? '' : 'none';
   document.getElementById('auth-login-form').style.display = tab === 'login' ? 'block' : 'none';
   document.getElementById('auth-signup-form').style.display = tab === 'signup' ? 'block' : 'none';
   document.getElementById('auth-reset-form').style.display = 'none';
@@ -1873,9 +1879,11 @@ async function doSignup() {
   const email = document.getElementById('signup-email').value.trim().toLowerCase();
   const pw = document.getElementById('signup-password').value;
   const pw2 = document.getElementById('signup-confirm').value;
+  const invite = (document.getElementById('signup-invite')?.value || '').trim();
   const err = document.getElementById('signup-error');
   const btn = document.getElementById('signup-submit-btn');
   if (!name || !email || !pw || !pw2) { showAuthError(err, 'Remplis tous les champs.'); return; }
+  if (INVITE_REQUIRED && !invite) { showAuthError(err, "Le code d'invitation est obligatoire (bêta fermée)."); return; }
   if (pw !== pw2) { showAuthError(err, 'Les mots de passe ne correspondent pas.'); return; }
   if (pw.length < 6) { showAuthError(err, 'Le mot de passe doit faire au moins 6 caractères.'); return; }
   btn.disabled = true; btn.textContent = '...';
@@ -1884,7 +1892,7 @@ async function doSignup() {
     const res = await fetch(SB_URL + '/auth/v1/signup', {
       method: 'POST',
       headers: {'apikey': SB_KEY, 'Content-Type': 'application/json'},
-      body: JSON.stringify({email, password: pw, data: {name}})
+      body: JSON.stringify({email, password: pw, data: INVITE_REQUIRED ? {name, invite_code: invite} : {name}})
     });
     const data = await res.json();
     if (!res.ok) { showAuthError(err, data.msg || data.error_description || 'Erreur lors de la création du compte.'); btn.disabled=false; btn.textContent='CRÉER MON COMPTE ▶'; return; }
@@ -2069,6 +2077,7 @@ async function checkSession() {
 async function buyPremium() {
   try {
     if (!sbSession) { alert('Connecte-toi avant de passer Premium.'); return; }
+    if (!CHECKOUT_API) { alert("L'abonnement Pro n'est pas encore ouvert (bêta fermée). Écris-nous pour obtenir un accès Pro de test."); return; }
     const response = await fetch(CHECKOUT_API + '/create-checkout-session', {
       method: 'POST',
       headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + sbSession.access_token}
@@ -2647,7 +2656,8 @@ document.getElementById('review-list').addEventListener('click',e=>{const h=e.ta
 const SB_URL = 'https://ljrdxeuppqagoadhyxwz.supabase.co';
 const SB_KEY = 'sb_publishable_u_9e4A8V-QKlpLrvwmp6FQ_NlKSlCfY';
 // URL du serveur de paiement (paywall/strip.py)
-const CHECKOUT_API = 'http://localhost:4242';
+const CHECKOUT_API = '';   // URL du serveur de paiement (paywall/strip.py) ; vide pendant la bêta : l'abonnement n'est pas encore ouvert
+const INVITE_REQUIRED = true;   // bêta fermée : code d'invitation obligatoire (vérifié côté serveur par supabase/add_invites.sql)
 // Toutes les requêtes REST partent avec le jeton de l'utilisateur connecté : c'est lui qui déclenche les RLS (premium, admin, scores).
 // Jeton expiré (1 h) : un 401 sur l'API Supabase déclenche un refresh puis rejoue la requête une fois
 (function(){
