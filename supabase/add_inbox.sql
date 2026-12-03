@@ -41,7 +41,7 @@ begin
   if jsonb_typeof(p->'content') <> 'string' or char_length(btrim(p->>'content')) = 0 or char_length(p->>'content') > 2000 then raise exception using message = bad, errcode = '22023'; end if;
   if char_length(coalesce(p->>'explanation','')) > 2000 or char_length(coalesce(p->>'title','')) > 120
      or char_length(coalesce(p->>'theme','')) > 60 or char_length(coalesce(p->>'comment','')) > 500 then raise exception using message = bad, errcode = '22023'; end if;
-  if coalesce(p->>'difficulty','2') not in ('1','2','3') then raise exception using message = bad, errcode = '22023'; end if;
+  if coalesce(p->>'difficulty','2') not in ('1','2','3','4','5') then raise exception using message = bad, errcode = '22023'; end if;
   if not exists (select 1 from public.quizz_engine_category where slug = p->>'cat') then raise exception using message = bad, errcode = '22023'; end if;
   k := coalesce(p->>'kind','mcq');
   if k = 'mcq' then

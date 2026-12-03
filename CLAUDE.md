@@ -288,7 +288,7 @@ choice_1;is_correct_1;choice_2;is_correct_2;choice_3;is_correct_3;choice_4;is_co
 - `python` — pandas, algorithmique *(non encore dans Supabase)*
 
 ### Difficulté
-- `1` = facile, `2` = moyen, `3` = difficile
+- `1` = facile, `2` = moyen, `3` = difficile, `4` = très difficile, `5` = expert (**à exécuter : `supabase/update_difficulty.sql`** : contrainte 1-5 et XP du niveau 5  ; les propositions de joueurs acceptent aussi 1-5 : **relancer `supabase/add_inbox.sql`**)
 
 ### is_premium
 - `True` pour les questions avancées (verrouillées pour les users Free)
@@ -414,7 +414,7 @@ Briques réutilisées sur Bibliothèque, Quiz, Résultats et Admin : kicker `{ m
 ## Gamification, anti-triche et Classement
 **À exécuter dans le SQL Editor avant de déployer le front : `supabase/add_tags.sql` puis `supabase/add_gamification.sql`** (sans lui, bannière « exécute add_gamification.sql » et quiz/classement inopérants).
 - **Validation côté serveur** : `content`/`explanation`/`quizz_engine_choice` ne sont plus lisibles directement. `loadQuestions()` ne charge que les métadonnées. RPC (`rpc(name,args)` ; `MISSING_SQL` si 404) : `quiz_fetch(ids)` (énoncé + choix sans bonne réponse), `quiz_answer(qid,choice)` (valide, calcule l'XP, enregistre dans `answers`), `my_progress()`, `my_stats()`, `get_question(qid)` (seulement si déjà répondue, ou admin), `leaderboard(period,cat,lim)`, `daily_ids()`, `daily_board()`, `admin_dup_check(texts,except_id)`. Plus de `submitScore`/table `scores` côté front.
-- **XP** : base par difficulté (1:10, 2:20, 3:40, 4:60). 1er essai réussi = 100 %, ratée puis réussie un autre jour = 50 %, déjà réussie ou déjà répondue aujourd'hui = 0. **Aucun point lié au temps** ; le chrono est une option (défaut « sans chrono »).
+- **XP** : base par difficulté (1:10, 2:20, 3:40, 4:60, 5:80). 1er essai réussi = 100 %, ratée puis réussie un autre jour = 50 %, déjà réussie ou déjà répondue aujourd'hui = 0. **Aucun point lié au temps** ; le chrono est une option (défaut « sans chrono »).
 - **Bibliothèque verrouillée** : titre/tags/difficulté/statut visibles, énoncé + correction seulement après passage en quiz (`libUnlocked`, `libLoad` → `get_question`, cache `libContent`). « Vue » = répondue en quiz ; la recherche ne porte plus sur l'énoncé.
 - **Grades** `GRADES` (8 niveaux : Stagiaire café 0, Deuxième stage de fin d'étude 100, V.I.E Banque Postale 300, Graduate (0 rotations) 700, Sales Roland Garros 1 300, Monkey Pricer (VBA) 2 200, Trader 4 écrans 3 500, Quant (chinois) 5 000 XP ; seuils à calibrer), **succès** `BADGES` (calculés côté client depuis la progression), série et objectif du jour depuis `my_stats().days` (jours UTC, `dkeyU`). Grade dans le menu avatar, les résultats et le classement.
 - **Défi du jour** (`#qz-daily`, `startDaily`) : 5 questions communes, classement du jour.
