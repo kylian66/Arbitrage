@@ -1133,7 +1133,7 @@
       </div>
 
       <!-- CHIFFRES -->
-      <p class="big-statement reveal"><span class="big-num n1">5</span> catégories, <span class="big-num n2">5</span> niveaux de difficulté et <span class="big-num n3">5</span> questions par défi du jour, <span class="dim">avec</span> un chrono de <span class="big-num n4">20 à 45s</span> au choix.</p>
+      <p class="big-statement reveal"><span class="big-num n1" id="lp-qcount">100+</span> questions, <span class="big-num n1">5</span> catégories, <span class="big-num n2">5</span> niveaux de difficulté et <span class="big-num n3">5</span> questions par défi du jour, <span class="dim">avec</span> un chrono de <span class="big-num n4">20 à 45s</span> au choix.</p>
 
       <!-- SHOWCASE (liste + visuel qui change au scroll) -->
       <div class="showcase" id="showcase">
@@ -1985,6 +1985,9 @@ async function finishLogin() {
   setTimeout(()=>document.getElementById('page-app').classList.add('page-in'),50);
 }
 
+// Compteur de la landing : nombre arrondi par le serveur (RPC landing_question_count) ; repli = valeur écrite dans le HTML
+async function loadLandingCount(){try{const n=await rpc('landing_question_count');if(Number.isFinite(n)&&n>=10)document.getElementById('lp-qcount').textContent=n.toLocaleString('fr-FR')+'+';}catch(e){}}
+loadLandingCount();
 async function checkSession() {
   // Détection du lien de réinitialisation de mot de passe (token dans le hash de l'URL)
   const hash = window.location.hash;

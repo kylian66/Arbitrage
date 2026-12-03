@@ -37,6 +37,7 @@ window.fetch=async(u,op)=>{u=String(u);
   if(p==='rpc/inbox_delete'){DB.inbox=DB.inbox.filter(i=>i.id!==body.p_id);return new Response(null,{status:204});}}
  if(p==='rpc/daily_ids')return J(DB.q.slice(0,5).map(q=>q.id));
  if(p==='rpc/daily_board')return J([{rnk:1,name:'Alice Martin',correct:5,xp:90,me:false}]);
+ if(p==='rpc/landing_question_count')return J(180);
  if(p==='rpc/my_extra')return J({night:true,weekend:false,best_run:11,marathon:3,hard:12,daily_any:true,daily_perfect:false,contrib:(DB.bonus||[]).length});
  if(p==='rpc/public_profile')return J({name:'Alice Martin',job:'Analyste Equity — BNP',avatar:'owl',badge:'night',xp_total:1260,mastered:42,private:false});
  if(p.startsWith('profiles?id=eq.')&&op?.method==='PATCH'){window.__patch=body;return new Response(null,{status:204});}
