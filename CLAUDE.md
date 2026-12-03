@@ -288,7 +288,7 @@ choice_1;is_correct_1;choice_2;is_correct_2;choice_3;is_correct_3;choice_4;is_co
 - `python` — pandas, algorithmique *(non encore dans Supabase)*
 
 ### Difficulté
-- `1` = facile, `2` = moyen, `3` = difficile, `4` = très difficile, `5` = expert (**à exécuter : `supabase/update_difficulty.sql`** : contrainte 1-5 et XP du niveau 5 ; les propositions de joueurs restent limitées à 1-3)
+- `1` = facile, `2` = moyen, `3` = difficile, `4` = très difficile, `5` = expert (**à exécuter : `supabase/update_difficulty.sql`** : contrainte 1-5 et XP du niveau 5  ; les propositions de joueurs acceptent aussi 1-5 : **relancer `supabase/add_inbox.sql`**)
 
 ### is_premium
 - `True` pour les questions avancées (verrouillées pour les users Free)
