@@ -1131,7 +1131,7 @@
       </div>
 
       <!-- CHIFFRES -->
-      <p class="big-statement reveal"><span class="big-num n1">5</span> catégories, <span class="big-num n2">3</span> niveaux de difficulté et <span class="big-num n3">5</span> questions par défi du jour, <span class="dim">avec</span> un chrono de <span class="big-num n4">20 à 45s</span> au choix.</p>
+      <p class="big-statement reveal"><span class="big-num n1">5</span> catégories, <span class="big-num n2">5</span> niveaux de difficulté et <span class="big-num n3">5</span> questions par défi du jour, <span class="dim">avec</span> un chrono de <span class="big-num n4">20 à 45s</span> au choix.</p>
 
       <!-- SHOWCASE (liste + visuel qui change au scroll) -->
       <div class="showcase" id="showcase">
@@ -1167,7 +1167,7 @@ ST = S0 * np.<span class="f">exp</span>((mu - <span class="n">0.5</span>*sigma**
           <div>
             <span class="chip" style="--dot:#ff8a3d">Chrono au choix</span>
             <div class="home-feature-title">Quiz interactif</div>
-            <div class="home-feature-desc">Chrono facultatif, 3 niveaux de difficulté, QCM et questions numériques. Simulez les conditions d'entretien réelles.</div>
+            <div class="home-feature-desc">Chrono facultatif, 5 niveaux de difficulté, QCM et questions numériques. Simulez les conditions d'entretien réelles.</div>
           </div>
         </div>
         <div class="home-feature-card reveal">
@@ -1419,7 +1419,7 @@ ST = S0 * np.<span class="f">exp</span>((mu - <span class="n">0.5</span>*sigma**
       <div class="qz-sec"><h3>Cat&#233;gories <small>aucune s&#233;lection = toutes</small></h3><div class="lib-cats" id="qz-cats"></div></div>
       <div class="qz-grid">
         <div class="qz-sec"><h3>Questions</h3><div class="lib-seg qz-seg" data-k="mode"><button data-v="all">Toutes</button><button data-v="unseen">Non vues</button><button data-v="wrong">&#192; revoir</button></div></div>
-        <div class="qz-sec"><h3>Niveau</h3><div class="lib-seg qz-seg" data-k="level"><button data-v="mixte">Mixte</button><button data-v="1">Facile</button><button data-v="2">Moyen</button><button data-v="3">Difficile</button></div></div>
+        <div class="qz-sec"><h3>Niveau</h3><div class="lib-seg qz-seg" data-k="level"><button data-v="mixte">Mixte</button><button data-v="1">Facile</button><button data-v="2">Moyen</button><button data-v="3">Difficile</button><button data-v="4">Très difficile</button><button data-v="5">Expert</button></div></div>
         <div class="qz-sec"><h3>Chrono</h3><div class="lib-seg qz-seg" data-k="timer"><button data-v="45">45 s</button><button data-v="30">30 s</button><button data-v="20">20 s</button><button data-v="0">Sans</button></div></div>
         <div class="qz-sec"><h3>Longueur</h3><div class="lib-seg qz-seg" data-k="len"><button data-v="10">10</button><button data-v="20">20</button><button data-v="30">30</button><button data-v="0">Tout</button></div></div>
       </div>
@@ -1624,7 +1624,7 @@ ST = S0 * np.<span class="f">exp</span>((mu - <span class="n">0.5</span>*sigma**
                 <div class="ad-f"><span>Th&#232;me</span><div class="chips-in" id="chips-theme" data-k="theme"><input placeholder="Choisir ou cr&#233;er&#8230;" role="combobox" aria-expanded="false" autocomplete="off"><div class="cb-menu"></div></div></div>
               </div>
               <div class="ad-row">
-                <div class="ad-f"><span>Difficult&#233;</span><div class="lib-seg qz-seg" id="adm-diff"><button type="button" data-v="1">Facile</button><button type="button" data-v="2">Moyen</button><button type="button" data-v="3">Difficile</button></div></div>
+                <div class="ad-f"><span>Difficult&#233;</span><div class="lib-seg qz-seg" id="adm-diff"><button type="button" data-v="1">Facile</button><button type="button" data-v="2">Moyen</button><button type="button" data-v="3">Difficile</button><button type="button" data-v="4">Très difficile</button><button type="button" data-v="5">Expert</button></div></div>
                 <div class="ad-f"><span>Acc&#232;s</span><div class="lib-seg qz-seg" id="adm-acc"><button type="button" data-v="free">Gratuite</button><button type="button" data-v="premium">Premium</button></div></div>
               </div>
               <div class="ad-f"><span>Type de question</span><div class="lib-seg qz-seg" id="adm-kind"><button type="button" data-v="mcq">QCM</button><button type="button" data-v="numeric">Num&#233;rique</button></div></div>
@@ -2130,7 +2130,7 @@ function updateCatCounts(){ if(typeof renderQuizSetup==='function'&&document.get
 // ════════════ BIBLIOTHÈQUE ════════════
 const LIB_CATS=[['macro','Macroéconomie','MC'],['market','Finance de marché','MK'],['quant','Quantitatif','QT'],['python','Python Finance','PY'],['brain','Brain Teasers','BR']];
 const LIB_GROUPS=[['cat','Catégorie'],['theme','Thème'],['company','Entreprise'],['job','Métier'],['desk','Desk'],['diff','Difficulté'],['access','Accès'],['status','Statut']];
-const LIB_DIFF={1:'Facile',2:'Moyen',3:'Difficile'};
+const LIB_DIFF={1:'Facile',2:'Moyen',3:'Difficile',4:'Très difficile',5:'Expert'};
 const LIB_ACC={free:'Gratuites',premium:'Premium'};
 const LIB_STAT={new:'Nouvelles',unseen:'Non vues',seen:'Vues',wrong:'À revoir'};
 const LIB_FIXED=['cat','diff','status','access'];
@@ -2197,7 +2197,7 @@ function libFacetOpts(g){
   const all=libAll(),cnt=new Map();
   all.forEach(q=>{if(libMatch(q,g))libVals(q,g).forEach(v=>cnt.set(v,(cnt.get(v)||0)+1));});
   let keys;
-  if(g==='cat')keys=LIB_CATS.map(c=>c[0]);else if(g==='diff')keys=['1','2','3'];else if(g==='access')keys=['free','premium'];else if(g==='status')keys=['new','unseen','seen','wrong'];
+  if(g==='cat')keys=LIB_CATS.map(c=>c[0]);else if(g==='diff')keys=['1','2','3','4','5'];else if(g==='access')keys=['free','premium'];else if(g==='status')keys=['new','unseen','seen','wrong'];
   else{const p=new Set();all.forEach(q=>libVals(q,g).forEach(v=>p.add(v)));keys=[...p].sort((a,b)=>a.localeCompare(b,'fr'));}
   return keys.map(k=>[k,cnt.get(k)||0]);
 }
@@ -2245,7 +2245,7 @@ function libCard(q){
   if(!unl)body=`<div class="lq-lock">${LOCK_SVG}<div><b>Question verrouillée</b><span>Rencontre-la dans un quiz pour voir l’énoncé et la correction.</span></div></div><div class="lq-act"><button class="dbtn" data-act="theme">▶ Quiz sur ce thème</button></div>`;
   else if(q.id==='preview')body=libBody({content:q.q,img:q.imgs?.q?.f,imgAlt:q.imgs?.q?.alt,eimg:q.imgs?.e?.f,ealt:q.imgs?.e?.alt,answers:q.answers,correct:q.correct,explanation:q.explanation,kind:q.kind,value:q.nval,unit:q.unit,tol:q.ntol,mode:q.nmode});
   else body=libContent[q.id]?libBody(libContent[q.id]):'<div class="lq-load">Chargement…</div>';
-  return `<div class="lq" data-id="${libEsc(q.id)}"><div class="lq-h"><span class="lq-st ${st}" title="${tip}">${mark}</span><div class="lq-main"><div class="lq-tags">${tags}</div><div class="lq-q"${lock?' style="filter:blur(5px);user-select:none"':''}>${libEsc(q.title||'Question sans titre')}</div></div><div class="lq-r">${s.isNew?'<span class="lq-new">Nouveau</span>':''}${currentUser?.plan==='admin'&&q.id!=='preview'?'<button class="lq-edit" data-edit="1" title="Modifier cette question"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></button>':''}<span class="lq-diff" title="${LIB_DIFF[d]}">${[1,2,3].map(i=>`<i class="${i<=d?'on':''}"></i>`).join('')}</span><span class="lq-chev">${CHEV_SVG}</span></div></div><div class="lq-b">${body}</div></div>`;
+  return `<div class="lq" data-id="${libEsc(q.id)}"><div class="lq-h"><span class="lq-st ${st}" title="${tip}">${mark}</span><div class="lq-main"><div class="lq-tags">${tags}</div><div class="lq-q"${lock?' style="filter:blur(5px);user-select:none"':''}>${libEsc(q.title||'Question sans titre')}</div></div><div class="lq-r">${s.isNew?'<span class="lq-new">Nouveau</span>':''}${currentUser?.plan==='admin'&&q.id!=='preview'?'<button class="lq-edit" data-edit="1" title="Modifier cette question"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></button>':''}<span class="lq-diff" title="${LIB_DIFF[d]}">${[1,2,3,4,5].map(i=>`<i class="${i<=d?'on':''}"></i>`).join('')}</span><span class="lq-chev">${CHEV_SVG}</span></div></div><div class="lq-b">${body}</div></div>`;
 }
 async function libLoad(q,card){   // énoncé + correction d'une question déjà rencontrée
   if(!libContent[q.id]){
@@ -2321,7 +2321,7 @@ function libQuizSel(){libQuiz(lib._list);}
 
 // ════════════ QUIZ ════════════
 const CHEV_SVG='<svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg>';
-const QZ_LEVELS={mixte:'Mixte',1:'Facile',2:'Moyen',3:'Difficile'};
+const QZ_LEVELS={mixte:'Mixte',1:'Facile',2:'Moyen',3:'Difficile',4:'Très difficile',5:'Expert'};
 const QZ_GOAL=10;
 const QZ_TAGG=[['theme','Thème'],['desk','Desk'],['company','Entreprise'],['job','Métier']];
 let qcfg={cats:new Set(),mode:'all',level:'mixte',timer:0,len:20,theme:new Set(),desk:new Set(),company:new Set(),job:new Set(),fine:false};
@@ -3221,7 +3221,7 @@ function importParse(text){
     if(!rec.theme)rec.errors.push('thème vide');
     if(!rec.q)rec.errors.push('énoncé vide');
     if(!rec.explanation)rec.warns.push('correction vide');
-    if(!/^\d+$/.test(dv))rec.warns.push('difficulté → 2');else if(+dv<1||+dv>3)rec.errors.push('difficulté hors 1-3');
+    if(!/^\d+$/.test(dv))rec.warns.push('difficulté → 2');else if(+dv<1||+dv>5)rec.errors.push('difficulté hors 1-5');
     if(rec.kind==='numeric'){
       if(parseNum(rec.nv)===null)rec.errors.push('valeur attendue (answer) invalide');
       if(rec.nt&&(parseNum(rec.nt)===null||parseNum(rec.nt)<0))rec.errors.push('tolérance invalide');

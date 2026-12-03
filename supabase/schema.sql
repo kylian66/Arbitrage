@@ -33,7 +33,7 @@ create table public.quizz_engine_question (
   title text not null default '',
   content text not null,
   explanation text not null default '',
-  difficulty int not null default 2 check (difficulty between 1 and 4),
+  difficulty int not null default 2 check (difficulty between 1 and 5),
   is_premium boolean not null default true,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
@@ -211,7 +211,7 @@ grant select (id, question_id) on public.quizz_engine_choice to authenticated;
 
 -- ════════════ Fonctions ════════════
 create or replace function public.xp_base(d int) returns int
-language sql immutable as $$ select case d when 1 then 10 when 2 then 20 when 3 then 40 else 60 end $$;
+language sql immutable as $$ select case d when 1 then 10 when 2 then 20 when 3 then 40 when 4 then 60 else 80 end $$;
 
 -- Contenu des questions à poser : énoncé + choix SANS is_correct, ni correction (≤ 40 ids)
 create or replace function public.quiz_fetch(ids uuid[])
