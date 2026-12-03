@@ -285,7 +285,8 @@ choice_1;is_correct_1;choice_2;is_correct_2;choice_3;is_correct_3;choice_4;is_co
 - `finance-de-marche` — options, grecques, produits-structures, volatilite, taux, obligations, correlation, credit, probabilites, indices
 - `macroeconomie` — politique-monetaire, pib-dette, marches-globaux
 - `brainteaser` — probabilites
-- `python` — pandas, algorithmique *(non encore dans Supabase)*
+- `informatique` (ex-`python`, renommée par `supabase/rename_python_informatique.sql` ; clé interne du front restée `python`, `CAT_SLUG_MAP['informatique']`) — algorithmique, complexité, programmation dynamique
+- Règle de classement : **brainteaser** = toute probabilité simple/conditionnelle (dés, cartes, pièces, urnes), dénombrement, logique, temps d'attente, ruine du joueur ; **finance-de-marche** = application de formules (Black-Scholes, grecques, parité, duration, VaR) ; **quantitatif** = démonstrations/modèles, calcul stochastique, statistiques, méthodes numériques, tout le ML/DL ; **informatique** = code et algorithmes
 
 ### Difficulté
 - `1` = facile, `2` = moyen, `3` = difficile, `4` = très difficile, `5` = expert (**à exécuter : `supabase/update_difficulty.sql`** : contrainte 1-5 et XP du niveau 5  ; les propositions de joueurs acceptent aussi 1-5 : **relancer `supabase/add_inbox.sql`**)
@@ -435,6 +436,8 @@ Briques réutilisées sur Bibliothèque, Quiz, Résultats et Admin : kicker `{ m
 - **Avatars à débloquer** (`supabase/add_avatars.sql`, à exécuter après `add_profile.sql`) : `AVATARS` (28, dont « Sudo (il a les clés) » secret, réservé au plan admin : `avList()` le cache aux autres, `check_avatar` le refuse (**à exécuter : `supabase/add_avatar_admin.sql`**) ; noms humoristiques ; **à exécuter : `supabase/update_grades.sql`** après `add_contrib_xp.sql` : `[id,nom,rareté c/r/e/l,XP minimum,dégradé]`, seuils = ceux de `GRADES`), `avOpen`, `avGrade`. Cadre par rareté (`.av-disc.r-*`, header `.hd-av.r-*` ; légendaire = anneau doré animé). Grille du profil : verrous + « grade X requis », compteur, prochain déblocage ; message « Avatar débloqué » à la promotion (résultats). Serveur : `avatar_min_xp()` + trigger `check_avatar` refusent un avatar verrouillé. Plus de description de profil.
 
 ---
+
+Les corrections longues (`.explanation-text`, `.lq-ex`, `.qt-x`) défilent dans leur boîte (`max-height:min(62vh,560px)`, formules en bloc défilantes) : aucune limite de longueur de correction.
 
 ## Questions numériques
 **À exécuter : `supabase/add_numeric.sql`** (après `add_gamification.sql`) : colonnes `quizz_engine_question` `kind('mcq'|'numeric'), answer_value, tolerance, tolerance_mode('abs'|'pct'), unit` ; `answer_value`/`tolerance*` non lisibles directement (seuls `kind`, `unit` le sont) ; `parse_num(text)` (virgule/point, espaces, `%` ignoré) ; `quiz_fetch` (+`kind`,`unit`), `quiz_answer(qid, choice, val)`, `get_question` étendus. XP identique aux QCM ; `answers.given_value` conserve la valeur saisie.
