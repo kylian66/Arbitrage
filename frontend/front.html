@@ -728,6 +728,8 @@
   .lq-ans>span{color:var(--green);font-size:12.5px;font-weight:600;white-space:nowrap;flex:0 0 auto;}
   .lq-ans>span+span{white-space:normal;flex:1 1 auto;min-width:0;overflow-wrap:anywhere;font-size:14.5px;}
   @media(max-width:520px){.lq-ans{flex-wrap:wrap;row-gap:4px;} .lq-ans>span+span{flex-basis:100%;}}
+  .explanation-text,.lq-ex,.qt-x{max-height:min(62vh,560px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.28) transparent;}
+  .explanation-text .katex-display,.lq-ex .katex-display,.qt-x .katex-display{overflow-x:auto;overflow-y:hidden;padding:2px 0;}
   .lq-ex{border-left:3px solid #fff;padding:12px 16px;background:#0e0e10;border-radius:4px 12px 12px 4px;color:var(--text);font-size:14.5px;line-height:1.7;white-space:pre-line;}
   .lq-act{margin-top:14px;} .lq-act .dbtn{padding:8px 16px;font-size:13px;}
   .lt{display:flex;align-items:center;gap:16px;padding:16px 18px;background:var(--bg2);border:1px solid var(--border);border-radius:16px;margin-bottom:10px;}
@@ -1535,7 +1537,7 @@ ST = S0 * np.<span class="f">exp</span>((mu - <span class="n">0.5</span>*sigma**
       </div>
       <div class="lb-bars">
         <div class="lib-seg" id="lb-tabs"><button data-t="week" class="on">Semaine</button><button data-t="all">Cumul&#233;</button><button data-t="daily">D&#233;fi du jour</button></div>
-        <div class="lib-seg" id="lb-cats"><button data-c="" class="on">Toutes</button><button data-c="macroeconomie">Macro</button><button data-c="finance-de-marche">March&#233;</button><button data-c="quantitatif">Quant</button><button data-c="python">Python</button><button data-c="brainteaser">Brain</button></div>
+        <div class="lib-seg" id="lb-cats"><button data-c="" class="on">Toutes</button><button data-c="macroeconomie">Macro</button><button data-c="finance-de-marche">March&#233;</button><button data-c="quantitatif">Quant</button><button data-c="informatique">Informatique</button><button data-c="brainteaser">Brain</button></div>
       </div>
       <div class="lb-me" id="lb-me"></div>
       <div id="lb-body"><div class="lb-empty">Chargement&#8230;</div></div>
@@ -1579,7 +1581,7 @@ ST = S0 * np.<span class="f">exp</span>((mu - <span class="n">0.5</span>*sigma**
         <form class="ad-form ct-form" id="ct-qform" onsubmit="ctSendQuestion(event)">
           <div class="ad-card"><h3>Classement</h3>
             <div class="ad-row">
-              <label class="ad-f"><span>Cat&#233;gorie</span><select class="ad-in" id="ct-cat"><option value="">— Choisir —</option><option value="macroeconomie">Macroéconomie</option><option value="finance-de-marche">Finance de marché</option><option value="quantitatif">Quantitatif</option><option value="brainteaser">Brain Teasers</option><option value="python">Python Finance</option></select></label>
+              <label class="ad-f"><span>Cat&#233;gorie</span><select class="ad-in" id="ct-cat"><option value="">— Choisir —</option><option value="macroeconomie">Macroéconomie</option><option value="finance-de-marche">Finance de marché</option><option value="quantitatif">Quantitatif</option><option value="brainteaser">Brain Teasers</option><option value="informatique">Informatique</option></select></label>
               <label class="ad-f"><span>Th&#232;me <em>ex. options, taux&#8230;</em></span><input class="ad-in" id="ct-theme" maxlength="60" list="ct-themes" autocomplete="off"><datalist id="ct-themes"></datalist></label>
             </div>
             <div class="ad-row">
@@ -1630,7 +1632,7 @@ ST = S0 * np.<span class="f">exp</span>((mu - <span class="n">0.5</span>*sigma**
           <form class="ad-form" id="adm-form" onsubmit="adminSubmit(event)">
             <div class="ad-card"><h3>Classement</h3>
               <div class="ad-row">
-                <label class="ad-f"><span>Cat&#233;gorie</span><select class="ad-in" id="adm-cat"><option value="">— Choisir —</option><option value="macroeconomie">Macroéconomie</option><option value="finance-de-marche">Finance de marché</option><option value="quantitatif">Quantitatif</option><option value="brainteaser">Brain Teasers</option><option value="python">Python Finance</option></select></label>
+                <label class="ad-f"><span>Cat&#233;gorie</span><select class="ad-in" id="adm-cat"><option value="">— Choisir —</option><option value="macroeconomie">Macroéconomie</option><option value="finance-de-marche">Finance de marché</option><option value="quantitatif">Quantitatif</option><option value="brainteaser">Brain Teasers</option><option value="informatique">Informatique</option></select></label>
                 <div class="ad-f"><span>Th&#232;me</span><div class="chips-in" id="chips-theme" data-k="theme"><input placeholder="Choisir ou cr&#233;er&#8230;" role="combobox" aria-expanded="false" autocomplete="off"><div class="cb-menu"></div></div></div>
               </div>
               <div class="ad-row">
@@ -1712,7 +1714,8 @@ const CAT_SLUG_MAP = {
   'macroeconomie': 'macro',
   'quantitatif': 'quant',
   'brainteaser': 'brain',
-  'python': 'python'
+  'python': 'python',
+  'informatique': 'python'
 };
 
 async function rpc(name,args){
@@ -2095,7 +2098,7 @@ window.onload = checkSession;
 
 // ════════════ STATE ════════════
 let state = {category:null,timer:30,level:'mixte',cfg:null,questions:[],current:0,score:0,xp:0,answers:[],timings:[],timerInterval:null,timeLeft:30,startTime:null};
-const CAT_META = {macro:{label:'MACRO',badgeClass:'badge-macro'},market:{label:'MARCHÉ',badgeClass:'badge-market'},python:{label:'PYTHON',badgeClass:'badge-python'},quant:{label:'QUANT',badgeClass:'badge-quant'},brain:{label:'BRAIN TEASER',badgeClass:'badge-brain'}};
+const CAT_META = {macro:{label:'MACRO',badgeClass:'badge-macro'},market:{label:'MARCHÉ',badgeClass:'badge-market'},python:{label:'INFORMATIQUE',badgeClass:'badge-python'},quant:{label:'QUANT',badgeClass:'badge-quant'},brain:{label:'BRAIN TEASER',badgeClass:'badge-brain'}};
 
 // ════════════ DATETIME ════════════
 function updateDateTime(){const t=new Date().toLocaleDateString('fr-FR')+' — '+new Date().toLocaleTimeString('fr-FR');document.getElementById('datetime-login').textContent=t;document.getElementById('datetime-app').textContent=t;}
@@ -2155,7 +2158,7 @@ function updateUserUI() {
 function updateCatCounts(){ if(typeof renderQuizSetup==='function'&&document.getElementById('qz-cats')) renderQuizSetup(); }
 
 // ════════════ BIBLIOTHÈQUE ════════════
-const LIB_CATS=[['macro','Macroéconomie','MC'],['market','Finance de marché','MK'],['quant','Quantitatif','QT'],['python','Python Finance','PY'],['brain','Brain Teasers','BR']];
+const LIB_CATS=[['macro','Macroéconomie','MC'],['market','Finance de marché','MK'],['quant','Quantitatif','QT'],['python','Informatique','IN'],['brain','Brain Teasers','BR']];
 const LIB_GROUPS=[['cat','Catégorie'],['theme','Thème'],['company','Entreprise'],['job','Métier'],['desk','Desk'],['diff','Difficulté'],['access','Accès'],['status','Statut']];
 const LIB_DIFF={1:'Facile',2:'Moyen',3:'Difficile',4:'Très difficile',5:'Expert'};
 const LIB_ACC={free:'Gratuites',premium:'Premium'};
@@ -2760,8 +2763,8 @@ function rtCheck(s){   // erreurs de syntaxe LaTeX (liste de messages)
 const ADM_JOBS=['Quant','Structuration','Trading','Sales','Risk','Recherche','Gestion'];
 const ADM_COMPANIES=['BNP Paribas','Société Générale','Natixis','Crédit Agricole CIB','QRT','Brevan Howard','Schonfeld','Goldman Sachs','JP Morgan','Morgan Stanley','Citi','Jane Street','Citadel','HSBC','Barclays','UBS','Deutsche Bank'];
 const ADM_DESKS=['EQD','Vol','Repo','Swaps / Taux','Inflation','Crédit','FX','Commodities','Flow','Exotiques','XVA'];
-const ADM_CATS={'macroeconomie':'Macroéconomie','finance-de-marche':'Finance de marché','quantitatif':'Quantitatif','brainteaser':'Brain Teasers','python':'Python Finance'};
-const ADM_ALIAS={macro:'macroeconomie',macroeconomie:'macroeconomie',market:'finance-de-marche','finance-de-marche':'finance-de-marche',finance:'finance-de-marche',quant:'quantitatif',quantitatif:'quantitatif',quantitative:'quantitatif','quant-finance':'quantitatif',brain:'brainteaser',brainteaser:'brainteaser','brain-teasers':'brainteaser',brainteasers:'brainteaser',python:'python'};
+const ADM_CATS={'macroeconomie':'Macroéconomie','finance-de-marche':'Finance de marché','quantitatif':'Quantitatif','brainteaser':'Brain Teasers','informatique':'Informatique'};
+const ADM_ALIAS={macro:'macroeconomie',macroeconomie:'macroeconomie',market:'finance-de-marche','finance-de-marche':'finance-de-marche',finance:'finance-de-marche',quant:'quantitatif',quantitatif:'quantitatif',quantitative:'quantitatif','quant-finance':'quantitatif',brain:'brainteaser',brainteaser:'brainteaser','brain-teasers':'brainteaser',brainteasers:'brainteaser',python:'informatique',informatique:'informatique'};
 const admCatSlug=v=>ADM_ALIAS[libSlug(v||'')]||'';
 const SNIPS=[['$x$','$|$'],['$$x$$','$$\n|\n$$'],['a/b','\\frac{|}{}'],['√','\\sqrt{|}'],['Σ','\\sum_{i=1}^{n} |'],['∫','\\int_{a}^{b} | \\, dx'],['σ','\\sigma'],['Δ','\\Delta'],['∂','\\partial'],['N(d₁)','N(d_1)'],['E[ ]','\\mathbb{E}[|]'],['P( )','\\mathbb{P}(|)']];
 let admKind='mcq',admNm='abs';
@@ -4757,7 +4760,7 @@ W.qotd={t:'Question du jour',f:'ar',w:4,h:5,mw:3,mh:4,nodata:1,d:'Une question c
       :(q.choices||[]).map((c,i)=>`<button class="dbtn qt-ch" data-qa="${i}"><b>${'ABCDEF'[i]||i+1}</b><span>${rt(c.text)}</span></button>`).join('');
     return box(head+body+(QOD.msg?`<div class="qt-v ko" style="font-size:13px">${libEsc(QOD.msg)}</div>`:''));}};
 W['quiz-shortcut']={t:'S\'entraîner',f:'ar',w:4,h:2,mw:3,mh:2,nodata:1,d:'Raccourci vers le quiz.',r:()=>`<div class="shortcut"><p>Prépare tes entretiens : 4 catégories, 3 niveaux, chrono au choix.</p><div><button class="dbtn solid" onclick="showNav('welcome')">Lancer un quiz &rarr;</button></div></div>`};
-W.progress={t:'Ma progression',f:'ar',w:4,h:3,mw:3,mh:2,nodata:1,d:'Questions complétées par catégorie.',r:()=>{const C=[['market','Finance de marché','#ff8a3d'],['macro','Macroéconomie','#4d9bff'],['quant','Quantitatif','#ff6bb5'],['python','Python Finance','#2ee88f'],['brain','Brain Teasers','#b07cff']];return `<div class="rows">${C.map(([k,n,col])=>{const q=(typeof QUESTIONS!=='undefined'&&QUESTIONS[k])||[];const d=q.filter(x=>typeof userProgress!=='undefined'&&userProgress[x.id]?.seen).length;const p=q.length?Math.round(d/q.length*100):0;return `<div class="row" style="grid-template-columns:1fr 90px auto"><span class="nm">${n}</span><span class="bar"><i style="width:${p}%;background:${col}"></i></span><span>${d}/${q.length}</span></div>`;}).join('')}</div>`;}};
+W.progress={t:'Ma progression',f:'ar',w:4,h:3,mw:3,mh:2,nodata:1,d:'Questions complétées par catégorie.',r:()=>{const C=[['market','Finance de marché','#ff8a3d'],['macro','Macroéconomie','#4d9bff'],['quant','Quantitatif','#ff6bb5'],['python','Informatique','#2ee88f'],['brain','Brain Teasers','#b07cff']];return `<div class="rows">${C.map(([k,n,col])=>{const q=(typeof QUESTIONS!=='undefined'&&QUESTIONS[k])||[];const d=q.filter(x=>typeof userProgress!=='undefined'&&userProgress[x.id]?.seen).length;const p=q.length?Math.round(d/q.length*100):0;return `<div class="row" style="grid-template-columns:1fr 90px auto"><span class="nm">${n}</span><span class="bar"><i style="width:${p}%;background:${col}"></i></span><span>${d}/${q.length}</span></div>`;}).join('')}</div>`;}};
 // ── Crypto ──
 const cxList=()=>Object.keys(S).filter(k=>k.startsWith('CX.')&&S[k].listed).sort((a,b)=>((S[a].fund||{}).rank||999)-((S[b].fund||{}).rank||999));
 const bn=v=>v==null?'—':v>=1000?fr(v/1000,2)+' T$':fr(v,v<10?2:1)+' Md$';

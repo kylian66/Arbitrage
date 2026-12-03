@@ -156,7 +156,7 @@ insert into public.quizz_engine_category (name, slug) values
   ('Macroéconomie','macroeconomie'),
   ('Quantitatif','quantitatif'),
   ('Brainteaser','brainteaser'),
-  ('Python','python');
+  ('Informatique','informatique');
 
 -- Pour se donner les droits admin (après création de son compte) :
 --   update public.profiles set plan = 'admin' where id = (select id from auth.users where email = 'TON_EMAIL');
