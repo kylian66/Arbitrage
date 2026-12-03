@@ -1987,7 +1987,7 @@ async function finishLogin() {
 
 // Compteur de la landing : nombre arrondi par le serveur (RPC landing_question_count) ; repli = valeur écrite dans le HTML
 async function loadLandingCount(){try{const n=await rpc('landing_question_count');if(Number.isFinite(n)&&n>=10)document.getElementById('lp-qcount').textContent=n.toLocaleString('fr-FR')+'+';}catch(e){}}
-loadLandingCount();
+setTimeout(loadLandingCount,0);   // après l'exécution complète du script (SB_URL est défini plus bas)
 async function checkSession() {
   // Détection du lien de réinitialisation de mot de passe (token dans le hash de l'URL)
   const hash = window.location.hash;
