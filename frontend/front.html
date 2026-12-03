@@ -3430,6 +3430,7 @@ const AV_X={
   yeti:'<path d="M12 1.800c5.500 0 9.500 4 9.500 10.200s-4 10.200-9.500 10.200S2.500 18.200 2.500 12 6.500 1.800 12 1.800z"/><path d="M6.800 10.500h10.400v6.200c0 2.200-2.300 3.500-5.200 3.500s-5.200-1.300-5.200-3.500z" fill="#0b0b0e" stroke="none"/><circle cx="9.800" cy="13" r="1.100" stroke="none"/><circle cx="14.200" cy="13" r="1.100" stroke="none"/><path d="M9.800 17h4.400" stroke-width="1.400" fill="none"/>',
   coffee:'<path d="M4 8h13v6a5 5 0 01-5 5H9a5 5 0 01-5-5z"/><path d="M17 10h1.500a2.500 2.500 0 010 5H17" fill="none" stroke-width="2"/><path d="M8 2.500c-1 1 1 2 0 3.500M12 2.500c-1 1 1 2 0 3.500" fill="none" stroke-width="1.600"/>',
   monkey:'<circle cx="4.500" cy="12" r="2.600"/><circle cx="19.500" cy="12" r="2.600"/><circle cx="12" cy="11" r="8"/><ellipse cx="12" cy="14.500" rx="4.500" ry="3.500" fill="#0b0b0e" stroke="none"/><circle cx="9.500" cy="9.500" r="1.200" fill="#0b0b0e" stroke="none"/><circle cx="14.500" cy="9.500" r="1.200" fill="#0b0b0e" stroke="none"/><path d="M10 15.500q2 1.500 4 0" fill="none" stroke="#fff" stroke-width="1.200"/>',
+  admin:'<path d="M7 7.500l2.500 2L12 4.500l2.500 5L17 7.500l-.9 3H7.900z"/><circle cx="12" cy="15.500" r="6.200"/><rect x="7.300" y="13" width="4" height="2.800" rx="1" fill="#0b0b0e" stroke="none"/><rect x="12.700" y="13" width="4" height="2.800" rx="1" fill="#0b0b0e" stroke="none"/><path d="M11.300 14.400h1.400" stroke="#0b0b0e" stroke-width="1.100" fill="none"/><path d="M9.600 18.300q2.400 2 4.800 0" fill="none" stroke="#0b0b0e" stroke-width="1.300"/>',
   galaxy:'<circle cx="12" cy="12" r="4.200"/><ellipse cx="12" cy="12" rx="10.500" ry="3.800" transform="rotate(-25 12 12)" fill="none" stroke-width="1.700"/><circle cx="4.500" cy="5" r=".9"/><circle cx="19.500" cy="19" r=".9"/><circle cx="19" cy="5" r=".6"/>'
 };
 const AVATARS=[   // [id, nom, rareté, XP minimum (= seuil de grade), [dégradé]]
@@ -3440,10 +3441,12 @@ const AVATARS=[   // [id, nom, rareté, XP minimum (= seuil de grade), [dégrad�
   ['panther','Panthère du bonus','e',1300,['#8f5cff','#ff4fd8']],['dragon','Dragon des levées de fonds','e',1300,['#ff5468','#8f5cff']],['robot','Algo qui ne dort jamais','e',1300,['#4de1ff','#b07cff']],
   ['phoenix','Phénix après le krach','e',2200,['#ff8a3d','#ff4fd8']],['unicorn','Licorne à 1 Md€','e',2200,['#ff4fd8','#4de1ff']],['yeti','Yéti du bonus (introuvable)','e',2200,['#8fd3ff','#b07cff']],['monkey','Singe pricer','e',2200,['#a8743f','#ffb020']],
   ['crown','Roi du carry','l',3500,['#ffd166','#ff8a3d']],['galaxy','Galaxie des hedge funds','l',3500,['#6f7cff','#ff4fd8']],
-  ['trophy','Trophée du meilleur deal','l',5000,['#ffe08a','#ffa51f']]
+  ['trophy','Trophée du meilleur deal','l',5000,['#ffe08a','#ffa51f']],
+  ['admin','Sudo (il a les clés)','l',0,['#ff4fd8','#4de1ff']]   // secret : réservé au plan admin
 ];
 const AV_RAR={c:'Commun',r:'Rare',e:'Épique',l:'Légendaire'};
-const avOpen=a=>(gami.xp_total||0)>=a[3];
+const avOpen=a=>a[0]==='admin'?currentUser?.plan==='admin':(gami.xp_total||0)>=a[3];
+const avList=()=>AVATARS.filter(a=>a[0]!=='admin'||currentUser?.plan==='admin');   // l'avatar admin reste invisible pour les autres
 const avGrade=a=>{let n=GRADES[0][0];GRADES.forEach(g=>{if(a[3]>=g[1])n=g[0];});return n;};
 const avDef=id=>AVATARS.find(a=>a[0]===id);
 const avRar=id=>avDef(id)?.[2]||'';
@@ -3471,14 +3474,14 @@ function renderProfile(){
   profLists();profPreview();
 }
 function profNext(){
-  const nx=AVATARS.filter(a=>!avOpen(a)).sort((a,b)=>a[3]-b[3])[0],el=document.getElementById('pf-nx');if(!el)return;
+  const nx=avList().filter(a=>!avOpen(a)).sort((a,b)=>a[3]-b[3])[0],el=document.getElementById('pf-nx');if(!el)return;
   el.innerHTML=nx?`Prochains avatars au grade <b>${libEsc(avGrade(nx))}</b> : encore ${nx[3]-(gami.xp_total||0)} XP.`:'Tous les avatars sont débloqués.';
 }
 function profLists(){profNext();
   const ini=((pf.first||'?')[0]+(pf.last?pf.last[0]:'')).toUpperCase();
-  const nOpen=AVATARS.filter(avOpen).length;
-  document.getElementById('pf-avc').textContent=nOpen+' / '+AVATARS.length+' débloqués';
-  document.getElementById('pf-av').innerHTML=`<button type="button" data-a="" class="${pf.avatar?'':'on'}" title="Initiales">${avDisc('',(pf.first+' '+pf.last).trim(),'')}</button>`+AVATARS.map(a=>{const o=avOpen(a);return `<button type="button" data-a="${a[0]}" class="${pf.avatar===a[0]?'on':''}${o?'':' lock'}" title="${libEsc(a[1])} · ${AV_RAR[a[2]]}${o?'':' · grade '+libEsc(avGrade(a))}">${avDisc(a[0],'','')}${o?'':'<i>'+LOCK_SVG+'</i>'}</button>`;}).join('');
+  const nOpen=avList().filter(avOpen).length;
+  document.getElementById('pf-avc').textContent=nOpen+' / '+avList().length+' débloqués';
+  document.getElementById('pf-av').innerHTML=`<button type="button" data-a="" class="${pf.avatar?'':'on'}" title="Initiales">${avDisc('',(pf.first+' '+pf.last).trim(),'')}</button>`+avList().map(a=>{const o=avOpen(a);return `<button type="button" data-a="${a[0]}" class="${pf.avatar===a[0]?'on':''}${o?'':' lock'}" title="${libEsc(a[1])} · ${AV_RAR[a[2]]}${o?'':' · grade '+libEsc(avGrade(a))}">${avDisc(a[0],'','')}${o?'':'<i>'+LOCK_SVG+'</i>'}</button>`;}).join('');
   const on=badgeSet();badgeDefs();
   const mine=BADGES.filter(b=>on.has(b[0]));
   document.getElementById('pf-bd').innerHTML=`<button type="button" data-b="" class="${pf.badge?'':'on'}"><span class="pf-none">∅</span>Aucun</button>`+mine.map(b=>`<button type="button" data-b="${b[0]}" class="${pf.badge===b[0]?'on':''}" title="${libEsc(b[2])}">${badgeSVG(b,true)}<span>${libEsc(b[1])}</span></button>`).join('');
