@@ -3315,7 +3315,7 @@ function badgeCtx(){
   const cats=new Set(libAll().filter(q=>userProgress[q.id]).map(q=>q.cat));
   return {mastered:gami.mastered||0,answered:gami.answered||ps.length,streak:gami.streak||0,xp:gami.xp_total||0,grade:gradeOf(gami.xp_total).i,
     themesDone:[...themes.values()].filter(t=>t.n>=3&&t.ok===t.n).length,fixed:ps.filter(([,p])=>p.attempts>1&&p.correct).length,cats:cats.size,
-    hard:x.hard||0,night:!!x.night,weekend:!!x.weekend,run:x.best_run||0,marathon:x.marathon||0,dAny:!!x.daily_any,dPerf:!!x.daily_perfect,contrib:x.contrib||0,
+    hard:x.hard||0,night:!!x.night,weekend:!!x.weekend,run:x.best_run||0,marathon:x.marathon||0,dAny:!!x.daily_any,dPerf:!!x.daily_perfect,contrib:x.contrib||0,admin:currentUser?.plan==='admin',
     podium:localStorage.getItem('arb_podium_'+(currentUser?.email||''))==='1'};
 }
 // [id, nom, description, test, rareté (c/r/e/s), glyphe, indice (secrets)]
@@ -3345,6 +3345,7 @@ const BADGES=[
   ['run10','Sans faute','10 bonnes réponses d’affilée',c=>c.run>=10,'s','gem','Une série parfaite…'],
   ['marathon','Marathon','30 réponses en une seule journée',c=>c.marathon>=30,'s','bolt','Un effort hors du commun…'],
   ['author','Contributeur','Fais accepter une question par les admins',c=>c.contrib>=1,'s','bulb','Les meilleures questions viennent des joueurs…'],
+  ['admin','Admin','Fais partie de l’équipe d’administration',c=>c.admin,'s','key','Réservé à ceux qui tiennent les clés…'],
   ['collect','Collectionneur','Débloque 15 blasons',c=>c.badges>=15,'s','key','Le vrai joueur les veut tous…']
 ];
 const BADGE_GLYPH={
