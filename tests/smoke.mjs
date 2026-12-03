@@ -294,6 +294,7 @@ await page.waitForFunction(() => /importée/.test(document.getElementById('im-re
 check('import réussi : zone de texte vidée', await page.evaluate(() => document.getElementById('im-text').value === ''));
 check('import réussi : aperçu vidé, confirmation affichée', await page.evaluate(() => !document.querySelector('#im-result .im-tbl') && /1 question importée/.test(document.getElementById('im-result').textContent)));
 check('import réussi : question envoyée', await page.evaluate(() => (window.__writes || []).some(w => w[0] === 'POST' && w[1].startsWith('quizz_engine_question'))));
+check('landing : compteur de questions arrondi par le serveur', await page.evaluate(async () => { await loadLandingCount(); return document.getElementById('lp-qcount').textContent; }) === '180+');
 check('aucune erreur JS', errors.length === 0, errors.join(' | '));
 await browser.close(); srv.close();
 const bad = results.filter(x => !x).length; console.log(`\n${bad} échec(s) sur ${results.length}`); process.exit(bad ? 1 : 0);
