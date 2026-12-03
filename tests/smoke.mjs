@@ -282,6 +282,18 @@ check('ETF crypto : cours affiché', /iShares Bitcoin Trust/.test(oc.e) && /34,1
 await page.click('.wd[data-type="btc-network"] [data-open="CXN.HASH"]'); await page.waitForTimeout(700);
 check('on-chain : clic sur le hashrate ouvre la fiche', await page.evaluate(() => !!document.querySelector('#dash-detail:not([hidden]) .dd-panel')));
 await page.click('#dd-close'); await page.waitForTimeout(200);
+// Import en masse : vider l'aperçu quand on efface le texte, tout vider après un import réussi
+await page.evaluate(() => { showNav('admin'); admTab('import'); window.__writes = []; });
+const IMP_CSV = 'category;theme;title;difficulty;is_premium;text;explanation;choice_1;is_correct_1;choice_2;is_correct_2;choice_3;is_correct_3;choice_4;is_correct_4\nfinance-de-marche;options;Test import;2;false;Quel est $1+1$ ?;Car $1+1=2$.;2;true;3;false;4;false;5;false';
+await page.fill('#im-text', IMP_CSV); await page.click('#ad-import .lib-go'); await page.waitForSelector('#im-run', { timeout: 5000 });
+check('import : aperçu affiché après analyse', await page.evaluate(() => !!document.querySelector('#im-result .im-tbl')));
+await page.fill('#im-text', ''); await page.waitForTimeout(150);
+check('import : texte effacé = aperçu retiré', await page.evaluate(() => document.getElementById('im-result').innerHTML.trim() === '' && !document.getElementById('im-run')));
+await page.fill('#im-text', IMP_CSV); await page.click('#ad-import .lib-go'); await page.waitForSelector('#im-run'); await page.click('#im-run');
+await page.waitForFunction(() => /importée/.test(document.getElementById('im-result').textContent), null, { timeout: 8000 });
+check('import réussi : zone de texte vidée', await page.evaluate(() => document.getElementById('im-text').value === ''));
+check('import réussi : aperçu vidé, confirmation affichée', await page.evaluate(() => !document.querySelector('#im-result .im-tbl') && /1 question importée/.test(document.getElementById('im-result').textContent)));
+check('import réussi : question envoyée', await page.evaluate(() => (window.__writes || []).some(w => w[0] === 'POST' && w[1].startsWith('quizz_engine_question'))));
 check('aucune erreur JS', errors.length === 0, errors.join(' | '));
 await browser.close(); srv.close();
 const bad = results.filter(x => !x).length; console.log(`\n${bad} échec(s) sur ${results.length}`); process.exit(bad ? 1 : 0);

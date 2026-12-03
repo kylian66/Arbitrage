@@ -3188,6 +3188,8 @@ function admInsert(tpl){
 
 // ── Import en masse ──
 let imp={rows:[],sel:-1,errOnly:false};
+// Vide la zone de texte et l'aperçu (html = message à laisser à la place, ex. confirmation d'import)
+function importClear(html){imp={rows:[],sel:-1,errOnly:false};$a('im-text').value='';$a('im-result').innerHTML=html||'';}
 function csvParse(text,delim){
   const rows=[];let row=[],cell='',q=false;
   for(let i=0;i<text.length;i++){
@@ -3242,6 +3244,8 @@ function importParse(text){
   return {rows:out};
 }
 async function importAnalyze(){
+  if(imp.busy)return;
+  if(!$a('im-text').value.trim()){importClear();return;}
   const res=importParse($a('im-text').value);
   if(res.fatal){$a('im-result').innerHTML=`<div class="ad-msg err" style="display:block;margin-top:16px">${libEsc(res.fatal)}</div>`;imp.rows=[];return;}
   imp={rows:res.rows,sel:-1,errOnly:false};
@@ -3262,7 +3266,7 @@ function importRender(){
 }
 async function importRun(){
   const rows=imp.rows.filter(r=>r.status==='ok');if(!rows.length)return;
-  const btn=$a('im-run'),prog=$a('im-prog'),msg=$a('im-msg');btn.disabled=true;prog.style.display='block';msg.className='ad-msg';
+  imp.busy=true;const btn=$a('im-run'),prog=$a('im-prog'),msg=$a('im-msg');btn.disabled=true;prog.style.display='block';msg.className='ad-msg';
   let done=0;const failed=[];
   for(let k=0;k<rows.length;k+=50){
     const chunk=rows.slice(k,k+50),ids=[];
@@ -3280,9 +3284,11 @@ async function importRun(){
     }catch(e){failed.push(`lignes ${chunk[0].line}-${chunk[chunk.length-1].line} : ${e.message}`);}
     prog.firstElementChild.style.width=Math.round((k+chunk.length)/rows.length*100)+'%';
   }
-  await loadQuestions();updateCatCounts();
-  msg.className='ad-msg '+(failed.length?'err':'ok');
-  msg.innerHTML=`${done} question${done>1?'s':''} importée${done>1?'s':''}.`+(failed.length?'<br>Paquets en échec (annulés) :<br>'+failed.map(libEsc).join('<br>'):'');
+  try{await loadQuestions();updateCatCounts();}finally{imp.busy=false;}
+  const txt=`${done} question${done>1?'s':''} importée${done>1?'s':''}.`;
+  if(!failed.length){importClear(`<div class="ad-msg ok" role="status" style="display:block;margin-top:16px">${txt}</div>`);return;}   // succès : zone de texte et aperçu vidés
+  msg.className='ad-msg err';   // échec partiel : on garde texte et aperçu pour corriger et relancer
+  msg.innerHTML=txt+'<br>Paquets en échec (annulés) :<br>'+failed.map(libEsc).join('<br>');
   btn.textContent='Terminé';
 }
 function importTemplate(){
@@ -3293,6 +3299,7 @@ function importTemplate(){
   const csv='\uFEFF'+rows.map(r=>r.map(c=>/[;"\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c).join(';')).join('\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='modele_questions.csv';document.body.appendChild(a);a.click();a.remove();
 }
+$a('im-text').addEventListener('input',()=>{if(!$a('im-text').value.trim()&&!imp.busy)importClear();});   // texte effacé = aperçu retiré
 document.getElementById('im-file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{$a('im-text').value=String(r.result);importAnalyze();};r.readAsText(f,'utf-8');e.target.value='';});
 
 // ════════════ Grades, succès, défi du jour, classement ════════════
