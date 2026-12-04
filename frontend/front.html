@@ -383,7 +383,7 @@
   .dseg button.on{background:#fff;color:#000;}
   .dbtn{padding:10px 18px;border-radius:999px;border:1px solid var(--border2);background:transparent;color:#fff;font-family:var(--font);font-size:14px;font-weight:600;cursor:pointer;transition:all .2s;}
   .dbtn:hover{border-color:#fff;}
-  .dbtn.solid{background:#fff;color:#000;border-color:#fff;}
+  .dbtn.mg-del{border-color:rgba(255,84,104,.5);color:var(--red);} .dbtn.mg-del:hover,.dbtn.mg-del.arm{border-color:var(--red);background:rgba(255,84,104,.14);} .dbtn.solid{background:#fff;color:#000;border-color:#fff;}
   .dbtn.solid:hover{background:transparent;color:#fff;}
   .dbtn.ghost{border-color:transparent;color:var(--text2);}
   .dbtn:disabled{opacity:.4;cursor:not-allowed;}
@@ -629,7 +629,7 @@
   .main.lib{max-width:1360px;}
   .lib-title{font-size:clamp(32px,4.4vw,52px);font-weight:600;letter-spacing:-.03em;line-height:1.05;color:#fff;margin-bottom:12px;}
   .lib-sub{font-size:17px;color:var(--text2);max-width:640px;line-height:1.6;}
-  .lib-cats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:26px 0 28px;}
+  .lib-cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin:26px 0 28px;}
   .lib-cat{display:flex;align-items:center;gap:14px;padding:16px;background:var(--bg2);border:1px solid var(--border);border-radius:16px;cursor:pointer;text-align:left;font-family:var(--font);color:var(--text);transition:border-color .2s,box-shadow .2s;}
   .lib-cat:hover{border-color:var(--border2);}
   .lib-cat.on{border-color:var(--cat-color);box-shadow:0 0 0 1px var(--cat-color);}
@@ -747,7 +747,7 @@
   .chips-in .lib-chip{padding:3px 9px;}
   .adm-note{font-size:12.5px;color:var(--text3);line-height:1.5;}
   @media(max-width:900px){
-    .lib-layout{grid-template-columns:1fr;} .lib-cats{grid-template-columns:repeat(2,1fr);} .lib-fbtn{display:inline-flex;}
+    .lib-layout{grid-template-columns:1fr;} .lib-fbtn{display:inline-flex;}
     .lib-side{position:fixed;top:12px;right:12px;bottom:12px;max-height:none;width:min(380px,calc(100% - 24px));z-index:75;box-shadow:0 30px 80px rgba(0,0,0,.65);transform:translateX(calc(100% + 24px));visibility:hidden;transition:transform .35s cubic-bezier(.2,.7,.2,1),visibility 0s .35s;border-radius:20px;border-color:var(--border2);}
     .lib-side.open{transform:none;visibility:visible;transition:transform .35s cubic-bezier(.2,.7,.2,1);}
     .lib-side-top,.lib-side-done{display:flex;justify-content:center;} .lib-side-top{justify-content:space-between;}
@@ -766,7 +766,7 @@
   .lib-cat{position:relative;overflow:hidden;}
   .lib-cat::before{content:'';position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(rgba(255,255,255,.11) 1px,transparent 1.3px);background-size:9px 9px;-webkit-mask-image:linear-gradient(100deg,transparent 40%,#000);mask-image:linear-gradient(100deg,transparent 40%,#000);}
   .lib-cat>*{position:relative;}
-  .lib-cat .big{font-family:var(--dots);font-weight:800;font-size:34px;line-height:1;align-self:flex-start;background:linear-gradient(135deg,var(--cat-a),var(--cat-b));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;}
+  .lib-cat>div{overflow-wrap:anywhere;} .lib-cat .big{flex:none;font-family:var(--dots);font-weight:800;font-size:34px;line-height:1;align-self:flex-start;background:linear-gradient(135deg,var(--cat-a),var(--cat-b));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;}
   .lq-new::before{content:'';display:inline-block;width:9px;height:9px;margin-right:5px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23000' d='M12 0C12.8 7.2 16.8 11.2 24 12 16.8 12.8 12.8 16.8 12 24 11.2 16.8 7.2 12.8 0 12 7.2 11.2 11.2 7.2 12 0Z'/%3E%3C/svg%3E") center/contain no-repeat;}
   .lib-empty .kk{display:block;font-family:var(--mono);color:#a48bff;font-size:15px;margin-bottom:6px;} .lib-empty .kk b{color:#fff;font-weight:500;}
   .lib-empty .spark{position:static;display:block;margin:0 auto 14px;width:32px;height:32px;}
@@ -853,7 +853,7 @@
   .pd.empty{opacity:.45;border-style:dashed;} .pd.empty .n{-webkit-text-fill-color:var(--text3);background:none;color:var(--text3);}
   #lb-body{transition:opacity .15s;} #lb-body.lb-busy{opacity:.45;pointer-events:none;}
   .lb-bdf{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:2px 0 14px;} .lb-bdf button{border:1px solid var(--border-mid);background:none;color:var(--text2);font:inherit;font-size:13px;padding:5px 13px;border-radius:999px;cursor:pointer;} .lb-bdf button.on{background:#fff;color:#000;border-color:#fff;} .bd-count{font-size:13.5px;color:var(--text3);margin-right:10px;} .bd-count b{font-family:var(--dots);font-weight:800;font-size:22px;color:#fff;}
-  .lb-badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;}
+  .lb-badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;}
   .bd{position:relative;display:flex;gap:14px;align-items:center;padding:14px 16px;background:var(--bg2);border:1px solid var(--border);border-radius:16px;transition:transform .2s,border-color .2s;} .bd:hover{transform:translateY(-2px);border-color:var(--border2);} .bd.off{border-style:dashed;} .bd.off b,.bd.off span{opacity:.6}
   .bd.r-e{border-color:rgba(176,124,255,.4);} .bd.r-s{border-color:rgba(255,170,60,.45);background:linear-gradient(135deg,rgba(255,170,60,.07),var(--bg2));}
   .bdg{flex-shrink:0;width:46px;height:54px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45));} .bd.r-e .bdg{filter:drop-shadow(0 0 10px rgba(176,124,255,.5));} .bd.r-s .bdg{filter:drop-shadow(0 0 10px rgba(255,170,60,.55));} .bd.off .bdg{filter:none}
@@ -1630,7 +1630,7 @@ ST = S0 * np.<span class="f">exp</span>((mu - <span class="n">0.5</span>*sigma**
 
       <section id="mg-edit">
         <div class="mg-find"><input class="lb-search" id="adm-search" type="text" placeholder="Modifier une question existante : titre, &#233;nonc&#233;, th&#232;me&#8230;" oninput="adminSearch(this.value)" autocomplete="off"><div class="adm-results" id="adm-results"></div></div>
-        <div class="mg-banner" id="adm-edit-banner"><span id="adm-edit-label"></span><span><button type="button" class="lib-link" id="adm-back" style="display:none" onclick="adminBack()">&#8592; Retour &#224; la Biblioth&#232;que</button><button type="button" class="dbtn" onclick="admCancel()">Annuler la modification</button></span><div id="adm-prop-extra" style="flex-basis:100%"></div></div>
+        <div class="mg-banner" id="adm-edit-banner"><span id="adm-edit-label"></span><span><button type="button" class="lib-link" id="adm-back" style="display:none" onclick="adminBack()">&#8592; Retour &#224; la Biblioth&#232;que</button><button type="button" class="dbtn" onclick="admCancel()">Annuler la modification</button><button type="button" class="dbtn mg-del" id="adm-del" onclick="admDelete()" style="display:none">Supprimer la question</button></span><div id="adm-prop-extra" style="flex-basis:100%"></div></div>
         <div class="mg-cols">
           <form class="mg-form" id="adm-form" onsubmit="adminSubmit(event)">
             <div class="mg-card"><h3>Classement</h3>
@@ -3005,7 +3005,7 @@ function adminBack(){const o=admOrigin;admOrigin=null;showNav(o==='library'?'lib
 function adminNew(){
   admQotd=null;admEditingId=null;admCorrect=-1;admDiff='2';admAcc='free';admKind='mcq';admNm='abs';
   $a('adm-form').reset();admSetTags();admImgsSet();admProposal=null;$a('adm-prop-extra').innerHTML='';
-  $a('adm-edit-banner').classList.remove('on');$a('adm-submit').textContent='Ajouter la question';$a('adm-feedback').className='mg-msg';
+  $a('adm-edit-banner').classList.remove('on');admDelReset();$a('adm-submit').textContent='Ajouter la question';$a('adm-feedback').className='mg-msg';
   $a('adm-back').style.display=admOrigin?'':'none';
   admPreview();
 }
@@ -3026,7 +3026,7 @@ async function adminSelectQuestion(id){
   $a('adm-nv').value=admKind==='numeric'&&r.answer_value!=null?String(r.answer_value).replace('.',','):'';$a('adm-nt').value=admKind==='numeric'&&+r.tolerance?String(r.tolerance).replace('.',','):'';$a('adm-nu').value=admKind==='numeric'?(r.unit||''):'';
   admCorrect=-1;[0,1,2,3].forEach(i=>{const c=choices[i];$a('adm-c'+i).value=c?c.text:'';if(c?.is_correct)admCorrect=i;});
   admSetTags(q);admImgsSet(r);admImgCols=Object.prototype.hasOwnProperty.call(r,'image');admEditingId=id;admProposal=null;$a('adm-prop-extra').innerHTML='';
-  $a('adm-edit-banner').classList.add('on');$a('adm-edit-label').textContent='Modification : '+(q.title||'Question sans titre');
+  $a('adm-edit-banner').classList.add('on');admDelReset();$a('adm-del').style.display='';$a('adm-edit-label').textContent='Modification : '+(q.title||'Question sans titre');
   $a('adm-back').style.display=admOrigin?'':'none';$a('adm-submit').textContent='Enregistrer les modifications';
   $a('adm-results').innerHTML='';$a('adm-search').value='';$a('adm-feedback').className='mg-msg';
   admPreview();window.scrollTo({top:0});$a('page-app').scrollTo({top:0,behavior:'smooth'});
@@ -3192,6 +3192,19 @@ async function admRejectProposal(){
   if(!admProposal)return;
   try{await rpc('inbox_resolve',{p_id:admProposal.id,p_status:'rejected',p_note:$a('adm-rej-note').value});adminNew();admTab('inbox');ibMsg('Proposition rejetée.',true);ibCount();}
   catch(e){showAdmFeedback('Erreur : '+e.message,false);}
+}
+let admDelT=null;
+function admDelReset(){clearTimeout(admDelT);const b=document.getElementById('adm-del');if(b){b.textContent='Supprimer la question';b.classList.remove('arm');b.removeAttribute('data-armed');b.style.display=admEditingId?'':'none';}}
+async function admDelete(){
+  const b=$a('adm-del'),id=admEditingId;if(!id)return;
+  if(!b.dataset.armed){b.dataset.armed='1';b.classList.add('arm');b.textContent='Confirmer : supprimer définitivement';showAdmFeedback('Supprime la question, ses réponses et les résultats des joueurs sur cette question. Irréversible. Clique encore pour confirmer.',false);clearTimeout(admDelT);admDelT=setTimeout(()=>{admDelReset();$a('adm-feedback').className='mg-msg';},6000);return;}
+  b.disabled=true;
+  try{
+    const res=await fetch(SB_URL+'/rest/v1/quizz_engine_question?id=eq.'+encodeURIComponent(id),{method:'DELETE',headers:sbHeaders()});
+    if(!res.ok){const t=await res.text();throw new Error(res.status===403||/42501/.test(t)?'droits insuffisants (admin requis)':(t||res.statusText));}
+    await loadQuestions();updateCatCounts();adminNew();showAdmFeedback('Question supprimée.',true);
+  }catch(e){showAdmFeedback('Suppression impossible : '+e.message,false);admDelReset();}
+  finally{b.disabled=false;}
 }
 function admCancel(){if(admProposal){adminNew();admTab('inbox');}else adminNew();}
 (function(){

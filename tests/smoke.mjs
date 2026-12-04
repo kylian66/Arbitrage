@@ -197,7 +197,7 @@ check('Quantitatif : 5 catégories (cartes Bibliothèque), tuile QT, ordre Macro
 check('Quantitatif : slug quantitatif relié à la clé quant (QUESTIONS, CAT_META, alias admin et import)', await page.evaluate(() => CAT_SLUG_MAP['quantitatif'] === 'quant' && Array.isArray(QUESTIONS.quant) && CAT_META.quant.label === 'QUANT' && admCatSlug('Quant') === 'quantitatif' && admCatSlug('quantitatif') === 'quantitatif' && ADM_CATS.quantitatif === 'Quantitatif'));
 check('Quantitatif : sélecteurs éditeur et proposition, onglet du classement', await page.evaluate(() => !!document.querySelector('#adm-cat option[value="quantitatif"]') && !!document.querySelector('#ct-cat option[value="quantitatif"]') && !!document.querySelector('#lb-cats button[data-c="quantitatif"]')));
 check('Quantitatif : réglages du quiz listent la catégorie (vide = « 0 »), sans plantage', await page.evaluate(() => { showNav('welcome'); renderQuizSetup(); const c = document.querySelector('#qz-cats .lib-cat[data-cat="quant"]'); return !!c && getComputedStyle(c).getPropertyValue('--cat-color').trim() === '#ff6bb5'; }));
-check('Quantitatif : 5 colonnes sur grand écran', await page.evaluate(() => getComputedStyle(document.getElementById('qz-cats')).gridTemplateColumns.split(' ').length === 5 || innerWidth <= 900));
+check('Quantitatif : 4 colonnes ou plus sur grand écran (cartes jamais plus étroites que 220 px)', await page.evaluate(() => getComputedStyle(document.getElementById('qz-cats')).gridTemplateColumns.split(' ').length >= 4 || innerWidth <= 900));
 
 // ── Grades et avatars ──
 check('8 grades ordonnés (0 → 5 000 XP) et gradeOf aux seuils', await page.evaluate(() => GRADES.length === 8 && GRADES[0][0] === 'Stagiaire café' && GRADES[7][0] === 'Quant (chinois)' && [0, 100, 300, 700, 1300, 2200, 3500, 5000].every((xp, i) => gradeOf(xp).i === i && GRADES[i][1] === xp) && gradeOf(4999).i === 6 && gradeOf(99999).i === 7 && !gradeOf(99999).next));
@@ -293,6 +293,22 @@ check('ETF crypto : cours affiché', /iShares Bitcoin Trust/.test(oc.e) && /34,1
 await page.click('.wd[data-type="btc-network"] [data-open="CXN.HASH"]'); await page.waitForTimeout(700);
 check('on-chain : clic sur le hashrate ouvre la fiche', await page.evaluate(() => !!document.querySelector('#dash-detail:not([hidden]) .dd-panel')));
 await page.click('#dd-close'); await page.waitForTimeout(200);
+// ── Supprimer une question depuis l'éditeur (confirmation en deux temps) ──
+await page.evaluate(() => { window.__admin = true; showNav('admin'); admTab('edit'); adminNew(); window.__writes = []; });
+check('supprimer : bouton caché en création', await page.evaluate(() => getComputedStyle(document.getElementById('adm-del')).display === 'none' || !document.getElementById('adm-del').offsetParent));
+const nq0 = await page.evaluate(() => libAll().length);
+await page.evaluate(() => adminSelectQuestion(libAll()[0].id)); await page.waitForTimeout(500);
+check('supprimer : bouton visible en édition', await page.evaluate(() => !!document.getElementById('adm-del').offsetParent));
+await page.evaluate(() => document.getElementById('adm-del').click()); await page.waitForTimeout(200);
+check('supprimer : 1er clic = confirmation, rien supprimé', await page.evaluate((n) => /Confirmer/.test(document.getElementById('adm-del').textContent) && libAll().length === n && !(window.__writes || []).some(w => w[0] === 'DELETE'), nq0));
+await page.evaluate(() => document.getElementById('adm-del').click()); await page.waitForTimeout(800);
+check('supprimer : 2e clic = DELETE envoyé, question retirée, éditeur remis à zéro', await page.evaluate((n) => (window.__writes || []).some(w => w[0] === 'DELETE' && w[1].startsWith('quizz_engine_question?id=eq.')) && libAll().length === n - 1 && !document.getElementById('adm-del').offsetParent, nq0));
+// ── Cartes de catégorie : le nombre ne recouvre jamais le titre, même en fenêtre étroite ──
+for (const w of [1440, 1100, 800]) {
+  await page.setViewportSize({ width: w, height: 900 }); await page.evaluate(() => { showNav('welcome'); }); await page.waitForTimeout(300);
+  check(`cartes catégories à ${w} px : aucun chevauchement titre / nombre`, await page.evaluate(() => [...document.querySelectorAll('#qz-cats .lib-cat')].every(c => { const t = c.querySelector('b + .s')?.parentElement.querySelector('b').getBoundingClientRect(), n = c.querySelector('.big').getBoundingClientRect(); return !t || t.right <= n.left + 1 || t.bottom <= n.top + 1 || t.top >= n.bottom - 1; })));
+}
+await page.setViewportSize({ width: 1280, height: 800 });
 // Import en masse : vider l'aperçu quand on efface le texte, tout vider après un import réussi
 await page.evaluate(() => { showNav('admin'); admTab('import'); window.__writes = []; });
 const IMP_CSV = 'category;theme;title;difficulty;is_premium;text;explanation;choice_1;is_correct_1;choice_2;is_correct_2;choice_3;is_correct_3;choice_4;is_correct_4\nfinance-de-marche;options;Test import;2;false;Quel est $1+1$ ?;Car $1+1=2$.;2;true;3;false;4;false;5;false';
