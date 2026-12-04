@@ -46,7 +46,7 @@ window.fetch=async(u,op)=>{u=String(u);
  if(p==='rpc/my_extra')return J({night:true,weekend:false,best_run:11,marathon:3,hard:12,daily_any:true,daily_perfect:false,contrib:(DB.bonus||[]).length});
  if(p==='rpc/public_profile')return J({name:'Alice Martin',job:'Analyste Equity — BNP',avatar:'owl',badge:'night',xp_total:1260,mastered:42,private:false});
  if(p.startsWith('profiles?id=eq.')&&op?.method==='PATCH'){window.__patch=body;return new Response(null,{status:204});}
- if((p.startsWith('quizz_engine_question')||p.startsWith('quizz_engine_choice'))&&op?.method&&op.method!=='GET'){window.__writes=(window.__writes||[]);window.__writes.push([op.method,p.slice(0,60),body]);return J([{id:'new1'}],201);}
+ if((p.startsWith('quizz_engine_question')||p.startsWith('quizz_engine_choice'))&&op?.method&&op.method!=='GET'){window.__writes=(window.__writes||[]);window.__writes.push([op.method,p.slice(0,60),body]);if(op.method==='DELETE'&&p.startsWith('quizz_engine_question?id=eq.')){const id=decodeURIComponent(p.split('eq.')[1]);const i=DB.q.findIndex(q=>q.id===id);if(i>=0)DB.q.splice(i,1);return new Response(null,{status:204});}return J([{id:'new1'}],201);}
  if(p.startsWith('quizz_engine_category')||p.startsWith('quizz_engine_theme'))return J([{id:1,name:'x',slug:'finance-de-marche',category_id:1}],op?.method==='POST'?201:200);
  if(p==='rpc/admin_dup_check')return J([]);
  if(p==='rpc/market_add_symbol'){window.__added=body.p_ticker;return body.p_ticker==='BAD'?J({message:'ticker invalide'},400):J({sym:'Y.'+body.p_ticker,created:true});}
