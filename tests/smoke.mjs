@@ -184,7 +184,7 @@ await page.locator('.adm-img[data-slot="q"] input[type=file]').setInputFiles({ n
 await page.waitForSelector('.adm-img[data-slot="q"] .adm-img-th', { timeout: 5000 });
 check('éditeur : envoi vers quiz/<uuid>.webp, WebP ≤ 150 Ko', await page.evaluate(() => { const u = window.__uploads[0]; return !!u && /\/storage\/v1\/object\/quiz\/[0-9a-f-]{36}\.webp$/.test(u.url) && u.type === 'image/webp' && u.size <= 150 * 1024; }));
 check('éditeur : texte alternatif obligatoire', await page.evaluate(() => admChecks(admRead()).err.some(m => /texte alternatif/.test(m))));
-await page.fill('.adm-img[data-slot="q"] input.ad-in', 'Schéma de test'); await page.waitForTimeout(300);
+await page.fill('.adm-img[data-slot="q"] input.mg-in', 'Schéma de test'); await page.waitForTimeout(300);
 check('éditeur : aperçu avec l\'image, plus d\'erreur d\'alt', await page.evaluate(() => !admChecks(admRead()).err.some(m => /texte alternatif/.test(m)) && /class="qimg"[^>]*alt="Schéma de test"/.test(document.getElementById('adm-preview').innerHTML)));
 await page.locator('.adm-img[data-slot="e"] input[type=file]').setInputFiles({ name: 'x.txt', mimeType: 'text/plain', buffer: Buffer.from('non') }); await page.waitForTimeout(300);
 check('éditeur : aucune zone d\'image sur les réponses', await page.evaluate(() => !document.querySelector('.adm-img[data-slot^="c"]') && document.querySelectorAll('.adm-img').length === 2));
@@ -216,7 +216,7 @@ check('proposition vide refusée côté navigateur (message clair, rien envoyé)
 await page.click('#hd-av'); await page.click('#nav-contact'); await page.waitForTimeout(300);
 check('menu « Signaler / poser une question » : seul le formulaire de message, sujet « question sur l\'application » proposé', await page.evaluate(() => document.getElementById('ct-message').offsetParent !== null && document.getElementById('ct-question').offsetParent === null && /Écris à l/.test(document.getElementById('ct-h').textContent) && [...document.querySelectorAll('#ct-mform [data-f=topic] option')].map(o => o.value).join() === 'problem,ask,request,other' && document.getElementById('nav-contact').classList.contains('active') && document.getElementById('ct-back').offsetParent === null && /Signaler \/ poser une question/.test(document.getElementById('nav-contact').textContent)));
 await page.fill('#ct-mform [data-f=body]', 'Bug <img src=x onerror="window.__xss=1"> ici'); await page.click('#ct-mform [type=submit]'); await page.waitForTimeout(300);
-check('message envoyé (sujet, texte, pas de contexte)', await page.evaluate(() => { const i = window.__DB.inbox[0]; return !!i && i.kind === 'message' && i.topic === 'problem' && /Bug <img/.test(i.body) && !i.context && /envoyé/.test(document.querySelector('#ct-mform .ad-msg').textContent); }));
+check('message envoyé (sujet, texte, pas de contexte)', await page.evaluate(() => { const i = window.__DB.inbox[0]; return !!i && i.kind === 'message' && i.topic === 'problem' && /Bug <img/.test(i.body) && !i.context && /envoyé/.test(document.querySelector('#ct-mform .mg-msg').textContent); }));
 await page.evaluate(() => ctReport('q1')); await page.waitForTimeout(200);
 check('signaler depuis une question : fenêtre avec le titre de la question', await page.evaluate(() => { const m = document.getElementById('ct-modal'); return m.classList.contains('on') && /Titre 1/.test(m.textContent); }));
 await page.fill('#ct-modal textarea', 'Énoncé ambigu'); await page.click('#ct-modal [type=submit]'); await page.waitForTimeout(1800);
@@ -233,7 +233,7 @@ await page.click('#ct-qsend'); await page.waitForTimeout(400);
 check('proposition numérique : valeur, tolérance, unité (nombres)', await page.evaluate(() => { const p = window.__DB.inbox[3]?.payload; return !!p && p.kind === 'numeric' && p.value === 2.5 && p.tolerance === 0.25 && p.unit === '%' && !p.answers; }));
 await page.evaluate(() => contactOpen('message')); await page.waitForTimeout(200); await page.fill('#ct-mform [data-f=body]', 'Question sur les thèmes'); await page.selectOption('#ct-mform [data-f=topic]', 'ask'); await page.click('#ct-mform [type=submit]'); await page.waitForTimeout(300);
 await page.fill('#ct-mform [data-f=body]', 'Sixième'); await page.click('#ct-mform [type=submit]'); await page.waitForTimeout(300);
-check('question sur l\'application envoyée (sujet « ask »), puis limite de 5 envois par 24 h : message clair', await page.evaluate(() => window.__DB.inbox[4].topic === 'ask' && window.__DB.inbox.length === 5 && /5 envois par 24 h/.test(document.querySelector('#ct-mform .ad-msg').textContent)));
+check('question sur l\'application envoyée (sujet « ask »), puis limite de 5 envois par 24 h : message clair', await page.evaluate(() => window.__DB.inbox[4].topic === 'ask' && window.__DB.inbox.length === 5 && /5 envois par 24 h/.test(document.querySelector('#ct-mform .mg-msg').textContent)));
 check('joueur : aucune pastille de boîte aux lettres', await page.evaluate(async () => { await ibCount(); return ![...document.querySelectorAll('.ib-n')].some(e => e.textContent.trim()) && document.getElementById('ib-dot').style.display === 'none'; }));
 
 // ── Boîte aux lettres : côté admin ──
@@ -249,7 +249,7 @@ await page.evaluate(() => { window.admSaveQuestion = async (d, id) => { window._
 check('« Ouvrir dans l\'éditeur » : formulaire pré-rempli, bannière, bouton « Accepter et publier »', await page.evaluate(() => $a('adm-question').value.includes('Delta') && $a('adm-c2').value === '0,5' && admCorrect === 2 && $a('adm-title').value === 'Delta ATM' && $a('adm-cat').value === 'finance-de-marche' && admTags.theme[0] === 'options' && /Proposition de Joueur Test/.test($a('adm-edit-label').textContent) && $a('adm-submit').textContent === 'Accepter et publier' && !!$a('adm-rej-note')));
 await page.evaluate(() => { $a('adm-title').value = 'Delta ATM (relu)'; admPreviewSoon(); }); await page.waitForTimeout(250);
 await page.click('#adm-submit'); await page.waitForTimeout(700);
-check('accepter = publie la question modifiée puis marque la proposition « acceptée »', await page.evaluate(() => window.__saved?.d.title === 'Delta ATM (relu)' && window.__saved.id === null && window.__DB.inbox[2].status === 'accepted' && /Question publiée/.test(document.getElementById('ib-msg')?.textContent || '') && !admProposal && document.getElementById('ad-inbox').style.display !== 'none'));
+check('accepter = publie la question modifiée puis marque la proposition « acceptée »', await page.evaluate(() => window.__saved?.d.title === 'Delta ATM (relu)' && window.__saved.id === null && window.__DB.inbox[2].status === 'accepted' && /Question publiée/.test(document.getElementById('ib-msg')?.textContent || '') && !admProposal && document.getElementById('mg-inbox').style.display !== 'none'));
 check('acceptation : l\'auteur reçoit 50 XP bonus, une seule fois (ré-accepter ne repaie pas)', await page.evaluate(async () => { await rpc('inbox_resolve', { p_id: window.__DB.inbox[2].id, p_status: 'accepted', p_note: null }); return window.__DB.bonus.length === 1 && window.__DB.bonus[0].xp === 50; }));
 check('acceptation : message de confirmation admin avec +50 XP', await page.evaluate(() => /\+50 XP/.test(document.getElementById('ib-msg')?.textContent || '')));
 check('un message accepté ne donne aucun bonus', await page.evaluate(async () => { const n = window.__DB.bonus.length; await rpc('inbox_resolve', { p_id: window.__DB.inbox[0].id, p_status: 'accepted', p_note: null }); const ok = window.__DB.bonus.length === n; await rpc('inbox_resolve', { p_id: window.__DB.inbox[0].id, p_status: 'new', p_note: null }); return ok; }));
@@ -257,7 +257,7 @@ check('blason secret « Contributeur » débloqué quand contrib ≥ 1 (verrouil
 check('XP total du joueur inclut le bonus (my_stats)', await page.evaluate(async () => (await rpc('my_stats')).xp_total >= 50));
 await page.evaluate(() => { const r = [...document.querySelectorAll('.ib-item')].find(x => x.querySelector('.ib-ic').textContent === '✎'); r.querySelector('.ib-h').click(); r.querySelector('[data-do="edit"]').click(); }); await page.waitForTimeout(300);
 await page.fill('#adm-rej-note', 'Doublon d\'une question existante'); await page.click('.ib-rej-ed button'); await page.waitForTimeout(500);
-check('rejeter depuis l\'éditeur : motif enregistré, retour à la boîte', await page.evaluate(() => { const i = window.__DB.inbox[3]; return i.status === 'rejected' && i.admin_note === 'Doublon d\'une question existante' && !admProposal && document.getElementById('ad-inbox').style.display !== 'none'; }));
+check('rejeter depuis l\'éditeur : motif enregistré, retour à la boîte', await page.evaluate(() => { const i = window.__DB.inbox[3]; return i.status === 'rejected' && i.admin_note === 'Doublon d\'une question existante' && !admProposal && document.getElementById('mg-inbox').style.display !== 'none'; }));
 check('boîte : le sujet « Question sur l\'application » est explicite, avec icône dédiée', await page.evaluate(() => { const r = [...document.querySelectorAll('.ib-item')].find(x => /Question sur les thèmes/.test(x.textContent)); return !!r && /Poser une question sur l’application/.test(r.textContent) && r.querySelector('.ib-ic').textContent === '?'; }));
 await page.evaluate(() => { const r = [...document.querySelectorAll('.ib-item')].find(x => /Question sur les thèmes/.test(x.textContent)); r.querySelector('.ib-h').click(); r.querySelector('[data-do="done"]').click(); }); await page.waitForTimeout(400);
 check('message : « Marquer traité » le sort de la liste « À traiter »', await page.evaluate(() => window.__DB.inbox[4].status === 'done' && ![...document.querySelectorAll('.ib-item')].some(x => /Question sur les thèmes/.test(x.textContent))));
@@ -296,11 +296,11 @@ await page.click('#dd-close'); await page.waitForTimeout(200);
 // Import en masse : vider l'aperçu quand on efface le texte, tout vider après un import réussi
 await page.evaluate(() => { showNav('admin'); admTab('import'); window.__writes = []; });
 const IMP_CSV = 'category;theme;title;difficulty;is_premium;text;explanation;choice_1;is_correct_1;choice_2;is_correct_2;choice_3;is_correct_3;choice_4;is_correct_4\nfinance-de-marche;options;Test import;2;false;Quel est $1+1$ ?;Car $1+1=2$.;2;true;3;false;4;false;5;false';
-await page.fill('#im-text', IMP_CSV); await page.click('#ad-import .lib-go'); await page.waitForSelector('#im-run', { timeout: 5000 });
+await page.fill('#im-text', IMP_CSV); await page.click('#mg-import .lib-go'); await page.waitForSelector('#im-run', { timeout: 5000 });
 check('import : aperçu affiché après analyse', await page.evaluate(() => !!document.querySelector('#im-result .im-tbl')));
 await page.fill('#im-text', ''); await page.waitForTimeout(150);
 check('import : texte effacé = aperçu retiré', await page.evaluate(() => document.getElementById('im-result').innerHTML.trim() === '' && !document.getElementById('im-run')));
-await page.fill('#im-text', IMP_CSV); await page.click('#ad-import .lib-go'); await page.waitForSelector('#im-run'); await page.click('#im-run');
+await page.fill('#im-text', IMP_CSV); await page.click('#mg-import .lib-go'); await page.waitForSelector('#im-run'); await page.click('#im-run');
 await page.waitForFunction(() => /importée/.test(document.getElementById('im-result').textContent), null, { timeout: 8000 });
 check('import réussi : zone de texte vidée', await page.evaluate(() => document.getElementById('im-text').value === ''));
 check('import réussi : aperçu vidé, confirmation affichée', await page.evaluate(() => !document.querySelector('#im-result .im-tbl') && /1 question importée/.test(document.getElementById('im-result').textContent)));

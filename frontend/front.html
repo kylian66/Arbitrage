@@ -696,7 +696,7 @@
   .adm-img-add{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;border:1px dashed var(--border2);border-radius:999px;padding:5px 12px;cursor:pointer;color:var(--text2);}
   .adm-img-add:hover{border-color:#fff;color:#fff;}
   .adm-img-th{width:44px;height:44px;border-radius:8px;background:#fff;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;flex:none;}.adm-img-th img{max-width:100%;max-height:100%;}
-  .adm-img .ad-in{flex:1;min-width:0;}.adm-img-x{background:none;border:1px solid var(--border-mid);color:var(--text);border-radius:999px;padding:4px 11px;font-family:var(--mono);font-size:11px;cursor:pointer;}
+  .adm-img .mg-in{flex:1;min-width:0;}.adm-img-x{background:none;border:1px solid var(--border-mid);color:var(--text);border-radius:999px;padding:4px 11px;font-family:var(--mono);font-size:11px;cursor:pointer;}
   .adm-img em{font-style:normal;color:var(--red);font-size:12px;}
   .adm-firms{display:flex;flex-direction:column;gap:6px;margin:-4px 0 10px;}
   .adm-firm{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text);}
@@ -796,7 +796,7 @@
   .stat-val{font-family:var(--dots);font-weight:800;font-size:34px;letter-spacing:.02em;}
   .rs-th .bar i{background:linear-gradient(90deg,var(--cat-a),var(--cat-b));}
   #adm-submit{background:linear-gradient(90deg,#8f5cff,#ff4fd8,#ff8a3d);color:#fff;border-color:transparent;} #adm-submit:hover{filter:brightness(1.12);color:#fff;} #adm-submit:disabled{background:#19191C;border-color:var(--border);color:var(--text3);filter:none;}
-  .ad-prev.ad-win{padding:0;overflow:hidden;display:flex;flex-direction:column;max-height:calc(100vh - 104px);} .ad-win .win-bar{background:#101013;} .ad-win-in{padding:18px 20px;overflow:auto;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent;}
+  .mg-prev.mg-win{padding:0;overflow:hidden;display:flex;flex-direction:column;max-height:calc(100vh - 104px);} .mg-win .win-bar{background:#101013;} .mg-win-in{padding:18px 20px;overflow:auto;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent;}
   .spark.burst{position:fixed;z-index:200;width:16px;height:16px;margin:-8px 0 0 -8px;animation:none;}
   @media(prefers-reduced-motion:reduce){.spark,.answer-btn.correct,.answer-btn .spark.spk-pop{animation:none!important;} .answer-btn .spark.spk-pop{opacity:.95;}}
 
@@ -892,7 +892,7 @@
   .av-disc.r-l{border:2.5px solid transparent;background:var(--g) padding-box,conic-gradient(from var(--ang),#ffd166,#ff8a3d,#ff4fd8,#ffe08a,#ffd166) border-box;box-shadow:0 0 16px rgba(255,190,70,.6);animation:avspin 4s linear infinite;} @keyframes avspin{to{--ang:360deg;}}
   .pf-card .av-disc.r-c,.pf-card .av-disc.r-r,.pf-card .av-disc.r-e,.pf-card .av-disc.r-l{box-shadow:none;} .pf-card .av-disc.r-e{box-shadow:0 0 18px rgba(176,124,255,.6);} .pf-card .av-disc.r-l{box-shadow:0 0 20px rgba(255,190,70,.6);}
   .pf-av button{position:relative;} .pf-av button.lock .av-disc{opacity:.35;filter:grayscale(.7);outline-color:transparent;box-shadow:none;animation:none;} .pf-av button i{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;} .pf-av button i svg{width:18px;height:18px;}
-  .pf-nx{font-size:13px;color:var(--text3);margin-top:12px;} .pf-nx b{color:#cfc2ff;font-weight:600;} .ad-card h3 small#pf-avc{margin-left:8px;}
+  .pf-nx{font-size:13px;color:var(--text3);margin-top:12px;} .pf-nx b{color:#cfc2ff;font-weight:600;} .mg-card h3 small#pf-avc{margin-left:8px;}
   .hd-av.r-r{--a1:#5b9bff!important;--a2:#3b6dff!important;} .hd-av.r-e{--a1:#b07cff!important;--a2:#ff4fd8!important;box-shadow:0 0 12px rgba(176,124,255,.6);} .hd-av.r-l{--a1:#ffd166!important;--a2:#ff8a3d!important;box-shadow:0 0 14px rgba(255,190,70,.65);}
   @media(prefers-reduced-motion:reduce){.av-disc.r-l{animation:none;}}
   /* ── Questions numériques ── */
@@ -911,41 +911,41 @@
   .lq-edit{background:transparent;border:1px solid var(--border-mid);color:var(--text2);width:28px;height:28px;border-radius:50%;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;transition:all .2s;} .lq-edit:hover{border-color:#fff;color:#fff;}
   .lib-headrow{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;}
   /* ── ADMIN ── */
-  .ad-tabs{max-width:560px;margin:22px 0 24px;} .ad-tabs button{flex:1;}
-  .ad-find{position:relative;margin-bottom:14px;} .ad-find .lb-search{padding-left:14px;}
+  .mg-tabs{max-width:560px;margin:22px 0 24px;} .mg-tabs button{flex:1;}
+  .mg-find{position:relative;margin-bottom:14px;} .mg-find .lb-search{padding-left:14px;}
   .adm-results{display:flex;flex-direction:column;gap:6px;margin-top:8px;}
   .adm-result-item{background:var(--bg2);border:1px solid var(--border);padding:11px 16px;cursor:pointer;border-radius:12px;transition:border-color .2s;} .adm-result-item:hover{border-color:#fff;}
   .adm-result-title{font-size:14.5px;font-weight:600;color:#fff;margin-bottom:3px;} .adm-result-meta{font-size:12.5px;color:var(--text3);}
-  .ad-banner{display:none;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:12px 18px;margin-bottom:16px;background:#202024;border:1px solid var(--border2);border-radius:14px;color:#fff;font-size:14.5px;} .ad-banner.on{display:flex;}
-  .ad-cols{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:24px;align-items:start;}
-  .ad-form{display:flex;flex-direction:column;gap:14px;}
-  .ad-card{background:var(--bg2);border:1px solid var(--border);border-radius:18px;padding:18px 20px;display:flex;flex-direction:column;gap:14px;}
-  .ad-card h3{font-size:15px;font-weight:600;color:#fff;letter-spacing:-.01em;} .ad-card h3 small{color:var(--text3);font-weight:400;margin-left:8px;font-size:13px;}
-  .ad-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
-  .ad-f{display:flex;flex-direction:column;gap:7px;} .ad-f>span{font-size:13px;color:var(--text2);font-weight:500;} .ad-f>span em{font-style:normal;color:var(--text3);font-weight:400;margin-left:6px;}
-  .ad-in{width:100%;background:#0e0e10;border:1px solid var(--border);border-radius:12px;padding:10px 13px;color:#fff;font-family:var(--font);font-size:14.5px;line-height:1.55;resize:vertical;}
-  .ad-in:focus{outline:none;border-color:#a48bff;} select.ad-in{cursor:pointer;-webkit-appearance:none;appearance:none;padding-right:38px;background:#0e0e10 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%23ffffff' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 15px center;}
-  textarea.ad-mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:13px;}
-  .ad-snips{display:flex;gap:6px;flex-wrap:wrap;} .ad-snips button{background:transparent;border:1px solid var(--border-mid);color:var(--text2);border-radius:8px;padding:3px 9px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;cursor:pointer;} .ad-snips button:hover{border-color:#fff;color:#fff;}
-  .ad-ans{display:flex;gap:10px;align-items:flex-start;}
-  .ad-letter{flex-shrink:0;width:34px;height:34px;margin-top:2px;border-radius:10px;border:1.5px solid var(--border2);background:transparent;color:var(--text2);font-family:var(--font);font-size:13.5px;font-weight:600;cursor:pointer;transition:all .15s;} .ad-letter:hover{border-color:#fff;color:#fff;}
-  .ad-letter.on{background:var(--green);border-color:var(--green);color:#000;}
-  .ad-actions{display:flex;align-items:center;gap:14px;} .ad-actions small{color:var(--text3);font-size:12.5px;}
-  .ad-prev{position:sticky;top:84px;max-height:calc(100vh - 104px);overflow:auto;background:var(--bg2);border:1px solid var(--border);border-radius:18px;padding:18px 20px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent;}
-  .ad-prev-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;color:#fff;font-weight:600;font-size:15px;}
-  .ad-prev .question-text{font-size:20px;margin-bottom:18px;} .ad-prev .answers{margin-bottom:14px;gap:8px;} .ad-prev .answer-btn{font-size:14.5px;padding:12px 14px;cursor:default;} .ad-prev .lq-edit{display:none;} .ad-prev .explanation{margin-bottom:0;}
-  .ad-ph{color:var(--text3);font-weight:400;}
-  .ad-checks{margin-top:16px;display:flex;flex-direction:column;gap:6px;} .ad-chk{display:flex;gap:9px;align-items:flex-start;font-size:13.5px;line-height:1.45;padding:8px 12px;border-radius:10px;}
-  .ad-chk.err{color:#ff8a98;background:rgba(255,84,104,.09);} .ad-chk.warn{color:#ffc766;background:rgba(255,176,32,.09);} .ad-chk.ok{color:var(--green);background:rgba(46,232,143,.08);}
-  .ad-msg{padding:12px 16px;border-radius:12px;font-size:14px;display:none;} .ad-msg.ok{display:block;color:var(--green);background:rgba(46,232,143,.08);border:1px solid rgba(46,232,143,.3);} .ad-msg.err{display:block;color:#ff8a98;background:rgba(255,84,104,.09);border:1px solid rgba(255,84,104,.3);}
-  .ad-imp-act{display:flex;align-items:center;gap:14px;flex-wrap:wrap;} .ad-imp-act label.dbtn{display:inline-block;}
+  .mg-banner{display:none;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:12px 18px;margin-bottom:16px;background:#202024;border:1px solid var(--border2);border-radius:14px;color:#fff;font-size:14.5px;} .mg-banner.on{display:flex;}
+  .mg-cols{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:24px;align-items:start;}
+  .mg-form{display:flex;flex-direction:column;gap:14px;}
+  .mg-card{background:var(--bg2);border:1px solid var(--border);border-radius:18px;padding:18px 20px;display:flex;flex-direction:column;gap:14px;}
+  .mg-card h3{font-size:15px;font-weight:600;color:#fff;letter-spacing:-.01em;} .mg-card h3 small{color:var(--text3);font-weight:400;margin-left:8px;font-size:13px;}
+  .mg-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .mg-f{display:flex;flex-direction:column;gap:7px;} .mg-f>span{font-size:13px;color:var(--text2);font-weight:500;} .mg-f>span em{font-style:normal;color:var(--text3);font-weight:400;margin-left:6px;}
+  .mg-in{width:100%;background:#0e0e10;border:1px solid var(--border);border-radius:12px;padding:10px 13px;color:#fff;font-family:var(--font);font-size:14.5px;line-height:1.55;resize:vertical;}
+  .mg-in:focus{outline:none;border-color:#a48bff;} select.mg-in{cursor:pointer;-webkit-appearance:none;appearance:none;padding-right:38px;background:#0e0e10 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%23ffffff' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 15px center;}
+  textarea.mg-mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:13px;}
+  .mg-snips{display:flex;gap:6px;flex-wrap:wrap;} .mg-snips button{background:transparent;border:1px solid var(--border-mid);color:var(--text2);border-radius:8px;padding:3px 9px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;cursor:pointer;} .mg-snips button:hover{border-color:#fff;color:#fff;}
+  .mg-ans{display:flex;gap:10px;align-items:flex-start;}
+  .mg-letter{flex-shrink:0;width:34px;height:34px;margin-top:2px;border-radius:10px;border:1.5px solid var(--border2);background:transparent;color:var(--text2);font-family:var(--font);font-size:13.5px;font-weight:600;cursor:pointer;transition:all .15s;} .mg-letter:hover{border-color:#fff;color:#fff;}
+  .mg-letter.on{background:var(--green);border-color:var(--green);color:#000;}
+  .mg-actions{display:flex;align-items:center;gap:14px;} .mg-actions small{color:var(--text3);font-size:12.5px;}
+  .mg-prev{position:sticky;top:84px;max-height:calc(100vh - 104px);overflow:auto;background:var(--bg2);border:1px solid var(--border);border-radius:18px;padding:18px 20px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent;}
+  .mg-prev-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;color:#fff;font-weight:600;font-size:15px;}
+  .mg-prev .question-text{font-size:20px;margin-bottom:18px;} .mg-prev .answers{margin-bottom:14px;gap:8px;} .mg-prev .answer-btn{font-size:14.5px;padding:12px 14px;cursor:default;} .mg-prev .lq-edit{display:none;} .mg-prev .explanation{margin-bottom:0;}
+  .mg-ph{color:var(--text3);font-weight:400;}
+  .mg-checks{margin-top:16px;display:flex;flex-direction:column;gap:6px;} .mg-chk{display:flex;gap:9px;align-items:flex-start;font-size:13.5px;line-height:1.45;padding:8px 12px;border-radius:10px;}
+  .mg-chk.err{color:#ff8a98;background:rgba(255,84,104,.09);} .mg-chk.warn{color:#ffc766;background:rgba(255,176,32,.09);} .mg-chk.ok{color:var(--green);background:rgba(46,232,143,.08);}
+  .mg-msg{padding:12px 16px;border-radius:12px;font-size:14px;display:none;} .mg-msg.ok{display:block;color:var(--green);background:rgba(46,232,143,.08);border:1px solid rgba(46,232,143,.3);} .mg-msg.err{display:block;color:#ff8a98;background:rgba(255,84,104,.09);border:1px solid rgba(255,84,104,.3);}
+  .mg-imp-act{display:flex;align-items:center;gap:14px;flex-wrap:wrap;} .mg-imp-act label.dbtn{display:inline-block;}
   .im-sum{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:18px 0 12px;font-size:14px;color:var(--text2);} .im-sum b{color:#fff;}
   .im-tbl{width:100%;border-collapse:separate;border-spacing:0 5px;font-size:13.5px;} .im-tbl th{text-align:left;color:var(--text3);font-weight:500;font-size:12.5px;padding:4px 10px;}
   .im-tbl td{padding:9px 10px;background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);color:var(--text);vertical-align:top;} .im-tbl td:first-child{border-left:1px solid var(--border);border-radius:10px 0 0 10px;} .im-tbl td:last-child{border-right:1px solid var(--border);border-radius:0 10px 10px 0;}
   .im-tbl tr{cursor:pointer;} .im-tbl tr:hover td{border-color:var(--border2);} .im-tbl tr.sel td{border-color:#fff;}
   .im-st{font-weight:700;} .im-st.ok{color:var(--green);} .im-st.error{color:var(--red);} .im-st.dup{color:#ffb020;}
   .im-msg{color:var(--text3);font-size:12.5px;} .im-prog{height:6px;border-radius:6px;background:var(--border);overflow:hidden;margin-top:12px;} .im-prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8f5cff,#ff4fd8,#ff8a3d);transition:width .3s;}
-  @media(max-width:1000px){.ad-cols{grid-template-columns:1fr;} .ad-prev{position:static;max-height:none;} .ad-row{grid-template-columns:1fr;}}
+  @media(max-width:1000px){.mg-cols{grid-template-columns:1fr;} .mg-prev{position:static;max-height:none;} .mg-row{grid-template-columns:1fr;}}
 
   /* ── HEADER v2 (style jetbrains.com) ── */
   .header{position:sticky;top:0;z-index:60;display:flex;align-items:center;justify-content:space-between;gap:20px;height:64px;padding:0 28px;background:rgba(0,0,0,.72);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);border-bottom:1px solid transparent;flex-shrink:0;transition:border-color .25s,background .25s;font-family:var(--font);}
@@ -1558,15 +1558,15 @@ ST = S0 * np.<span class="f">exp</span>((mu - <span class="n">0.5</span>*sigma**
       </div>
       <div class="pf-cols">
         <form class="pf-form" id="pf-form" onsubmit="profSave(event)">
-          <div class="ad-card"><h3>Identit&#233;</h3>
-            <div class="ad-row"><div class="ad-f"><span>Pr&#233;nom</span><input class="ad-in" id="pf-first" maxlength="40" autocomplete="given-name"></div><div class="ad-f"><span>Nom</span><input class="ad-in" id="pf-last" maxlength="40" autocomplete="family-name"></div></div>
-            <div class="ad-f"><span>Poste actuel <em>facultatif</em></span><input class="ad-in" id="pf-job" maxlength="80" placeholder="Ex. &#201;tudiant M2 Finance de march&#233; &#8212; HEC"></div>
+          <div class="mg-card"><h3>Identit&#233;</h3>
+            <div class="mg-row"><div class="mg-f"><span>Pr&#233;nom</span><input class="mg-in" id="pf-first" maxlength="40" autocomplete="given-name"></div><div class="mg-f"><span>Nom</span><input class="mg-in" id="pf-last" maxlength="40" autocomplete="family-name"></div></div>
+            <div class="mg-f"><span>Poste actuel <em>facultatif</em></span><input class="mg-in" id="pf-job" maxlength="80" placeholder="Ex. &#201;tudiant M2 Finance de march&#233; &#8212; HEC"></div>
           </div>
-          <div class="ad-card"><h3>Avatar <small id="pf-avc"></small></h3><div class="pf-av" id="pf-av"></div><div class="pf-nx" id="pf-nx"></div></div>
-          <div class="ad-card"><h3>Blason affich&#233; <small>parmi ceux que tu as d&#233;bloqu&#233;s</small></h3><div class="pf-bd" id="pf-bd"></div></div>
-          <div class="ad-card"><h3>Confidentialit&#233;</h3><label class="pf-sw"><input type="checkbox" id="pf-priv"><span>Profil priv&#233; : j&#8217;appara&#238;s comme &#171;&#160;Anonyme&#160;&#187; dans les classements</span></label></div>
-          <div class="ad-msg" id="pf-msg" role="status"></div>
-          <div class="ad-actions"><button class="lib-go" id="pf-save" type="submit">Enregistrer</button></div>
+          <div class="mg-card"><h3>Avatar <small id="pf-avc"></small></h3><div class="pf-av" id="pf-av"></div><div class="pf-nx" id="pf-nx"></div></div>
+          <div class="mg-card"><h3>Blason affich&#233; <small>parmi ceux que tu as d&#233;bloqu&#233;s</small></h3><div class="pf-bd" id="pf-bd"></div></div>
+          <div class="mg-card"><h3>Confidentialit&#233;</h3><label class="pf-sw"><input type="checkbox" id="pf-priv"><span>Profil priv&#233; : j&#8217;appara&#238;s comme &#171;&#160;Anonyme&#160;&#187; dans les classements</span></label></div>
+          <div class="mg-msg" id="pf-msg" role="status"></div>
+          <div class="mg-actions"><button class="lib-go" id="pf-save" type="submit">Enregistrer</button></div>
         </form>
         <div class="pf-card" id="pf-card"></div>
       </div>
@@ -1581,42 +1581,42 @@ ST = S0 * np.<span class="f">exp</span>((mu - <span class="n">0.5</span>*sigma**
         <button type="button" class="lib-link" id="ct-back" style="display:none" onclick="showNav('library')">&#8592; Retour &#224; la Biblioth&#232;que</button>
       </div>
       <section id="ct-question">
-        <form class="ad-form ct-form" id="ct-qform" onsubmit="ctSendQuestion(event)">
-          <div class="ad-card"><h3>Classement</h3>
-            <div class="ad-row">
-              <label class="ad-f"><span>Cat&#233;gorie</span><select class="ad-in" id="ct-cat"><option value="">— Choisir —</option><option value="macroeconomie">Macroéconomie</option><option value="finance-de-marche">Finance de marché</option><option value="quantitatif">Quantitatif</option><option value="brainteaser">Brain Teasers</option><option value="informatique">Informatique</option></select></label>
-              <label class="ad-f"><span>Th&#232;me <em>ex. options, taux&#8230;</em></span><input class="ad-in" id="ct-theme" maxlength="60" list="ct-themes" autocomplete="off"><datalist id="ct-themes"></datalist></label>
+        <form class="mg-form ct-form" id="ct-qform" onsubmit="ctSendQuestion(event)">
+          <div class="mg-card"><h3>Classement</h3>
+            <div class="mg-row">
+              <label class="mg-f"><span>Cat&#233;gorie</span><select class="mg-in" id="ct-cat"><option value="">— Choisir —</option><option value="macroeconomie">Macroéconomie</option><option value="finance-de-marche">Finance de marché</option><option value="quantitatif">Quantitatif</option><option value="brainteaser">Brain Teasers</option><option value="informatique">Informatique</option></select></label>
+              <label class="mg-f"><span>Th&#232;me <em>ex. options, taux&#8230;</em></span><input class="mg-in" id="ct-theme" maxlength="60" list="ct-themes" autocomplete="off"><datalist id="ct-themes"></datalist></label>
             </div>
-            <div class="ad-row">
-              <label class="ad-f"><span>Titre court <em>facultatif</em></span><input class="ad-in" id="ct-title" maxlength="120" autocomplete="off"></label>
-              <label class="ad-f"><span>Difficult&#233; sugg&#233;r&#233;e</span><select class="ad-in" id="ct-diff"><option value="1">Facile</option><option value="2" selected>Moyen</option><option value="3">Difficile</option><option value="4">Très difficile</option><option value="5">Expert</option></select></label>
+            <div class="mg-row">
+              <label class="mg-f"><span>Titre court <em>facultatif</em></span><input class="mg-in" id="ct-title" maxlength="120" autocomplete="off"></label>
+              <label class="mg-f"><span>Difficult&#233; sugg&#233;r&#233;e</span><select class="mg-in" id="ct-diff"><option value="1">Facile</option><option value="2" selected>Moyen</option><option value="3">Difficile</option><option value="4">Très difficile</option><option value="5">Expert</option></select></label>
             </div>
-            <label class="ad-f"><span>Type de question</span><select class="ad-in" id="ct-kind" onchange="ctKind()"><option value="mcq">QCM (4 r&#233;ponses)</option><option value="numeric">Num&#233;rique (une valeur &#224; saisir)</option></select></label>
+            <label class="mg-f"><span>Type de question</span><select class="mg-in" id="ct-kind" onchange="ctKind()"><option value="mcq">QCM (4 r&#233;ponses)</option><option value="numeric">Num&#233;rique (une valeur &#224; saisir)</option></select></label>
           </div>
-          <div class="ad-card"><h3>Question <small>formules : $&#8230;$ en ligne, $$&#8230;$$ en bloc</small></h3><textarea class="ad-in ad-mono" id="ct-q" rows="4" maxlength="2000" placeholder="Quel est le Delta d'un call ATM ? $\Delta=N(d_1)$"></textarea></div>
-          <div class="ad-card" id="ct-mcq"><h3>R&#233;ponses <small>clique la lettre de la bonne r&#233;ponse</small></h3>
-            <div class="ad-ans"><button type="button" class="ct-letter" data-i="0">A</button><textarea class="ad-in ad-mono" id="ct-c0" rows="1" maxlength="300" placeholder="Choix A"></textarea></div>
-            <div class="ad-ans"><button type="button" class="ct-letter" data-i="1">B</button><textarea class="ad-in ad-mono" id="ct-c1" rows="1" maxlength="300" placeholder="Choix B"></textarea></div>
-            <div class="ad-ans"><button type="button" class="ct-letter" data-i="2">C</button><textarea class="ad-in ad-mono" id="ct-c2" rows="1" maxlength="300" placeholder="Choix C"></textarea></div>
-            <div class="ad-ans"><button type="button" class="ct-letter" data-i="3">D</button><textarea class="ad-in ad-mono" id="ct-c3" rows="1" maxlength="300" placeholder="Choix D"></textarea></div>
+          <div class="mg-card"><h3>Question <small>formules : $&#8230;$ en ligne, $$&#8230;$$ en bloc</small></h3><textarea class="mg-in mg-mono" id="ct-q" rows="4" maxlength="2000" placeholder="Quel est le Delta d'un call ATM ? $\Delta=N(d_1)$"></textarea></div>
+          <div class="mg-card" id="ct-mcq"><h3>R&#233;ponses <small>clique la lettre de la bonne r&#233;ponse</small></h3>
+            <div class="mg-ans"><button type="button" class="ct-letter" data-i="0">A</button><textarea class="mg-in mg-mono" id="ct-c0" rows="1" maxlength="300" placeholder="Choix A"></textarea></div>
+            <div class="mg-ans"><button type="button" class="ct-letter" data-i="1">B</button><textarea class="mg-in mg-mono" id="ct-c1" rows="1" maxlength="300" placeholder="Choix B"></textarea></div>
+            <div class="mg-ans"><button type="button" class="ct-letter" data-i="2">C</button><textarea class="mg-in mg-mono" id="ct-c2" rows="1" maxlength="300" placeholder="Choix C"></textarea></div>
+            <div class="mg-ans"><button type="button" class="ct-letter" data-i="3">D</button><textarea class="mg-in mg-mono" id="ct-c3" rows="1" maxlength="300" placeholder="Choix D"></textarea></div>
           </div>
-          <div class="ad-card" id="ct-num" style="display:none"><h3>Valeur attendue</h3>
-            <div class="ad-row">
-              <label class="ad-f"><span>Valeur</span><input class="ad-in" id="ct-nv" inputmode="decimal" autocomplete="off" placeholder="0,52"></label>
-              <label class="ad-f"><span>Tol&#233;rance <em>facultatif</em></span><input class="ad-in" id="ct-nt" inputmode="decimal" autocomplete="off" placeholder="0,01"></label>
+          <div class="mg-card" id="ct-num" style="display:none"><h3>Valeur attendue</h3>
+            <div class="mg-row">
+              <label class="mg-f"><span>Valeur</span><input class="mg-in" id="ct-nv" inputmode="decimal" autocomplete="off" placeholder="0,52"></label>
+              <label class="mg-f"><span>Tol&#233;rance <em>facultatif</em></span><input class="mg-in" id="ct-nt" inputmode="decimal" autocomplete="off" placeholder="0,01"></label>
             </div>
-            <div class="ad-row">
-              <label class="ad-f"><span>Tol&#233;rance en</span><select class="ad-in" id="ct-nm"><option value="abs">valeur absolue</option><option value="pct">pourcentage</option></select></label>
-              <label class="ad-f"><span>Unit&#233; <em>facultatif</em></span><input class="ad-in" id="ct-nu" maxlength="20" autocomplete="off" placeholder="%, bp, $&#8230;"></label>
+            <div class="mg-row">
+              <label class="mg-f"><span>Tol&#233;rance en</span><select class="mg-in" id="ct-nm"><option value="abs">valeur absolue</option><option value="pct">pourcentage</option></select></label>
+              <label class="mg-f"><span>Unit&#233; <em>facultatif</em></span><input class="mg-in" id="ct-nu" maxlength="20" autocomplete="off" placeholder="%, bp, $&#8230;"></label>
             </div>
           </div>
-          <div class="ad-card"><h3>Correction</h3><textarea class="ad-in ad-mono" id="ct-ex" rows="4" maxlength="2000" placeholder="Explication affich&#233;e apr&#232;s la r&#233;ponse"></textarea></div>
-          <div class="ad-card"><h3>Commentaire <small>facultatif, pour les administrateurs (source, pr&#233;cisions&#8230;)</small></h3><textarea class="ad-in" id="ct-cm" rows="2" maxlength="500"></textarea></div>
-          <div class="ad-msg" id="ct-qmsg" role="status"></div>
-          <div class="ad-actions"><button class="lib-go" id="ct-qsend" type="submit">Envoyer ma proposition</button></div>
+          <div class="mg-card"><h3>Correction</h3><textarea class="mg-in mg-mono" id="ct-ex" rows="4" maxlength="2000" placeholder="Explication affich&#233;e apr&#232;s la r&#233;ponse"></textarea></div>
+          <div class="mg-card"><h3>Commentaire <small>facultatif, pour les administrateurs (source, pr&#233;cisions&#8230;)</small></h3><textarea class="mg-in" id="ct-cm" rows="2" maxlength="500"></textarea></div>
+          <div class="mg-msg" id="ct-qmsg" role="status"></div>
+          <div class="mg-actions"><button class="lib-go" id="ct-qsend" type="submit">Envoyer ma proposition</button></div>
         </form>
       </section>
-      <section id="ct-message" style="display:none"><form class="ad-form ct-form" id="ct-mform"></form></section>
+      <section id="ct-message" style="display:none"><form class="mg-form ct-form" id="ct-mform"></form></section>
     </div>
 
     <!-- ADMIN -->
@@ -1626,81 +1626,81 @@ ST = S0 * np.<span class="f">exp</span>((mu - <span class="n">0.5</span>*sigma**
         <h1 class="lib-title">G&#232;re les <span class="hl">questions</span></h1>
         <p class="lib-sub">Ajoute, modifie ou importe des questions. Le texte, les r&#233;ponses et la correction s&#8217;&#233;crivent en LaTeX (<code>$&#8230;$</code> en ligne, <code>$$&#8230;$$</code> en bloc).</p>
       </div>
-      <div class="lib-seg ad-tabs" id="ad-tabs"><button class="on" data-t="edit">&#201;diteur</button><button data-t="import">Import en masse</button><button data-t="inbox">Bo&#238;te de r&#233;ception<span class="ib-n"></span></button><button data-t="qotd">Question du jour</button></div>
+      <div class="lib-seg mg-tabs" id="mg-tabs"><button class="on" data-t="edit">&#201;diteur</button><button data-t="import">Import en masse</button><button data-t="inbox">Bo&#238;te de r&#233;ception<span class="ib-n"></span></button><button data-t="qotd">Question du jour</button></div>
 
-      <section id="ad-edit">
-        <div class="ad-find"><input class="lb-search" id="adm-search" type="text" placeholder="Modifier une question existante : titre, &#233;nonc&#233;, th&#232;me&#8230;" oninput="adminSearch(this.value)" autocomplete="off"><div class="adm-results" id="adm-results"></div></div>
-        <div class="ad-banner" id="adm-edit-banner"><span id="adm-edit-label"></span><span><button type="button" class="lib-link" id="adm-back" style="display:none" onclick="adminBack()">&#8592; Retour &#224; la Biblioth&#232;que</button><button type="button" class="dbtn" onclick="admCancel()">Annuler la modification</button></span><div id="adm-prop-extra" style="flex-basis:100%"></div></div>
-        <div class="ad-cols">
-          <form class="ad-form" id="adm-form" onsubmit="adminSubmit(event)">
-            <div class="ad-card"><h3>Classement</h3>
-              <div class="ad-row">
-                <label class="ad-f"><span>Cat&#233;gorie</span><select class="ad-in" id="adm-cat"><option value="">— Choisir —</option><option value="macroeconomie">Macroéconomie</option><option value="finance-de-marche">Finance de marché</option><option value="quantitatif">Quantitatif</option><option value="brainteaser">Brain Teasers</option><option value="informatique">Informatique</option></select></label>
-                <div class="ad-f"><span>Th&#232;me</span><div class="chips-in" id="chips-theme" data-k="theme"><input placeholder="Choisir ou cr&#233;er&#8230;" role="combobox" aria-expanded="false" autocomplete="off"><div class="cb-menu"></div></div></div>
+      <section id="mg-edit">
+        <div class="mg-find"><input class="lb-search" id="adm-search" type="text" placeholder="Modifier une question existante : titre, &#233;nonc&#233;, th&#232;me&#8230;" oninput="adminSearch(this.value)" autocomplete="off"><div class="adm-results" id="adm-results"></div></div>
+        <div class="mg-banner" id="adm-edit-banner"><span id="adm-edit-label"></span><span><button type="button" class="lib-link" id="adm-back" style="display:none" onclick="adminBack()">&#8592; Retour &#224; la Biblioth&#232;que</button><button type="button" class="dbtn" onclick="admCancel()">Annuler la modification</button></span><div id="adm-prop-extra" style="flex-basis:100%"></div></div>
+        <div class="mg-cols">
+          <form class="mg-form" id="adm-form" onsubmit="adminSubmit(event)">
+            <div class="mg-card"><h3>Classement</h3>
+              <div class="mg-row">
+                <label class="mg-f"><span>Cat&#233;gorie</span><select class="mg-in" id="adm-cat"><option value="">— Choisir —</option><option value="macroeconomie">Macroéconomie</option><option value="finance-de-marche">Finance de marché</option><option value="quantitatif">Quantitatif</option><option value="brainteaser">Brain Teasers</option><option value="informatique">Informatique</option></select></label>
+                <div class="mg-f"><span>Th&#232;me</span><div class="chips-in" id="chips-theme" data-k="theme"><input placeholder="Choisir ou cr&#233;er&#8230;" role="combobox" aria-expanded="false" autocomplete="off"><div class="cb-menu"></div></div></div>
               </div>
-              <div class="ad-row">
-                <div class="ad-f"><span>Difficult&#233;</span><div class="lib-seg qz-seg" id="adm-diff"><button type="button" data-v="1">Facile</button><button type="button" data-v="2">Moyen</button><button type="button" data-v="3">Difficile</button><button type="button" data-v="4">Très difficile</button><button type="button" data-v="5">Expert</button></div></div>
-                <div class="ad-f"><span>Acc&#232;s</span><div class="lib-seg qz-seg" id="adm-acc"><button type="button" data-v="free">Gratuite</button><button type="button" data-v="premium">Premium</button></div></div>
+              <div class="mg-row">
+                <div class="mg-f"><span>Difficult&#233;</span><div class="lib-seg qz-seg" id="adm-diff"><button type="button" data-v="1">Facile</button><button type="button" data-v="2">Moyen</button><button type="button" data-v="3">Difficile</button><button type="button" data-v="4">Très difficile</button><button type="button" data-v="5">Expert</button></div></div>
+                <div class="mg-f"><span>Acc&#232;s</span><div class="lib-seg qz-seg" id="adm-acc"><button type="button" data-v="free">Gratuite</button><button type="button" data-v="premium">Premium</button></div></div>
               </div>
-              <div class="ad-f"><span>Type de question</span><div class="lib-seg qz-seg" id="adm-kind"><button type="button" data-v="mcq">QCM</button><button type="button" data-v="numeric">Num&#233;rique</button></div></div>
+              <div class="mg-f"><span>Type de question</span><div class="lib-seg qz-seg" id="adm-kind"><button type="button" data-v="mcq">QCM</button><button type="button" data-v="numeric">Num&#233;rique</button></div></div>
             </div>
-            <div class="ad-card"><h3>&#201;nonc&#233;</h3>
-              <label class="ad-f"><span>Titre court</span><input class="ad-in" id="adm-title" type="text" placeholder="ex : Delta d'un call ATM" autocomplete="off"></label>
-              <div class="ad-f"><span>Question <em>LaTeX accept&#233;</em></span><div class="ad-snips" id="ad-snips"></div><textarea class="ad-in ad-mono" id="adm-question" rows="4" placeholder="Quel est le Delta d'un call ATM ? $\Delta=N(d_1)$"></textarea></div>
+            <div class="mg-card"><h3>&#201;nonc&#233;</h3>
+              <label class="mg-f"><span>Titre court</span><input class="mg-in" id="adm-title" type="text" placeholder="ex : Delta d'un call ATM" autocomplete="off"></label>
+              <div class="mg-f"><span>Question <em>LaTeX accept&#233;</em></span><div class="mg-snips" id="mg-snips"></div><textarea class="mg-in mg-mono" id="adm-question" rows="4" placeholder="Quel est le Delta d'un call ATM ? $\Delta=N(d_1)$"></textarea></div>
             </div>
-            <div class="ad-card" id="adm-numcard" style="display:none"><h3>R&#233;ponse num&#233;rique <small>l&#8217;utilisateur tape une valeur</small></h3>
-              <div class="ad-row"><div class="ad-f"><span>Valeur attendue</span><input class="ad-in" id="adm-nv" inputmode="decimal" autocomplete="off" placeholder="ex. 0,52"></div><div class="ad-f"><span>Unit&#233; <em>facultatif</em></span><input class="ad-in" id="adm-nu" maxlength="20" autocomplete="off" placeholder="%, &#8364;, bps&#8230;"></div></div>
-              <div class="ad-row"><div class="ad-f"><span>Tol&#233;rance &#177;</span><input class="ad-in" id="adm-nt" inputmode="decimal" autocomplete="off" placeholder="0 = valeur exacte"></div><div class="ad-f"><span>Mode de tol&#233;rance</span><div class="lib-seg qz-seg" id="adm-nm"><button type="button" data-v="abs">Absolue</button><button type="button" data-v="pct">En %</button></div></div></div>
+            <div class="mg-card" id="adm-numcard" style="display:none"><h3>R&#233;ponse num&#233;rique <small>l&#8217;utilisateur tape une valeur</small></h3>
+              <div class="mg-row"><div class="mg-f"><span>Valeur attendue</span><input class="mg-in" id="adm-nv" inputmode="decimal" autocomplete="off" placeholder="ex. 0,52"></div><div class="mg-f"><span>Unit&#233; <em>facultatif</em></span><input class="mg-in" id="adm-nu" maxlength="20" autocomplete="off" placeholder="%, &#8364;, bps&#8230;"></div></div>
+              <div class="mg-row"><div class="mg-f"><span>Tol&#233;rance &#177;</span><input class="mg-in" id="adm-nt" inputmode="decimal" autocomplete="off" placeholder="0 = valeur exacte"></div><div class="mg-f"><span>Mode de tol&#233;rance</span><div class="lib-seg qz-seg" id="adm-nm"><button type="button" data-v="abs">Absolue</button><button type="button" data-v="pct">En %</button></div></div></div>
             </div>
-            <div class="ad-card" id="adm-mcqcard"><h3>R&#233;ponses <small>clique la lettre de la bonne r&#233;ponse</small></h3>
-              <div class="ad-ans"><button type="button" class="ad-letter" data-i="0" title="Bonne r&#233;ponse">A</button><textarea class="ad-in ad-mono" id="adm-c0" rows="1" placeholder="Choix A"></textarea></div>
-              <div class="ad-ans"><button type="button" class="ad-letter" data-i="1" title="Bonne r&#233;ponse">B</button><textarea class="ad-in ad-mono" id="adm-c1" rows="1" placeholder="Choix B"></textarea></div>
-              <div class="ad-ans"><button type="button" class="ad-letter" data-i="2" title="Bonne r&#233;ponse">C</button><textarea class="ad-in ad-mono" id="adm-c2" rows="1" placeholder="Choix C"></textarea></div>
-              <div class="ad-ans"><button type="button" class="ad-letter" data-i="3" title="Bonne r&#233;ponse">D</button><textarea class="ad-in ad-mono" id="adm-c3" rows="1" placeholder="Choix D"></textarea></div>
+            <div class="mg-card" id="adm-mcqcard"><h3>R&#233;ponses <small>clique la lettre de la bonne r&#233;ponse</small></h3>
+              <div class="mg-ans"><button type="button" class="mg-letter" data-i="0" title="Bonne r&#233;ponse">A</button><textarea class="mg-in mg-mono" id="adm-c0" rows="1" placeholder="Choix A"></textarea></div>
+              <div class="mg-ans"><button type="button" class="mg-letter" data-i="1" title="Bonne r&#233;ponse">B</button><textarea class="mg-in mg-mono" id="adm-c1" rows="1" placeholder="Choix B"></textarea></div>
+              <div class="mg-ans"><button type="button" class="mg-letter" data-i="2" title="Bonne r&#233;ponse">C</button><textarea class="mg-in mg-mono" id="adm-c2" rows="1" placeholder="Choix C"></textarea></div>
+              <div class="mg-ans"><button type="button" class="mg-letter" data-i="3" title="Bonne r&#233;ponse">D</button><textarea class="mg-in mg-mono" id="adm-c3" rows="1" placeholder="Choix D"></textarea></div>
               
             </div>
-            <div class="ad-card"><h3>Correction</h3><textarea class="ad-in ad-mono" id="adm-explanation" rows="4" placeholder="Explication affich&#233;e apr&#232;s la r&#233;ponse (LaTeX accept&#233;)"></textarea></div>
-            <div class="ad-card"><h3>&#201;tiquettes <small>facultatif</small></h3>
-              <div class="ad-f"><span>Entreprises (qui a pos&#233; la question)</span><div class="chips-in" id="chips-companies" data-k="companies"><input placeholder="Choisir ou cr&#233;er&#8230;" role="combobox" aria-expanded="false" autocomplete="off"><div class="cb-menu"></div></div></div>
+            <div class="mg-card"><h3>Correction</h3><textarea class="mg-in mg-mono" id="adm-explanation" rows="4" placeholder="Explication affich&#233;e apr&#232;s la r&#233;ponse (LaTeX accept&#233;)"></textarea></div>
+            <div class="mg-card"><h3>&#201;tiquettes <small>facultatif</small></h3>
+              <div class="mg-f"><span>Entreprises (qui a pos&#233; la question)</span><div class="chips-in" id="chips-companies" data-k="companies"><input placeholder="Choisir ou cr&#233;er&#8230;" role="combobox" aria-expanded="false" autocomplete="off"><div class="cb-menu"></div></div></div>
               <div class="adm-firms" id="adm-firms"></div>
-              <div class="ad-row">
-                <div class="ad-f"><span>M&#233;tiers</span><div class="chips-in" id="chips-jobs" data-k="jobs"><input placeholder="Choisir ou cr&#233;er&#8230;" role="combobox" aria-expanded="false" autocomplete="off"><div class="cb-menu"></div></div></div>
-                <div class="ad-f"><span>Desks</span><div class="chips-in" id="chips-desks" data-k="desks"><input placeholder="Choisir ou cr&#233;er&#8230;" role="combobox" aria-expanded="false" autocomplete="off"><div class="cb-menu"></div></div></div>
+              <div class="mg-row">
+                <div class="mg-f"><span>M&#233;tiers</span><div class="chips-in" id="chips-jobs" data-k="jobs"><input placeholder="Choisir ou cr&#233;er&#8230;" role="combobox" aria-expanded="false" autocomplete="off"><div class="cb-menu"></div></div></div>
+                <div class="mg-f"><span>Desks</span><div class="chips-in" id="chips-desks" data-k="desks"><input placeholder="Choisir ou cr&#233;er&#8230;" role="combobox" aria-expanded="false" autocomplete="off"><div class="cb-menu"></div></div></div>
               </div>
               <div class="adm-note" id="adm-tags-note" style="display:none">Colonnes d&#8217;&#233;tiquettes absentes en base : ex&#233;cute <b>supabase/add_tags.sql</b> dans le SQL Editor pour les activer.</div>
             </div>
-            <div class="ad-msg" id="adm-feedback" role="status"></div>
-            <div class="ad-actions"><button class="lib-go" id="adm-submit" type="submit">Ajouter la question</button><small>Ctrl / &#8984; + Entr&#233;e</small></div>
+            <div class="mg-msg" id="adm-feedback" role="status"></div>
+            <div class="mg-actions"><button class="lib-go" id="adm-submit" type="submit">Ajouter la question</button><small>Ctrl / &#8984; + Entr&#233;e</small></div>
           </form>
-          <aside class="ad-prev ad-win"><div class="win-bar"><i></i><i></i><i></i><span>apercu.question</span></div><div class="ad-win-in">
-            <div class="ad-prev-h"><span>Aper&#231;u</span><div class="lib-seg" id="ad-pv"><button type="button" class="on" data-pv="quiz">Quiz</button><button type="button" data-pv="lib">Biblioth&#232;que</button></div></div>
+          <aside class="mg-prev mg-win"><div class="win-bar"><i></i><i></i><i></i><span>apercu.question</span></div><div class="mg-win-in">
+            <div class="mg-prev-h"><span>Aper&#231;u</span><div class="lib-seg" id="mg-pv"><button type="button" class="on" data-pv="quiz">Quiz</button><button type="button" data-pv="lib">Biblioth&#232;que</button></div></div>
             <div id="adm-preview"></div>
-            <div class="ad-checks" id="adm-checks"></div>
+            <div class="mg-checks" id="adm-checks"></div>
           </div></aside>
         </div>
       </section>
 
-      <section id="ad-qotd" style="display:none">
-        <div class="ad-card"><h3>Programmer une question du jour</h3>
-          <label class="ad-f"><span>Jour</span><input class="ad-in" type="date" id="qd-day" style="max-width:220px"></label>
-          <div class="ad-find"><input class="lb-search" id="qd-search" type="text" placeholder="Piocher dans la Biblioth&#232;que : titre, th&#232;me&#8230;" oninput="qdSearch(this.value)" autocomplete="off"><div class="adm-results" id="qd-results"></div></div>
+      <section id="mg-qotd" style="display:none">
+        <div class="mg-card"><h3>Programmer une question du jour</h3>
+          <label class="mg-f"><span>Jour</span><input class="mg-in" type="date" id="qd-day" style="max-width:220px"></label>
+          <div class="mg-find"><input class="lb-search" id="qd-search" type="text" placeholder="Piocher dans la Biblioth&#232;que : titre, th&#232;me&#8230;" oninput="qdSearch(this.value)" autocomplete="off"><div class="adm-results" id="qd-results"></div></div>
           <div id="qd-pick" class="qd-pick"></div>
           <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="dbtn solid" id="qd-go" onclick="qdSchedule()" disabled>Programmer</button><button class="dbtn" onclick="qdCreate()">Cr&#233;er une nouvelle question</button></div>
-          <div class="ad-msg" id="qd-msg" role="status"></div>
+          <div class="mg-msg" id="qd-msg" role="status"></div>
         </div>
         <div class="ib-list" id="qd-list" style="margin-top:18px"></div>
       </section>
-      <section id="ad-inbox" style="display:none">
+      <section id="mg-inbox" style="display:none">
         <div class="lib-seg ib-f" id="ib-f"><button class="on" data-f="new">&#192; traiter</button><button data-f="done">Trait&#233;s</button><button data-f="all">Tous</button></div>
         <div class="ib-list" id="ib-list"></div>
       </section>
 
-      <section id="ad-import" style="display:none">
-        <div class="ad-card">
+      <section id="mg-import" style="display:none">
+        <div class="mg-card">
           <h3>Importer des questions</h3>
           <p class="adm-note">Colonnes : <code>category;theme;title;difficulty;is_premium;text;explanation;choice_1;is_correct_1;&#8230;;choice_4;is_correct_4</code> + facultatif <code>companies;jobs;desks</code> et, pour une question num&#233;rique, <code>kind=numeric;answer;tolerance;tolerance_mode(abs|pct);unit</code> (sans choix) (valeurs s&#233;par&#233;es par <code>|</code>). Mets entre guillemets les cellules qui contiennent un retour &#224; la ligne ou le s&#233;parateur (LaTeX compris). S&#233;parateur <code>;</code>, <code>,</code> ou tabulation d&#233;tect&#233; automatiquement.</p>
-          <div class="ad-imp-act"><label class="dbtn" for="im-file">Choisir un fichier CSV</label><input type="file" id="im-file" accept=".csv,.txt,text/csv" hidden><button type="button" class="lib-link" onclick="importTemplate()">T&#233;l&#233;charger le mod&#232;le</button></div>
-          <textarea class="ad-in ad-mono" id="im-text" rows="8" placeholder="&#8230;ou colle ton CSV ici"></textarea>
+          <div class="mg-imp-act"><label class="dbtn" for="im-file">Choisir un fichier CSV</label><input type="file" id="im-file" accept=".csv,.txt,text/csv" hidden><button type="button" class="lib-link" onclick="importTemplate()">T&#233;l&#233;charger le mod&#232;le</button></div>
+          <textarea class="mg-in mg-mono" id="im-text" rows="8" placeholder="&#8230;ou colle ton CSV ici"></textarea>
           <div><button type="button" class="lib-go" onclick="importAnalyze()">Analyser</button></div>
         </div>
         <div id="im-result"></div>
@@ -2834,7 +2834,7 @@ let admImgs={},admImgCols=false;   // admImgCols : la base a renvoyé les colonn
 const ADM_SLOTS=['q','e'];   // énoncé et correction seulement : pas d'image par réponse
 function admImgRender(sl){
   const box=document.querySelector(`.adm-img[data-slot="${sl}"]`);if(!box)return;const v=admImgs[sl];
-  box.innerHTML=v?`<span class="adm-img-th"><img src="${SB_URL}/storage/v1/object/public/quiz/${v.f}" alt=""></span><input class="ad-in" maxlength="200" placeholder="Texte alternatif (obligatoire : décris l'image)" value="${libEsc(v.alt||'')}"><button type="button" class="adm-img-x">Retirer</button>`
+  box.innerHTML=v?`<span class="adm-img-th"><img src="${SB_URL}/storage/v1/object/public/quiz/${v.f}" alt=""></span><input class="mg-in" maxlength="200" placeholder="Texte alternatif (obligatoire : décris l'image)" value="${libEsc(v.alt||'')}"><button type="button" class="adm-img-x">Retirer</button>`
     :`<label class="adm-img-add" tabindex="0">+ Image<input type="file" accept="image/png,image/jpeg,image/webp" hidden></label><em></em>`;
   const msg=box.querySelector('em');
   if(v){box.querySelector('input').oninput=e=>{v.alt=e.target.value;admPreviewSoon();};box.querySelector('.adm-img-x').onclick=()=>{delete admImgs[sl];admImgRender(sl);admPreviewSoon();};}
@@ -2938,7 +2938,7 @@ function admChecks(d){
 }
 function admFakeQ(d){return {id:'preview',cat:CAT_SLUG_MAP[d.catSlug]||'market',catSlug:d.catSlug,topic:d.theme||'thème',title:d.title,q:d.q,answers:d.answers,correct:d.correct>=0?d.correct:0,explanation:d.explanation,difficulty:+d.diff,isPremium:d.acc==='premium',companies:d.companies,jobs:d.jobs,desks:d.desks,kind:d.kind||'mcq',nval:parseNum(d.nv),unit:d.nu||'',ntol:parseNum(d.nt)||0,nmode:d.nm||'abs',imgs:d.imgs||{}};}
 function admPreviewHTML(d,mode){
-  const f=admFakeQ(d),ph=t=>`<span class="ad-ph">${t}</span>`,I=d.imgs||{},im=sl=>qImg(I[sl]?.f,I[sl]?.alt),qh=(d.q?rt(d.q):ph('Énoncé de la question…'))+im('q'),eh=(d.explanation?rt(d.explanation):ph('Correction…'))+im('e');
+  const f=admFakeQ(d),ph=t=>`<span class="mg-ph">${t}</span>`,I=d.imgs||{},im=sl=>qImg(I[sl]?.f,I[sl]?.alt),qh=(d.q?rt(d.q):ph('Énoncé de la question…'))+im('q'),eh=(d.explanation?rt(d.explanation):ph('Correction…'))+im('e');
   if(mode==='lib')return libCard(f).replace('class="lq"','class="lq open"').replace(/<span class="lq-st[^>]*>.*?<\/span>/,'<span class="lq-st"></span>');
   const tags=`<span class="lq-tag tag-${f.cat}">${libEsc(libCatName(f.cat))}</span><span class="lq-tag">${libEsc(f.topic)}</span>`+f.desks.map(c=>`<span class="lq-tag d">${libEsc(c)}</span>`).join('')+f.companies.map(c=>`<span class="lq-tag">${libIcon('company',c)}${libEsc(c)}</span>`).join('');
   if(d.kind==='numeric'){const nv=parseNum(d.nv);return `<div class="qq-tags">${tags}<span class="lq-tag num">Numérique</span></div><div class="question-text">${qh}</div><div class="qn-wrap correct" style="margin-bottom:14px"><span class="qn-in" style="padding:12px 0;font-size:24px">${nv===null?ph('valeur'):fmtNum(nv)}</span>${d.nu?`<span class="qn-u">${libEsc(d.nu)}</span>`:''}</div><div class="explanation show"><div class="lq-ans" style="margin-bottom:0"><span>Valeur attendue</span><span style="color:#fff;font-weight:400">${nv===null?ph('—'):numAns({value:nv,unit:d.nu,tol:parseNum(d.nt)||0,mode:d.nm})}</span></div><div class="explanation-text">${eh}</div></div>`;}
@@ -2947,23 +2947,23 @@ function admPreviewHTML(d,mode){
 function admPreview(){
   const d=admRead(),ck=admChecks(d);
   $a('adm-preview').innerHTML=admPreviewHTML(d,admPv);
-  $a('adm-checks').innerHTML=ck.err.map(m=>`<div class="ad-chk err"><b>✕</b><span>${libEsc(m)}</span></div>`).join('')+ck.warn.map(m=>`<div class="ad-chk warn"><b>!</b><span>${libEsc(m)}</span></div>`).join('')+(ck.err.length?'':'<div class="ad-chk ok"><b>✓</b><span>Prêt à être envoyé.</span></div>');
+  $a('adm-checks').innerHTML=ck.err.map(m=>`<div class="mg-chk err"><b>✕</b><span>${libEsc(m)}</span></div>`).join('')+ck.warn.map(m=>`<div class="mg-chk warn"><b>!</b><span>${libEsc(m)}</span></div>`).join('')+(ck.err.length?'':'<div class="mg-chk ok"><b>✓</b><span>Prêt à être envoyé.</span></div>');
   $a('adm-submit').disabled=ck.err.length>0;
-  document.querySelectorAll('.ad-letter').forEach(b=>b.classList.toggle('on',+b.dataset.i===admCorrect));
+  document.querySelectorAll('.mg-letter').forEach(b=>b.classList.toggle('on',+b.dataset.i===admCorrect));
   document.querySelectorAll('#adm-diff button').forEach(b=>b.classList.toggle('on',b.dataset.v===admDiff));
   document.querySelectorAll('#adm-acc button').forEach(b=>b.classList.toggle('on',b.dataset.v===admAcc));
   document.querySelectorAll('#adm-kind button').forEach(b=>b.classList.toggle('on',b.dataset.v===admKind));
   document.querySelectorAll('#adm-nm button').forEach(b=>b.classList.toggle('on',b.dataset.v===admNm));
   $a('adm-numcard').style.display=admKind==='numeric'?'':'none';$a('adm-mcqcard').style.display=admKind==='numeric'?'none':'';
-  document.querySelectorAll('#ad-pv button').forEach(b=>b.classList.toggle('on',b.dataset.pv===admPv));
+  document.querySelectorAll('#mg-pv button').forEach(b=>b.classList.toggle('on',b.dataset.pv===admPv));
 }
 function admPreviewSoon(){clearTimeout(admTimer);admTimer=setTimeout(admPreview,150);}
-function showAdmFeedback(msg,ok){const el=$a('adm-feedback');el.textContent=msg;el.className='ad-msg '+(ok?'ok':'err');}
+function showAdmFeedback(msg,ok){const el=$a('adm-feedback');el.textContent=msg;el.className='mg-msg '+(ok?'ok':'err');}
 
 // Navigation et édition
 function admTab(t){
-  document.querySelectorAll('#ad-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
-  $a('ad-edit').style.display=t==='edit'?'':'none';$a('ad-import').style.display=t==='import'?'':'none';$a('ad-inbox').style.display=t==='inbox'?'':'none';$a('ad-qotd').style.display=t==='qotd'?'':'none';
+  document.querySelectorAll('#mg-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  $a('mg-edit').style.display=t==='edit'?'':'none';$a('mg-import').style.display=t==='import'?'':'none';$a('mg-inbox').style.display=t==='inbox'?'':'none';$a('mg-qotd').style.display=t==='qotd'?'':'none';
   if(t==='edit')admPreview();
   if(t==='qotd')qdLoad();
   if(t==='inbox')ibLoad();
@@ -2971,7 +2971,7 @@ function admTab(t){
 // ── Question du jour : programmation par l'admin (RPC qotd_list / qotd_set / qotd_delete) ──
 let admQotd=null;const qd={list:[],pick:null,sure:''};
 const qdFr=d=>new Date(d+'T12:00:00Z').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'});
-function qdMsg(t,ok){const m=$a('qd-msg');m.className='ad-msg '+(ok?'ok':'err');m.style.display=t?'block':'none';m.textContent=t||'';}
+function qdMsg(t,ok){const m=$a('qd-msg');m.className='mg-msg '+(ok?'ok':'err');m.style.display=t?'block':'none';m.textContent=t||'';}
 async function qdLoad(){
   const day=$a('qd-day'),t=dkeyU(new Date());day.min=t;if(!day.value||day.value<t)day.value=t;
   try{qd.list=(await rpc('qotd_list'))||[];}catch(e){qd.list=[];$a('qd-list').innerHTML='';qdMsg(e.message==='MISSING_SQL'?'Base à mettre à jour : exécute supabase/add_qotd.sql.':e.message,false);return;}
@@ -3005,7 +3005,7 @@ function adminBack(){const o=admOrigin;admOrigin=null;showNav(o==='library'?'lib
 function adminNew(){
   admQotd=null;admEditingId=null;admCorrect=-1;admDiff='2';admAcc='free';admKind='mcq';admNm='abs';
   $a('adm-form').reset();admSetTags();admImgsSet();admProposal=null;$a('adm-prop-extra').innerHTML='';
-  $a('adm-edit-banner').classList.remove('on');$a('adm-submit').textContent='Ajouter la question';$a('adm-feedback').className='ad-msg';
+  $a('adm-edit-banner').classList.remove('on');$a('adm-submit').textContent='Ajouter la question';$a('adm-feedback').className='mg-msg';
   $a('adm-back').style.display=admOrigin?'':'none';
   admPreview();
 }
@@ -3028,7 +3028,7 @@ async function adminSelectQuestion(id){
   admSetTags(q);admImgsSet(r);admImgCols=Object.prototype.hasOwnProperty.call(r,'image');admEditingId=id;admProposal=null;$a('adm-prop-extra').innerHTML='';
   $a('adm-edit-banner').classList.add('on');$a('adm-edit-label').textContent='Modification : '+(q.title||'Question sans titre');
   $a('adm-back').style.display=admOrigin?'':'none';$a('adm-submit').textContent='Enregistrer les modifications';
-  $a('adm-results').innerHTML='';$a('adm-search').value='';$a('adm-feedback').className='ad-msg';
+  $a('adm-results').innerHTML='';$a('adm-search').value='';$a('adm-feedback').className='mg-msg';
   admPreview();window.scrollTo({top:0});$a('page-app').scrollTo({top:0,behavior:'smooth'});
 }
 async function adminSubmit(e){
@@ -3056,7 +3056,7 @@ const CT_TOPICS={problem:'Signaler un problème',ask:'Poser une question sur l�
 let ct={correct:-1,tab:'message',from:null};
 const $c=id=>document.getElementById(id);
 const ctErr=e=>e&&e.message==='MISSING_SQL'?'Base à mettre à jour : exécute supabase/add_inbox.sql.':/limit reached/.test(e?.message||'')?'Tu as atteint la limite de 5 envois par 24 h. Réessaie plus tard.':'Envoi impossible : '+(e?.message||'erreur');
-function ctSay(el,t,ok){if(typeof el==='string')el=$c(el);if(!el)return;el.textContent=t||'';el.className='ad-msg '+(ok?'ok':'err');el.style.display=t?'block':'none';}
+function ctSay(el,t,ok){if(typeof el==='string')el=$c(el);if(!el)return;el.textContent=t||'';el.className='mg-msg '+(ok?'ok':'err');el.style.display=t?'block':'none';}
 function ctKind(){const num=$c('ct-kind').value==='numeric';$c('ct-mcq').style.display=num?'none':'';$c('ct-num').style.display=num?'':'none';}
 function ctLetters(){document.querySelectorAll('#ct-mcq .ct-letter').forEach(b=>b.classList.toggle('on',+b.dataset.i===ct.correct));}
 function renderContact(){
@@ -3098,12 +3098,12 @@ async function ctSendQuestion(e){
 // Formulaire de message (onglet « Écrire à l'équipe » et fenêtre « Signaler » depuis une question)
 function ctMsgMount(form,qid,onSent,modal){
   const q=qid?libFind(qid):null;
-  form.innerHTML=`<label class="ad-f"><span>Sujet</span><select class="ad-in" data-f="topic">${Object.entries(CT_TOPICS).map(([k,v])=>`<option value="${k}">${libEsc(v)}</option>`).join('')}</select></label>`+
+  form.innerHTML=`<label class="mg-f"><span>Sujet</span><select class="mg-in" data-f="topic">${Object.entries(CT_TOPICS).map(([k,v])=>`<option value="${k}">${libEsc(v)}</option>`).join('')}</select></label>`+
     (q?`<div class="ct-about">À propos de la question « ${libEsc(q.title||'sans titre')} »</div>`:'')+
-    `<label class="ad-f"><span>Message</span><textarea class="ad-in" rows="5" maxlength="2000" data-f="body" placeholder="Décris le problème ou ta demande…"></textarea></label><div class="ad-msg" role="status"></div><div class="ad-actions"><button class="lib-go" type="submit">Envoyer</button>${modal?'<button type="button" class="dbtn" onclick="ctClose()">Fermer</button>':''}</div>`;
+    `<label class="mg-f"><span>Message</span><textarea class="mg-in" rows="5" maxlength="2000" data-f="body" placeholder="Décris le problème ou ta demande…"></textarea></label><div class="mg-msg" role="status"></div><div class="mg-actions"><button class="lib-go" type="submit">Envoyer</button>${modal?'<button type="button" class="dbtn" onclick="ctClose()">Fermer</button>':''}</div>`;
   if(q)form.querySelector('[data-f=topic]').value='problem';
   form.onsubmit=async e=>{e.preventDefault();
-    const topic=form.querySelector('[data-f=topic]').value,body=form.querySelector('[data-f=body]').value.trim(),msg=form.querySelector('.ad-msg'),btn=form.querySelector('[type=submit]');
+    const topic=form.querySelector('[data-f=topic]').value,body=form.querySelector('[data-f=body]').value.trim(),msg=form.querySelector('.mg-msg'),btn=form.querySelector('[type=submit]');
     if(!body){ctSay(msg,'Écris ton message.');return;}
     btn.disabled=true;
     try{await rpc('inbox_submit',{p_kind:'message',p_topic:topic,p_body:body,p_payload:null,p_context:q?{qid:q.id}:null});
@@ -3155,7 +3155,7 @@ function ibDetail(it){
       (p.explanation?`<div class="lq-ex">${rt(p.explanation)}</div>`:'')+
       (it.body?`<div class="ib-cm"><b>Commentaire du joueur</b>${libEsc(it.body)}</div>`:'');
     acts=`<button class="lib-go" data-do="edit">Ouvrir dans l’éditeur</button><button class="dbtn" data-do="reject-ask">Rejeter…</button>
-      <div class="ib-rej"><input class="ad-in" maxlength="500" placeholder="Motif du rejet (facultatif)"><button class="dbtn" data-do="reject">Confirmer le rejet</button></div>`;
+      <div class="ib-rej"><input class="mg-in" maxlength="500" placeholder="Motif du rejet (facultatif)"><button class="dbtn" data-do="reject">Confirmer le rejet</button></div>`;
   }else{
     const q=it.context?.qid?libFind(it.context.qid):null;
     body=`<div class="ib-meta">${libEsc(CT_TOPICS[it.topic]||'Message')}</div><div class="ib-text">${libEsc(it.body||'')}</div>`+
@@ -3185,8 +3185,8 @@ function adminFromProposal(it){
   $a('adm-edit-label').textContent='Proposition de '+it.author+(it.status!=='new'?' — déjà '+IB_ST[it.status].toLowerCase()+(it.handler?' par '+it.handler:''):'');
   $a('adm-submit').textContent='Accepter et publier';$a('adm-back').style.display='none';
   $a('adm-prop-extra').innerHTML=(it.body?`<div class="ib-cm"><b>Commentaire du joueur</b>${libEsc(it.body)}</div>`:'')+
-    `<div class="ib-rej-ed"><input class="ad-in" id="adm-rej-note" maxlength="500" placeholder="Motif du rejet (facultatif)"><button type="button" class="dbtn" onclick="admRejectProposal()">Rejeter la proposition</button></div>`;
-  $a('adm-feedback').className='ad-msg';admPreview();window.scrollTo({top:0});$a('page-app').scrollTo({top:0,behavior:'smooth'});
+    `<div class="ib-rej-ed"><input class="mg-in" id="adm-rej-note" maxlength="500" placeholder="Motif du rejet (facultatif)"><button type="button" class="dbtn" onclick="admRejectProposal()">Rejeter la proposition</button></div>`;
+  $a('adm-feedback').className='mg-msg';admPreview();window.scrollTo({top:0});$a('page-app').scrollTo({top:0,behavior:'smooth'});
 }
 async function admRejectProposal(){
   if(!admProposal)return;
@@ -3222,20 +3222,20 @@ function admInsert(tpl){
 }
 (function(){
   admImgsInit();
-  $a('ad-snips').innerHTML=SNIPS.map(([l,t],i)=>`<button type="button" data-s="${i}" title="${libEsc(t.replace('|',''))}">${libEsc(l)}</button>`).join('');
-  $a('ad-snips').addEventListener('mousedown',e=>e.preventDefault());
-  $a('ad-snips').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)admInsert(SNIPS[+b.dataset.s][1]);});
+  $a('mg-snips').innerHTML=SNIPS.map(([l,t],i)=>`<button type="button" data-s="${i}" title="${libEsc(t.replace('|',''))}">${libEsc(l)}</button>`).join('');
+  $a('mg-snips').addEventListener('mousedown',e=>e.preventDefault());
+  $a('mg-snips').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)admInsert(SNIPS[+b.dataset.s][1]);});
   const form=$a('adm-form');
   form.addEventListener('input',admPreviewSoon);
   form.addEventListener('focusin',e=>{if(e.target.matches('textarea'))admLast=e.target.id;});
   form.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();form.requestSubmit();}});
   form.addEventListener('click',e=>{
-    const l=e.target.closest('.ad-letter');if(l){admCorrect=+l.dataset.i;admPreview();return;}
+    const l=e.target.closest('.mg-letter');if(l){admCorrect=+l.dataset.i;admPreview();return;}
     const sg=e.target.closest('#adm-diff button,#adm-acc button,#adm-kind button,#adm-nm button');if(sg){const pid=sg.parentElement.id;if(pid==='adm-diff')admDiff=sg.dataset.v;else if(pid==='adm-acc')admAcc=sg.dataset.v;else if(pid==='adm-kind')admKind=sg.dataset.v;else admNm=sg.dataset.v;admPreview();}
   });
   $a('adm-cat').addEventListener('change',admFillThemes);
-  $a('ad-pv').addEventListener('click',e=>{const b=e.target.closest('button');if(b){admPv=b.dataset.pv;admPreview();}});
-  $a('ad-tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)admTab(b.dataset.t);});
+  $a('mg-pv').addEventListener('click',e=>{const b=e.target.closest('button');if(b){admPv=b.dataset.pv;admPreview();}});
+  $a('mg-tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)admTab(b.dataset.t);});
   document.querySelectorAll('.chips-in').forEach(box=>{
     const k=box.dataset.k,inp=box.querySelector('input'),menu=box.querySelector('.cb-menu');
     box.addEventListener('mousedown',e=>{if(e.target.closest('.lib-chip'))return;if(e.target!==inp)e.preventDefault();inp.focus();if(!menu.classList.contains('on')){cbIdx=0;cbRender(k);}});
@@ -3318,7 +3318,7 @@ async function importAnalyze(){
   if(imp.busy)return;
   if(!$a('im-text').value.trim()){importClear();return;}
   const res=importParse($a('im-text').value);
-  if(res.fatal){$a('im-result').innerHTML=`<div class="ad-msg err" style="display:block;margin-top:16px">${libEsc(res.fatal)}</div>`;imp.rows=[];return;}
+  if(res.fatal){$a('im-result').innerHTML=`<div class="mg-msg err" style="display:block;margin-top:16px">${libEsc(res.fatal)}</div>`;imp.rows=[];return;}
   imp={rows:res.rows,sel:-1,errOnly:false};
   try{const dups=await rpc('admin_dup_check',{texts:res.rows.map(r=>r.q||''),except_id:null});dups.forEach(i=>{const r=res.rows[i];if(r&&r.status==='ok'){r.status='dup';r.warns.push('existe déjà en base');}});}catch(e){}
   importRender();
@@ -3328,16 +3328,16 @@ function importRender(){
   const list=rows.map((r,i)=>[r,i]).filter(([r])=>!imp.errOnly||r.status!=='ok');
   const sel=imp.sel>=0?imp.rows[imp.sel]:null;
   $a('im-result').innerHTML=`<div class="im-sum"><span><b>${ok}</b> valide${ok>1?'s':''}</span><span>·</span><span><b>${c('error')}</b> erreur${c('error')>1?'s':''}</span><span>·</span><span><b>${c('dup')}</b> déjà en base</span><button class="lib-link" id="im-eo">${imp.errOnly?'Tout afficher':'Erreurs seulement'}</button><span style="margin-left:auto"><button class="lib-go" id="im-run" ${ok?'':'disabled'}>Importer ${ok} question${ok>1?'s':''}</button></span></div>
-  <div class="im-prog" id="im-prog" style="display:none"><i></i></div><div class="ad-msg" id="im-msg"></div>
-  <div class="ad-cols" style="margin-top:12px"><table class="im-tbl"><thead><tr><th></th><th>Ligne</th><th>Catégorie</th><th>Thème</th><th>Titre</th><th>Diff.</th><th>Accès</th><th>Détail</th></tr></thead><tbody>${list.map(([r,i])=>`<tr data-i="${i}" class="${i===imp.sel?'sel':''}"><td><span class="im-st ${r.status}">${r.status==='ok'?'✓':r.status==='dup'?'=':'✕'}</span></td><td>${r.line}</td><td>${libEsc(ADM_CATS[r.catSlug]||'—')}</td><td>${libEsc(r.theme)}</td><td>${libEsc(r.title.slice(0,40))}</td><td>${libEsc(r.diff)}</td><td>${r.acc==='premium'?'Premium':'Gratuite'}</td><td class="im-msg">${libEsc([...r.errors,...r.warns].join(' · '))}</td></tr>`).join('')}</tbody></table>
-  <aside class="ad-prev">${sel?`<div class="ad-prev-h"><span>Ligne ${sel.line}</span></div>${admPreviewHTML({...sel,correct:sel.correct,answers:[...sel.answers,'','','','' ].slice(0,Math.max(4,sel.answers.length)).slice(0,4)},'quiz')}`:'<div class="adm-note">Clique une ligne pour voir son rendu.</div>'}</aside></div>`;
+  <div class="im-prog" id="im-prog" style="display:none"><i></i></div><div class="mg-msg" id="im-msg"></div>
+  <div class="mg-cols" style="margin-top:12px"><table class="im-tbl"><thead><tr><th></th><th>Ligne</th><th>Catégorie</th><th>Thème</th><th>Titre</th><th>Diff.</th><th>Accès</th><th>Détail</th></tr></thead><tbody>${list.map(([r,i])=>`<tr data-i="${i}" class="${i===imp.sel?'sel':''}"><td><span class="im-st ${r.status}">${r.status==='ok'?'✓':r.status==='dup'?'=':'✕'}</span></td><td>${r.line}</td><td>${libEsc(ADM_CATS[r.catSlug]||'—')}</td><td>${libEsc(r.theme)}</td><td>${libEsc(r.title.slice(0,40))}</td><td>${libEsc(r.diff)}</td><td>${r.acc==='premium'?'Premium':'Gratuite'}</td><td class="im-msg">${libEsc([...r.errors,...r.warns].join(' · '))}</td></tr>`).join('')}</tbody></table>
+  <aside class="mg-prev">${sel?`<div class="mg-prev-h"><span>Ligne ${sel.line}</span></div>${admPreviewHTML({...sel,correct:sel.correct,answers:[...sel.answers,'','','','' ].slice(0,Math.max(4,sel.answers.length)).slice(0,4)},'quiz')}`:'<div class="adm-note">Clique une ligne pour voir son rendu.</div>'}</aside></div>`;
   $a('im-eo').onclick=()=>{imp.errOnly=!imp.errOnly;importRender();};
   $a('im-run').onclick=importRun;
   $a('im-result').querySelector('tbody').onclick=e=>{const tr=e.target.closest('tr');if(tr){imp.sel=+tr.dataset.i;importRender();}};
 }
 async function importRun(){
   const rows=imp.rows.filter(r=>r.status==='ok');if(!rows.length)return;
-  imp.busy=true;const btn=$a('im-run'),prog=$a('im-prog'),msg=$a('im-msg');btn.disabled=true;prog.style.display='block';msg.className='ad-msg';
+  imp.busy=true;const btn=$a('im-run'),prog=$a('im-prog'),msg=$a('im-msg');btn.disabled=true;prog.style.display='block';msg.className='mg-msg';
   let done=0;const failed=[];
   for(let k=0;k<rows.length;k+=50){
     const chunk=rows.slice(k,k+50),ids=[];
@@ -3357,8 +3357,8 @@ async function importRun(){
   }
   try{await loadQuestions();updateCatCounts();}finally{imp.busy=false;}
   const txt=`${done} question${done>1?'s':''} importée${done>1?'s':''}.`;
-  if(!failed.length){importClear(`<div class="ad-msg ok" role="status" style="display:block;margin-top:16px">${txt}</div>`);return;}   // succès : zone de texte et aperçu vidés
-  msg.className='ad-msg err';   // échec partiel : on garde texte et aperçu pour corriger et relancer
+  if(!failed.length){importClear(`<div class="mg-msg ok" role="status" style="display:block;margin-top:16px">${txt}</div>`);return;}   // succès : zone de texte et aperçu vidés
+  msg.className='mg-msg err';   // échec partiel : on garde texte et aperçu pour corriger et relancer
   msg.innerHTML=txt+'<br>Paquets en échec (annulés) :<br>'+failed.map(libEsc).join('<br>');
   btn.textContent='Terminé';
 }
@@ -3537,8 +3537,8 @@ function renderProfile(){
   document.getElementById('pf-first').value=pf.first;document.getElementById('pf-last').value=pf.last;
   document.getElementById('pf-job').value=pf.job;document.getElementById('pf-priv').checked=pf.priv;
   const m=document.getElementById('pf-msg');
-  m.className='ad-msg';m.textContent='';
-  if(!profCols){m.className='ad-msg err';m.style.display='block';m.textContent='Colonnes de profil absentes en base : exécute supabase/add_profile.sql dans le SQL Editor.';}
+  m.className='mg-msg';m.textContent='';
+  if(!profCols){m.className='mg-msg err';m.style.display='block';m.textContent='Colonnes de profil absentes en base : exécute supabase/add_profile.sql dans le SQL Editor.';}
   profLists();profPreview();
 }
 function profNext(){
@@ -3564,7 +3564,7 @@ async function profSave(e){
   e.preventDefault();
   const btn=document.getElementById('pf-save'),m=document.getElementById('pf-msg'),label=btn.textContent;
   const first=pf.first.trim(),last=pf.last.trim(),name=(first+' '+last).trim();
-  const fail=t=>{m.className='ad-msg err';m.style.display='block';m.textContent=t;};
+  const fail=t=>{m.className='mg-msg err';m.style.display='block';m.textContent=t;};
   if(!name){fail('Renseigne au moins un prénom ou un nom.');return;}
   btn.disabled=true;btn.textContent='Enregistrement…';
   try{
@@ -3573,7 +3573,7 @@ async function profSave(e){
     if(!r.ok){let t='HTTP '+r.status;try{const j=await r.json();t=j.message||t;if(/column|schema cache/i.test(t))t='Colonnes de profil absentes : exécute supabase/add_profile.sql.';}catch(_){}throw new Error(t);}
     Object.assign(currentUser,{name,first,last,job:body.job,avatar:pf.avatar,badge:pf.badge,priv:pf.priv});
     updateUserUI();lb.me0=0;
-    m.className='ad-msg ok';m.style.display='block';m.textContent='Profil enregistré.';sparkBurst(btn);
+    m.className='mg-msg ok';m.style.display='block';m.textContent='Profil enregistré.';sparkBurst(btn);
   }catch(err){fail('Erreur : '+err.message);}
   btn.disabled=false;btn.textContent=label;
 }
@@ -3581,7 +3581,7 @@ async function profSave(e){
   const bind=(id,k)=>document.getElementById(id).addEventListener('input',e=>{pf[k]=e.target.value;if(k==='first'||k==='last')profLists();profPreview();});
   bind('pf-first','first');bind('pf-last','last');bind('pf-job','job');
   document.getElementById('pf-priv').addEventListener('change',e=>{pf.priv=e.target.checked;profPreview();});
-  document.getElementById('pf-av').addEventListener('click',e=>{const b=e.target.closest('button');if(b){const a=avDef(b.dataset.a);if(a&&!avOpen(a)){const m=document.getElementById('pf-msg');m.className='ad-msg err';m.style.display='block';m.textContent=`Avatar verrouillé : il faut le grade ${avGrade(a)} (${a[3]} XP).`;return;}pf.avatar=b.dataset.a;profLists();profPreview();}});
+  document.getElementById('pf-av').addEventListener('click',e=>{const b=e.target.closest('button');if(b){const a=avDef(b.dataset.a);if(a&&!avOpen(a)){const m=document.getElementById('pf-msg');m.className='mg-msg err';m.style.display='block';m.textContent=`Avatar verrouillé : il faut le grade ${avGrade(a)} (${a[3]} XP).`;return;}pf.avatar=b.dataset.a;profLists();profPreview();}});
   document.getElementById('pf-bd').addEventListener('click',e=>{const b=e.target.closest('button');if(b){pf.badge=b.dataset.b;profLists();profPreview();}});
 })();
 
@@ -3673,7 +3673,7 @@ function renderLbMe(){
   };
   const scan=root=>{if(root.matches)mk(root);root.querySelectorAll&&root.querySelectorAll(KEYS+',button[title],.hd-it,.lib-seg button,.lq,.rv').forEach(mk);};
   scan(document.body);
-  document.querySelectorAll('.ad-f').forEach(f=>{const s=f.querySelector(':scope>span'),c=f.querySelector('input,textarea,select');if(s&&c&&!c.getAttribute('aria-label'))c.setAttribute('aria-label',s.textContent.trim());});
+  document.querySelectorAll('.mg-f').forEach(f=>{const s=f.querySelector(':scope>span'),c=f.querySelector('input,textarea,select');if(s&&c&&!c.getAttribute('aria-label'))c.setAttribute('aria-label',s.textContent.trim());});
   new MutationObserver(ms=>ms.forEach(m=>{
     if(m.type==='attributes'){sync(m.target);if(m.target.matches?.('.lq,.rv'))sync(m.target);return;}
     m.addedNodes.forEach(n=>{if(n.nodeType===1)scan(n);});
