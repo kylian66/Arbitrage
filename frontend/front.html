@@ -1150,7 +1150,7 @@
           <div class="sc-rail" aria-hidden="true"><i class="sc-rail-fill"></i><i class="sc-thumb"></i></div>
           <div class="sc-item active" data-i="0"><h3>Des quiz qui simulent l'entretien</h3><p>Règle ton quiz : catégories, niveau, mode, chrono facultatif. QCM et questions numériques, avec correction détaillée.</p></div>
           <div class="sc-item" data-i="1"><h3>Une biblioth&egrave;que qui se filtre</h3><p>Entreprise, m&eacute;tier, desk, th&egrave;me, difficult&eacute; : retrouve les questions pos&eacute;es, rep&egrave;re les nouvelles et lance un quiz sur ta s&eacute;lection. Les &eacute;nonc&eacute;s se d&eacute;bloquent quand tu les passes en quiz.</p></div>
-          <div class="sc-item" data-i="2"><h3>Mesurez-vous aux autres</h3><p>Gagne de l'XP, monte en grade de Stagiaire café à Quant, débloque des blasons et mesure-toi aux autres chaque semaine.</p></div>
+          <div class="sc-item" data-i="2"><h3>Mesurez-vous aux autres</h3><p>Gagne de l'XP, monte en grade de Stagiaire à Quant, débloque des blasons et mesure-toi aux autres chaque semaine.</p></div>
           <div class="sc-item" data-i="3"><h3>Codez les modèles avancés</h3><p>Bientôt : GBM, Monte Carlo, pricing… des notebooks Python exécutés directement dans le navigateur.</p></div>
           <div class="sc-item" data-i="4"><h3>Gardez un œil sur le marché</h3><p>Suis indices, taux, devises, matières premières et crypto sur des pages modulables que tu composes toi-même. Données différées.</p></div>
         </div>
@@ -1241,19 +1241,19 @@ ST = S0 * np.<span class="f">exp</span>((mu - <span class="n">0.5</span>*sigma**
           <div class="home-team-photo"><div class="home-team-initials"><img src="Photo_Baptiste.jpeg" alt="Baptiste Sorel"></div></div>
           <div class="home-team-name">Baptiste Sorel</div>
           <div class="home-team-role">Co-fondateur</div>
-          <div class="home-team-bio">Double Degree Student Polytech Nice - Brest BS <br> Head of Middle Office @BanquePostale</div>
+          <div class="home-team-bio">Centrale Lille · EDHEC</div>
         </div>
         <div class="home-team-card reveal">
           <div class="home-team-photo"><div class="home-team-initials">GT</div></div>
           <div class="home-team-name">Gaspard Tasic</div>
           <div class="home-team-role">Co-fondateur</div>
-          <div class="home-team-bio">Dauphine BBA. MSc @ Koutquekout <br> Looking for an internship </div>
+          <div class="home-team-bio">Centrale Lille · EDHEC</div>
         </div>
         <div class="home-team-card reveal">
           <div class="home-team-photo"><div class="home-team-initials"><img src="Photo_Kylian.JPG" alt="Kylian Cabarrocas"></div></div>
           <div class="home-team-name">Kylian Cabarrocas</div>
           <div class="home-team-role">Co-fondateur</div>
-          <div class="home-team-bio">Equipier Polyvalent @McDonalds <br> Iteem - Skema</div>
+          <div class="home-team-bio">Centrale Lille · EDHEC</div>
         </div>
       </div>
 
@@ -3387,7 +3387,7 @@ $a('im-text').addEventListener('input',()=>{if(!$a('im-text').value.trim()&&!imp
 document.getElementById('im-file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{$a('im-text').value=String(r.result);importAnalyze();};r.readAsText(f,'utf-8');e.target.value='';});
 
 // ════════════ Grades, succès, défi du jour, classement ════════════
-const GRADES=[['Stagiaire café',0],['Deuxième stage de fin d’étude',100],['V.I.E Banque Postale',300],['Graduate (0 rotations)',700],['Sales Roland Garros',1300],['Monkey Pricer (VBA)',2200],['Trader, 4 écrans',3500],['Quant (chinois)',5000]];
+const GRADES=[['Stagiaire',0],['Off-cycle',100],['Analyste junior',300],['Analyste',700],['Associate',1300],['Trader',2200],['Senior Trader',3500],['Quant',5000]];
 function gradeOf(xp){
   xp=Math.max(0,+xp||0);let i=0;GRADES.forEach((g,k)=>{if(xp>=g[1])i=k;});
   const g=GRADES[i],nx=GRADES[i+1];
@@ -3515,12 +3515,12 @@ const AV_X={
   galaxy:'<circle cx="12" cy="12" r="4.200"/><ellipse cx="12" cy="12" rx="10.500" ry="3.800" transform="rotate(-25 12 12)" fill="none" stroke-width="1.700"/><circle cx="4.500" cy="5" r=".9"/><circle cx="19.500" cy="19" r=".9"/><circle cx="19" cy="5" r=".6"/>'
 };
 const AVATARS=[   // [id, nom, rareté, XP minimum (= seuil de grade), [dégradé]]
-  ['bull','Taureau sous Red Bull','c',0,['#2ee88f','#4d9bff']],['bear','Ours en soldes','c',0,['#ff5468','#ff8a3d']],['case','Mallette vide','c',0,['#ffb020','#ff7a3d']],['calc','Calculette de collège','c',0,['#8f5cff','#4d9bff']],['coffee','Tasse de café','c',0,['#d98a4e','#ffd166']],
+  ['bull','Taureau sous Red Bull','c',0,['#2ee88f','#4d9bff']],['bear','Ours en soldes','c',0,['#ff5468','#ff8a3d']],['case','Mallette','c',0,['#ffb020','#ff7a3d']],['calc','Calculette de collège','c',0,['#8f5cff','#4d9bff']],['coffee','Tasse de café','c',0,['#d98a4e','#ffd166']],
   ['chart','Graphique en dents de scie','c',100,['#4d9bff','#2ee88f']],['globe','Globe-trotter en classe éco','c',100,['#2ee88f','#ffd166']],['fox','Renard des Bourses','c',100,['#ff8a3d','#ffb020']],['owl','Hibou des nuits blanches','c',100,['#ff8a3d','#ff4fd8']],
-  ['wolf','Loup de Wall Street (stagiaire)','r',300,['#4d9bff','#8f5cff']],['rocket','Fusée to the moon','r',300,['#b07cff','#ff4fd8']],['bolt','Éclair de café','r',300,['#ffd166','#ff5468']],['eagle','Aigle de La Défense','r',300,['#4de1ff','#4d9bff']],
+  ['wolf','Loup de Wall Street','r',300,['#4d9bff','#8f5cff']],['rocket','Fusée to the moon','r',300,['#b07cff','#ff4fd8']],['bolt','Éclair de café','r',300,['#ffd166','#ff5468']],['eagle','Aigle de La Défense','r',300,['#4de1ff','#4d9bff']],
   ['shark','Requin du M&A','r',700,['#4de1ff','#2e6bff']],['gem','Diamond hands','r',700,['#4de1ff','#8f5cff']],['lion','Lion du comité de crédit','r',700,['#ffb020','#ff5468']],['moon','Lune de Bitcoin','r',700,['#6f7cff','#b07cff']],
   ['panther','Panthère du bonus','e',1300,['#8f5cff','#ff4fd8']],['dragon','Dragon des levées de fonds','e',1300,['#ff5468','#8f5cff']],['robot','Algo qui ne dort jamais','e',1300,['#4de1ff','#b07cff']],
-  ['phoenix','Phénix après le krach','e',2200,['#ff8a3d','#ff4fd8']],['unicorn','Licorne à 1 Md€','e',2200,['#ff4fd8','#4de1ff']],['yeti','Yéti du bonus (introuvable)','e',2200,['#8fd3ff','#b07cff']],['monkey','Singe pricer','e',2200,['#a8743f','#ffb020']],
+  ['phoenix','Phénix après le krach','e',2200,['#ff8a3d','#ff4fd8']],['unicorn','Licorne à 1 Md€','e',2200,['#ff4fd8','#4de1ff']],['yeti','Yéti du bonus (introuvable)','e',2200,['#8fd3ff','#b07cff']],['monkey','Singe savant','e',2200,['#a8743f','#ffb020']],
   ['crown','Roi du carry','l',3500,['#ffd166','#ff8a3d']],['galaxy','Galaxie des hedge funds','l',3500,['#6f7cff','#ff4fd8']],
   ['trophy','Trophée du meilleur deal','l',5000,['#ffe08a','#ffa51f']],
   ['admin','Sudo (il a les clés)','l',0,['#ff4fd8','#4de1ff']]   // secret : réservé au plan admin
